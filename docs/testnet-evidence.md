@@ -169,3 +169,23 @@ evidence sections above ran against the earlier deployments named there.
 
 Smoke test after redeploy: `pay` 0.1 USDC and 0.1 XLM to a registered
 business, both `DepositedPrivately` 997,500.
+
+## Live site, hushfold.vercel.app (2026-12-22)
+
+Deployed from this repository on Vercel. Run in a real Chrome with a test
+account the site created (`GD7BBVPP…DJTP7E`), XLM, proofs made in the browser:
+
+| Step | Transaction |
+|---|---|
+| Test account created, Friendbot XLM, USDC and EURC trustlines | `9ac5b371…`, `e557d749…`, `bc95945f…` |
+| Register for XLM (auditor 1) | `ddf819658075a33aaa745f6eb96859a14cd315b3a4d685bf783e0ba93d084cce` |
+| Pay 2 XLM to a registered account through the inbox: "Paid 1.995 XLM after fee" | `192b960b9d47799255d2eb2d4d20d34585e68df7423173e7ccc8a59f13bfb4ad` |
+| 3 XLM paid in to it through the inbox (from the bench account, CLI) | `949fe9be8a8c99ddca1bb16c7342e91424b49834e315fd2a5a6667b76801a38c` |
+| Make it spendable | `ac20c536adffdd6e981c70eeb7a13fde79e367b4ab3f05b723dc053c6f1c328d` |
+| Send 1 XLM privately | `a2198fbf5c0aea639b69f357cf5152b98194855ce74666e224367ccc9d502188` |
+| Withdraw 0.5 XLM | `ee234fadec2527738fe5d02d1f4e941fc6d270cfa3dab8ea74ca55e6949dc93f` |
+
+Decrypted spendable balance after: 1.4925 XLM = 2.9925 − 1 − 0.5. The private
+send's raw transaction holds the amount in none of the three integer
+encodings; the only text match for "1" is the auditor id (`"u32":1`).
+Invoices are not on the live site yet: the pool service runs locally.
