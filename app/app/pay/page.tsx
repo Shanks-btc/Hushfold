@@ -1,0 +1,238 @@
+"use client";
+
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { StrKey } from "@stellar/stellar-sdk";
+import { Button, Card, Copy, Field, Note, Tabs, TxLink } from "@/components/ui";
+import { useWallet } from "@/components/wallet-context";
+import { DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
+import { errMsg, fmt, parseUsdc, short } from "@/lib/format";
+import { SOURCE_DOMAINS, fetchAttestation, forwarderBytes32, hookData, relay } from "@/lib/cctp";
+
+interface PublicInvoice {
+  id: string;
+  label?: string;
+  amount?: string;
+  status: string;
+}
+
+export default function PayPage() {
+  return (
+    <Suspense fallback={null}>
+      <Pay />
+    </Suspense>
+  );
+}
+
+function Pay() {
+  const params = useSearchParams();
+  const [tab, setTab] = useState<"stellar" | "chain">("stellar");
+  const [to, setTo] = useState(params.get("to") ?? "");
+  const [invoiceId, setInvoiceId] = useState(params.get("invoice") ?? "");
+  const [amount, setAmount] = useState(params.get("amount") ?? "");
+  const [invoice, setInvoice] = useState<PublicInvoice | null>(null);
+  const [invoiceErr, setInvoiceErr] = useState("");
+
+  useEffect(() => {
+    if (!/^[0-9a-f]{64}$/.test(invoiceId)) {
+      setInvoice(null);
+      return;
+    }
+    fetch(`${POOL_SERVICE_URL}/invoices/${invoiceId}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`invoice not found (${r.status})`))))
+      .then((j: PublicInvoice) => {
+        setInvoice(j);
+        setInvoiceErr("");
+        if (j.amount && !amount) setAmount(j.amount);
+      })
+      .catch((e) => setInvoiceErr(`Could not load the invoice from the pool service: ${errMsg(e)}`));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invoiceId]);
+
+  const mode: "account" | "invoice" | null = /^[0-9a-f]{64}$/.test(invoiceId) ? "invoice" : StrKey.isValidEd25519PublicKey(to.trim()) ? "account" : null;
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold tracking-tight">Pay</h1>
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "stellar", label: "From Stellar" },
+            { value: "chain", label: "From another chain" },
+          ]}
+        />
+      </div>
+
+      <Card title="Who are you paying?">
+        <div className="space-y-3">
+          {invoice ? (
+            <Note>
+              Invoice <span className="font-mono">{short(invoice.id, 6)}</span>
+              {invoice.label ? ` · ${invoice.label}` : ""}
+              {invoice.amount ? ` · ${invoice.amount} USDC` : ""} · {invoice.status.replace("_", " ")}
+              <button className="ml-2 text-xs text-accent" onClick={() => setInvoiceId("")}>
+                pay an account instead
+              </button>
+            </Note>
+          ) : (
+            <>
+              <Field label="Stellar account" value={to} onChange={setTo} placeholder="G…" mono hint="They do not need to have signed up. If they have not, the inbox holds the payment for them." />
+              <Field label="…or an invoice id" value={invoiceId} onChange={(v) => setInvoiceId(v.trim().toLowerCase())} placeholder="64 hex characters" mono />
+            </>
+          )}
+          {invoiceErr && <Note tone="warn">{invoiceErr}</Note>}
+        </div>
+      </Card>
+
+      {tab === "stellar" ? <FromStellar mode={mode} to={to.trim()} invoiceId={invoiceId} amount={amount} setAmount={setAmount} /> : <FromChain mode={mode} to={to.trim()} invoiceId={invoiceId} />}
+    </>
+  );
+}
+
+function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "account" | "invoice" | null; to: string; invoiceId: string; amount: string; setAmount: (s: string) => void }) {
+  const { view, run, busy } = useWallet();
+  const [done, setDone] = useState<{ hash: string; net: bigint; held: boolean } | null>(null);
+  const parsed = useMemo(() => {
+    try {
+      return parseUsdc(amount);
+    } catch {
+      return null;
+    }
+  }, [amount]);
+  const fee = parsed === null ? null : (parsed * BigInt(DEPLOYMENT.feeBps)) / 10_000n;
+
+  return (
+    <Card title="Pay from your Stellar account" subtitle={`USDC from your public balance. The inbox fee is ${DEPLOYMENT.feeBps / 100}%.`}>
+      <div className="space-y-3">
+        <Field label="Amount (USDC)" value={amount} onChange={setAmount} placeholder="25.00" />
+        {parsed !== null && fee !== null && (
+          <p className="text-sm text-neutral-600">
+            They receive <span className="num font-medium">{fmt(parsed - fee)} USDC</span> · fee {fmt(fee)} USDC
+          </p>
+        )}
+        {!view ? (
+          <Note>Connect Freighter or use a test account (top right) to pay.</Note>
+        ) : view.publicUsdc === null ? (
+          <Note tone="warn">Your account has no USDC trustline yet. Add one on the Balance page, then get test USDC from faucet.circle.com.</Note>
+        ) : (
+          <Button
+            disabled={busy || !mode || parsed === null}
+            onClick={() =>
+              void run("Paying…", async (w) => {
+                const { chainClient } = await import("@/lib/wallet");
+                const held = mode === "account" && !(await chainClient.confidentialBalance(to));
+                const r = mode === "invoice" ? await w.payInvoice(invoiceId, parsed!) : await w.pay(to, parsed!);
+                setDone({ hash: r.hash, net: BigInt((r.result as bigint | number | undefined) ?? 0), held });
+              })
+            }
+          >
+            Pay {parsed !== null ? `${fmt(parsed)} USDC` : ""}
+          </Button>
+        )}
+        {done && (
+          <Note tone="ok">
+            Paid {fmt(done.net)} USDC after fee · <TxLink hash={done.hash} />
+            {mode === "invoice" ? " · the pool service pays the business confidentially within a minute." : ""}
+            {done.held ? " · they have not registered yet, so the inbox is holding it for them. Point them to this app: once they register, they can move it into their confidential balance." : ""}
+          </Note>
+        )}
+        <details className="text-sm text-neutral-600">
+          <summary className="cursor-pointer">What is public about this payment?</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>Your USDC transfer into the inbox and its amount are public, like any Stellar payment.</li>
+            {mode === "invoice" ? (
+              <li>The chain shows only the invoice id. The pool pays the business with a confidential transfer, so neither who was paid nor how much is visible.</li>
+            ) : (
+              <li>The deposit into the recipient&apos;s confidential balance names them and shows this amount. Their balance, and everything they do with it afterwards, stays hidden. For a payment that does not name the recipient, use an invoice.</li>
+            )}
+          </ul>
+        </details>
+      </div>
+    </Card>
+  );
+}
+
+function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null; to: string; invoiceId: string }) {
+  const { view, run, busy } = useWallet();
+  const [domain, setDomain] = useState(26);
+  const [burnTx, setBurnTx] = useState("");
+  const [msg, setMsg] = useState("");
+  const [done, setDone] = useState<string | null>(null);
+  const hook = mode === "account" ? hookData({ account: to }) : mode === "invoice" ? hookData({ invoice: invoiceId }) : null;
+
+  return (
+    <>
+      <Card title="1. Burn USDC on your chain with Circle CCTP" subtitle="Call depositForBurnWithHook on Circle's TokenMessengerV2 with these values.">
+        {!hook ? (
+          <Note>Enter a Stellar account or an invoice id above.</Note>
+        ) : (
+          <dl className="space-y-2 text-sm">
+            <Row k="destinationDomain" v="27" note="Stellar" />
+            <Row k="mintRecipient" v={forwarderBytes32()} note="Circle's CctpForwarder on Stellar" />
+            <Row k="destinationCaller" v={forwarderBytes32()} note="same" />
+            <Row k="hookData" v={hook} note={`forward to the inbox ${short(DEPLOYMENT.inbox, 5)}, then ${mode === "invoice" ? "the invoice" : short(to, 5)}`} />
+          </dl>
+        )}
+        <p className="mt-3 text-xs text-neutral-500">
+          Tested here from Arc testnet. Other CCTP V2 chains with a Stellar route use the same call; they are listed below but have not been tested by us.
+        </p>
+      </Card>
+      <Card title="2. Relay it into the inbox" subtitle="Once Circle attests the burn (about a minute), anyone can relay it. The inbox mints and deposits in one Stellar transaction.">
+        <div className="space-y-3">
+          <label className="block text-xs font-medium uppercase tracking-wide text-neutral-500">
+            Source chain
+            <select value={domain} onChange={(e) => setDomain(Number(e.target.value))} className="mt-1 block w-full rounded-xl border border-line bg-white px-3 py-2 text-sm normal-case tracking-normal">
+              {SOURCE_DOMAINS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name} (domain {d.id}){d.tested ? "" : " · untested"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Field label="Burn transaction hash" value={burnTx} onChange={setBurnTx} placeholder="0x…" mono />
+          {!view ? (
+            <Note>Connect an account to pay the Stellar fee for the relay.</Note>
+          ) : (
+            <Button
+              disabled={busy || !/^0x[0-9a-fA-F]{64}$/.test(burnTx.trim())}
+              onClick={() =>
+                void run("Fetching Circle's attestation…", async (w) => {
+                  const att = await fetchAttestation(domain, burnTx.trim());
+                  if (!att) {
+                    setMsg("Not attested yet (or not found). Try again in a minute.");
+                    return;
+                  }
+                  setMsg("");
+                  setDone((await relay(w.signer, att.message, att.attestation)).hash);
+                })
+              }
+            >
+              Relay into the inbox
+            </Button>
+          )}
+          {msg && <Note tone="warn">{msg}</Note>}
+          {done && (
+            <Note tone="ok">
+              Relayed · <TxLink hash={done} />
+            </Note>
+          )}
+        </div>
+      </Card>
+    </>
+  );
+}
+
+function Row({ k, v, note }: { k: string; v: string; note: string }) {
+  return (
+    <div className="grid grid-cols-[150px_1fr_auto] items-start gap-2">
+      <dt className="font-mono text-xs text-neutral-500">{k}</dt>
+      <dd className="break-all font-mono text-xs">
+        {v}
+        <div className="font-sans text-neutral-500">{note}</div>
+      </dd>
+      <Copy text={v} />
+    </div>
+  );
+}

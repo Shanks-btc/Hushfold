@@ -85,3 +85,20 @@ any more.
 What stays public: the payer's 1.5 USDC payment into the inbox and the
 invoice id. What is hidden: who the invoice belongs to and how much the pool
 paid whom.
+
+## Web app, end to end in a headless Chrome (2026-12-22)
+
+Run against `deployments/testnet.json` with the app (`app/`) and the pool
+service (`operator/`) running locally. Screenshots in `docs/screenshots/`.
+
+| Step | Result |
+|---|---|
+| "Use a test account" | Friendbot-funded account `GAWS43FF…7HEY` with a USDC trustline, created in the browser |
+| Register (auditor 1) | proof generated in the browser, 4.9 s end to end |
+| (5 USDC sent to it, standing in for the Circle faucet step) | |
+| Pay 1 USDC to a registered business | lands in its confidential balance |
+| Pay 0.5 USDC to an account that never registered | held by the inbox; on-chain `pending` reads it |
+| Pay invoice `1e2b5433…41a2` (1.2 USDC) | `InvoicePaid` 1.197; pool service paid the business by confidential transfer 16 s later (tx `3ccf726d…`) |
+| Receive 2 USDC, make spendable, send 0.5 privately, withdraw 0.3 | send 8.5 s, withdraw 4.9 s (proofs in the browser); spendable balance 1.195 = 1.995 − 0.5 − 0.3 |
+| Auditor page, OpenZeppelin demo's published key | 0 of 3 transfers decrypt |
+| Auditor page, the business's own auditor key | 3 of 3 decrypt: 0.5, 1.197, 1.49625 USDC |

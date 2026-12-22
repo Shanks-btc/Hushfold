@@ -6,3 +6,6 @@ node_modules/
 .next/
 test_snapshots/
 operator/data/
+app/public/vendor/
+app/lib/deployment.json
+app/next-env.d.ts
