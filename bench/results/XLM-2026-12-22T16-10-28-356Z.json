@@ -1,0 +1,59 @@
+{
+ "summary": {
+  "asset": "XLM",
+  "network": "testnet",
+  "ranAt": "2026-12-22T16:10:28.356Z",
+  "payments": 3,
+  "amountFoundInTx": 0,
+  "senderBalanceFoundInTx": 0,
+  "recipientDecryptsExactly": 3,
+  "auditorKeyDecrypts": 3,
+  "randomKeyDecrypts": 0,
+  "medianProveSeconds": 2.63,
+  "medianSubmitSeconds": 6.27,
+  "medianFeeStroops": 102083,
+  "sender": "GAXZPPLGDY7ACQINWOHGC4WIXVAKSL7TJXMXLKLH25ZXAT2KLYAGBT53",
+  "recipient": "GDMHHQDNQ7V22LEZJDTZ7CBRWCOZBDOCKUESDU6TPMJQYPPNIBPIDW63"
+ },
+ "runs": [
+  {
+   "i": 1,
+   "tx": "9681beb783e02ffea0ea674bbfe541969437d60800110297692a158283ac9a43",
+   "amount": "2318213",
+   "proveMs": 3174,
+   "submitMs": 6259,
+   "feeStroops": "574161862",
+   "amountFound": [],
+   "balanceFound": [],
+   "recipientDecrypts": true,
+   "auditorDecrypts": true,
+   "randomKeyDecrypts": false
+  },
+  {
+   "i": 2,
+   "tx": "f0ee39ba8c95f9e466ebfbd32e181d2dc92c27477df9f18b8e51981b859496c0",
+   "amount": "12392721",
+   "proveMs": 2627,
+   "submitMs": 6267,
+   "feeStroops": "102079",
+   "amountFound": [],
+   "balanceFound": [],
+   "recipientDecrypts": true,
+   "auditorDecrypts": true,
+   "randomKeyDecrypts": false
+  },
+  {
+   "i": 3,
+   "tx": "228f50ca2a85f835a67c114a5ee8dfd5b4132d6d8bd09bf87110f32aef5a6e07",
+   "amount": "3645283",
+   "proveMs": 2323,
+   "submitMs": 6274,
+   "feeStroops": "102083",
+   "amountFound": [],
+   "balanceFound": [],
+   "recipientDecrypts": true,
+   "auditorDecrypts": true,
+   "randomKeyDecrypts": false
+  }
+ ]
+}

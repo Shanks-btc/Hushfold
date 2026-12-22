@@ -1,0 +1,125 @@
+/**
+ * One command for judges: re-checks Hushfold's claims against the chain.
+ *
+ *   npm run verify            check the deployed contracts and every recorded result
+ *   npm run verify -- --live  also run 5 fresh confidential payments and check them
+ *
+ * 1. The Wasm running at each inbox address is byte-for-byte the contract in
+ *    this repository (built with `stellar contract build`).
+ * 2. Every payment recorded in bench/results/*.json: the transaction exists
+ *    and succeeded, and its amount appears nowhere in it. The public RPC
+ *    serves full transactions (with events) for about 7 days; after that the
+ *    check falls back to Horizon, which keeps the transaction and its result
+ *    but not its events, and says so.
+ * 3. Every attack recorded with a transaction: it failed on chain (or, for
+ *    the front-run recovery, succeeded).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { rpc } from "@stellar/stellar-sdk";
+import { findAmount, loadDeployment, rawTransaction } from "./lib.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const d = loadDeployment();
+const server = new rpc.Server(d.rpcUrl);
+let failures = 0;
+const ok = (cond: boolean, line: string) => {
+  if (!cond) failures++;
+  console.log(`${cond ? "ok  " : "FAIL"}  ${line}`);
+};
+
+// ------------------------------------------------------------- 1. code ---
+console.log("1. Deployed contracts match this repository\n");
+const wasmPath = path.join(root, "target", "wasm32v1-none", "release", "hushfold_inbox.wasm");
+if (!fs.existsSync(wasmPath)) {
+  try {
+    execFileSync("stellar", ["contract", "build", "--package", "hushfold-inbox"], { cwd: root, stdio: "ignore" });
+  } catch {
+    console.log("     (build skipped: install the Stellar CLI to compare Wasm, https://developers.stellar.org/docs/tools/cli)");
+  }
+}
+const local = fs.existsSync(wasmPath) ? crypto.createHash("sha256").update(fs.readFileSync(wasmPath)).digest("hex") : null;
+for (const a of d.assets) {
+  try {
+    const wasm = await server.getContractWasmByContractId(a.inbox);
+    const onChain = crypto.createHash("sha256").update(wasm).digest("hex");
+    ok(local === null || local === onChain, `${a.code} inbox ${a.inbox}: on-chain Wasm ${onChain.slice(0, 16)}…${local ? (local === onChain ? " = local build" : ` != local ${local.slice(0, 16)}…`) : ""}`);
+  } catch (e) {
+    ok(false, `${a.code} inbox ${a.inbox}: could not read its Wasm (${e instanceof Error ? e.message : e})`);
+  }
+}
+
+// ------------------------------------------------------------ 2. bench ---
+const resultsDir = path.join(root, "bench", "results");
+const files = fs.existsSync(resultsDir) ? fs.readdirSync(resultsDir).filter((f) => f.endsWith(".json")).sort() : [];
+
+async function horizonTx(hash: string): Promise<{ successful: boolean; bytes: Buffer } | null> {
+  const r = await fetch(`${d.horizonUrl}/transactions/${hash}`);
+  if (!r.ok) return null;
+  const t = (await r.json()) as { successful: boolean; envelope_xdr: string; result_xdr: string };
+  return { successful: t.successful, bytes: Buffer.concat([Buffer.from(t.envelope_xdr, "base64"), Buffer.from(t.result_xdr, "base64")]) };
+}
+
+console.log("\n2. Recorded confidential payments: present, successful, amount nowhere in them\n");
+for (const f of files.filter((x) => !x.startsWith("attacks-"))) {
+  const { summary, runs } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as {
+    summary: { asset: string; payments: number };
+    runs: { tx: string; amount: string }[];
+  };
+  let full = 0;
+  let partial = 0;
+  let leaks = 0;
+  let missing = 0;
+  for (const r of runs) {
+    const raw = await rawTransaction(d, r.tx);
+    if (raw) {
+      full++;
+      if (findAmount(raw, BigInt(r.amount)).length) leaks++;
+      continue;
+    }
+    const h = await horizonTx(r.tx);
+    if (!h || !h.successful) {
+      missing++;
+      continue;
+    }
+    partial++;
+    if (findAmount({ bytes: h.bytes, text: "" }, BigInt(r.amount)).length) leaks++;
+  }
+  ok(
+    missing === 0 && leaks === 0,
+    `${f}: ${runs.length} ${summary.asset} payments, ${full} checked in full (RPC), ${partial} transaction-and-result only (Horizon), ` +
+      `${missing} missing, amount found in ${leaks}`,
+  );
+}
+
+// ---------------------------------------------------------- 3. attacks ---
+console.log("\n3. Recorded attacks: refused on chain\n");
+for (const f of files.filter((x) => x.startsWith("attacks-"))) {
+  const { results } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as {
+    results: { attack: string; refused: boolean; tx?: string }[];
+  };
+  for (const r of results) {
+    if (!r.tx) {
+      ok(r.refused, `${f}: ${r.attack}: recorded as refused (refused off chain or in simulation, so there is no transaction to re-check)`);
+      continue;
+    }
+    const h = await horizonTx(r.tx);
+    const expectSuccess = r.attack.startsWith("Front-run");
+    ok(
+      !!h && h.successful === expectSuccess,
+      `${f}: ${r.attack}: tx ${r.tx.slice(0, 12)}… ${h ? (h.successful ? "succeeded" : "failed") : "not found"} on chain`,
+    );
+  }
+}
+
+// ------------------------------------------------------------- 4. live ---
+if (process.argv.includes("--live")) {
+  console.log("\n4. Live: 5 fresh confidential payments\n");
+  execFileSync("npx", ["tsx", "src/bench.ts"], { cwd: path.join(root, "operator"), stdio: "inherit", env: { ...process.env, ASSET: process.env.ASSET ?? "XLM", N: "5" } });
+}
+
+console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`);
+process.exit(failures === 0 ? 0 : 1);

@@ -7,8 +7,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "pool": "tsx src/pool-service.ts",
-    "deploy": "tsx src/deploy.ts",
-    "register-pool": "tsx src/register-pool.ts"
+    "register": "tsx src/register.ts",
+    "balance": "tsx src/balance.ts",
+    "bench": "tsx src/bench.ts",
+    "attack": "tsx src/attack.ts",
+    "verify": "tsx src/verify.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^14.2.0",
