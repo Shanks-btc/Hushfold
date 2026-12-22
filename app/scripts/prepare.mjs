@@ -33,3 +33,23 @@ console.log(`vendored @aztec/bb.js ${version}`);
 const network = process.env.NEXT_PUBLIC_NETWORK ?? "testnet";
 await copyFile(resolve(app, "..", "deployments", `${network}.json`), join(app, "lib", "deployment.json"));
 console.log(`using deployments/${network}.json`);
+
+// 3. The measured results shown on the landing page: the largest benchmark
+//    run and every attack ever recorded (latest result per attack).
+import { readdirSync, writeFileSync } from "node:fs";
+const results = resolve(app, "..", "bench", "results");
+const files = existsSync(results) ? readdirSync(results).filter((f) => f.endsWith(".json")).sort() : [];
+let bench = null;
+for (const f of files.filter((x) => !x.startsWith("attacks-"))) {
+  const r = JSON.parse(readFileSync(join(results, f), "utf8"));
+  if (!bench || r.summary.payments > bench.summary.payments) bench = { file: f, summary: r.summary, sample: r.runs.slice(0, 3).map((x) => x.tx) };
+}
+const attacks = new Map();
+for (const f of files.filter((x) => x.startsWith("attacks-"))) {
+  for (const a of JSON.parse(readFileSync(join(results, f), "utf8")).results) {
+    const prev = attacks.get(a.attack);
+    if (!prev || a.tx || !prev.tx) attacks.set(a.attack, { ...a, file: f });
+  }
+}
+writeFileSync(join(app, "lib", "measured.json"), JSON.stringify({ bench, attacks: [...attacks.values()] }, null, 1));
+console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${bench.file}` : "no benchmark"}, ${attacks.size} attacks`);

@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { HeroTicket } from "@/components/ticket";
+import measured from "@/lib/measured.json";
+
+const TX = "https://stellar.expert/explorer/testnet/tx/";
 
 export default function Landing() {
   return (
@@ -30,29 +33,80 @@ export default function Landing() {
 
       <section className="py-12">
         <h2 className="max-w-2xl text-2xl font-semibold text-white">What the chain sees</h2>
-        <p className="mt-2 max-w-2xl text-fog">The same 1,500 USDC invoice, paid two ways. On the left, a normal Stellar payment. On the right, paid from a hidden balance through Hushfold.</p>
+        <p className="mt-2 max-w-2xl text-fog">Two real testnet payments, read straight from the ledger. Open either one on the explorer.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <ChainView
-            title="A normal payment"
+            title="Paying an account directly"
+            tx="42a7f6fdce1c6bf9c242f10b58e23074d8121896bea5d143218ec04f34b8ee56"
             rows={[
               ["From", "GBCL…XUVL"],
-              ["To", "GD3Z…GETU, the studio"],
-              ["Amount", "1,500.00 USDC"],
-              ["Studio balance after", "12,480.00 USDC"],
+              ["To", "GD3Z…GETU"],
+              ["Amount", "0.1 USDC"],
+              ["Their balance", null],
             ]}
-            caption="Anyone with an explorer can read every line, and every payment the studio has ever received."
+            caption="The payment itself is public, like any Stellar payment. The recipient's balance, and everything they do with it next, is not."
           />
           <ChainView
-            title="Through Hushfold"
+            title="Paying an invoice from a hidden balance"
+            tx="dabd3a2427eae3ddc055fd38ceffc1f1d71db45b0fde66bc8165bcc05ba25b09"
             rows={[
-              ["From", "GBCL…XUVL"],
+              ["From", "GAWS…7HEY"],
               ["To", "the shared pool"],
               ["Amount", null],
-              ["Studio balance after", null],
+              ["Invoice and business", null],
             ]}
-            caption="The pool pays the studio with a confidential transfer. The invoice, the studio and both amounts never appear on chain."
+            caption="The chain shows one account paying the pool. The pool then paid the business by confidential transfer. No amount, invoice or business appears in either transaction."
             sealed
           />
+        </div>
+      </section>
+
+      <section className="py-12">
+        <h2 className="text-2xl font-semibold text-white">Measured, not claimed</h2>
+        <p className="mt-2 max-w-2xl text-fog">
+          {measured.bench ? `${measured.bench.summary.payments} real confidential ${measured.bench.summary.asset} payments on testnet, random amounts. For each one we scanned everything the network stores about the transaction for the amount.` : ""}
+        </p>
+        {measured.bench && (
+          <dl className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <Stat value={`${measured.bench.summary.amountFoundInTx} of ${measured.bench.summary.payments}`} label="payments where the amount appears anywhere in the transaction" />
+            <Stat value={`${measured.bench.summary.recipientDecryptsExactly} of ${measured.bench.summary.payments}`} label="decrypted to the exact amount by the recipient" />
+            <Stat value={`${measured.bench.summary.auditorKeyDecrypts} of ${measured.bench.summary.payments}`} label="readable with the business's own auditor key" />
+            <Stat value={`${measured.bench.summary.randomKeyDecrypts} of ${measured.bench.summary.payments}`} label="readable with any other key" />
+            <Stat value={`${measured.bench.summary.medianProveSeconds} s`} label="median time to make the proof" />
+            <Stat value={`${(measured.bench.summary.medianFeeStroops / 1e7).toFixed(4)} XLM`} label="median network fee per payment on testnet" />
+          </dl>
+        )}
+      </section>
+
+      <section className="py-12">
+        <h2 className="text-2xl font-semibold text-white">We attacked it first</h2>
+        <p className="mt-2 max-w-2xl text-fog">
+          Every attack below was run for real against the testnet contracts and the pool service. {measured.attacks.filter((a) => a.refused).length} of{" "}
+          {measured.attacks.length} were refused.
+        </p>
+        <ul className="mt-6 divide-y divide-line border-y border-line">
+          {measured.attacks.map((a) => (
+            <li key={a.attack} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
+              <div>
+                <div className="text-white">{a.attack}</div>
+                <div className="text-sm text-mist">{a.how}</div>
+              </div>
+              <div className="text-sm">
+                <span className={a.refused ? "text-ok" : "text-warn"}>{a.refused ? (a.attack.startsWith("Front-run") ? "Recovered" : "Refused") : "Not refused"}</span>
+                {a.tx && (
+                  <a className="ml-3 font-mono text-xs text-signal hover:underline" href={`${TX}${a.tx}`} target="_blank" rel="noreferrer">
+                    tx {a.tx.slice(0, 8)}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 max-w-2xl rounded-md border border-line bg-night p-4">
+          <div className="text-sm text-fog">Check every result against the chain yourself:</div>
+          <pre className="mt-2 overflow-x-auto font-mono text-sm text-white">
+            git clone &lt;repo&gt; &amp;&amp; cd hushfold/operator{"\n"}npm install &amp;&amp; npm run verify
+          </pre>
         </div>
       </section>
 
@@ -104,11 +158,11 @@ export default function Landing() {
           <div className="mt-6 max-w-sm rounded-md border border-line bg-surface p-4 text-sm">
             <div className="flex justify-between text-fog">
               <span>Business key</span>
-              <span className="text-white">10 of 10 transfers readable</span>
+              <span className="text-white">{measured.bench ? `${measured.bench.summary.auditorKeyDecrypts} of ${measured.bench.summary.payments} payments readable` : ""}</span>
             </div>
             <div className="mt-2 flex justify-between text-fog">
               <span>Any other key</span>
-              <span className="text-white">0 of 10</span>
+              <span className="text-white">{measured.bench ? `${measured.bench.summary.randomKeyDecrypts} of ${measured.bench.summary.payments}` : ""}</span>
             </div>
           </div>
         </div>
@@ -120,6 +174,7 @@ export default function Landing() {
           <ul className="space-y-3 text-fog">
             <li>One inbox contract per asset, with 30 tests including front-running, forged messages and replay.</li>
             <li>Every flow on this site run end to end in a browser against Stellar testnet, with the proofs made in the browser.</li>
+            <li>One command re-checks the deployed code and every result above against the chain.</li>
             <li>Built on OpenZeppelin Confidential Tokens and Circle CCTP V2.</li>
           </ul>
           <ul className="space-y-3 text-fog">
@@ -140,10 +195,15 @@ export default function Landing() {
   );
 }
 
-function ChainView({ title, rows, caption, sealed }: { title: string; rows: [string, string | null][]; caption: string; sealed?: boolean }) {
+function ChainView({ title, tx, rows, caption, sealed }: { title: string; tx: string; rows: [string, string | null][]; caption: string; sealed?: boolean }) {
   return (
     <div className={`rounded-lg border p-5 ${sealed ? "border-signal/50 bg-surface" : "border-line bg-night"}`}>
-      <h3 className="font-medium text-white">{title}</h3>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-medium text-white">{title}</h3>
+        <a className="font-mono text-xs text-signal hover:underline" href={`${TX}${tx}`} target="_blank" rel="noreferrer">
+          tx {tx.slice(0, 8)}
+        </a>
+      </div>
       <dl className="mt-4 divide-y divide-line font-mono text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-2">
@@ -153,6 +213,16 @@ function ChainView({ title, rows, caption, sealed }: { title: string; rows: [str
         ))}
       </dl>
       <p className="mt-4 text-sm text-mist">{caption}</p>
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="border-l-2 border-signal pl-4">
+      <dt className="sr-only">{label}</dt>
+      <dd className="num text-3xl font-semibold text-white">{value}</dd>
+      <dd className="mt-1 text-sm text-mist">{label}</dd>
     </div>
   );
 }

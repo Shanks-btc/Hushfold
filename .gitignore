@@ -9,3 +9,4 @@ operator/data/
 app/public/vendor/
 app/lib/deployment.json
 app/next-env.d.ts
+app/lib/measured.json
