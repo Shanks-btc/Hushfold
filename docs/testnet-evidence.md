@@ -7,7 +7,10 @@ block explorer (stellar.expert, testnet).
 
 | What | Address |
 |---|---|
-| Private Inbox | `CCPXPSHHNQVXPGQND5X7626L2KVGTTWCS7KXN5WQKRZELYSQ5VNZJDP2` |
+| Private Inbox (current) | `CDKHMQMMPZPDYHP7BIK25EXKLVMHPI5PGEYMIFIWQYSQTEBPM2YVSNL4` |
+| Private Inbox (earlier Stellar-only build, same pending/claim/withdraw code) | `CCPXPSHHNQVXPGQND5X7626L2KVGTTWCS7KXN5WQKRZELYSQ5VNZJDP2` |
+| Circle CctpForwarder | `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ` |
+| Circle MessageTransmitter | `CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY` |
 | Confidential USDC (OpenZeppelin confidential token, deployed through the OpenZeppelin demo factory) | `CAHJYP5KFRKMHJ7Y4GKK4XLG26OK4MIJZ7FRAYTUSGY6N45DF7ZXCXO5` |
 | Testnet USDC (Circle, issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 
@@ -15,7 +18,7 @@ Inbox settings: fee 25 bps (0.25%), pool account
 `GDGCJH7EESJNOHG624ODOLFFRO37DVYXQTDLTTNRYGLDQKMJY6PDC4ZH` (registered with the
 confidential token).
 
-## Runs
+## Runs from Stellar (earlier Stellar-only build)
 
 | Flow | Result |
 |---|---|
@@ -28,6 +31,19 @@ confidential token).
 After the claim the inbox held no USDC and `held_total` was 0.
 The registered recipient's decrypted receiving balance rose by exactly
 2,992,500 (33,935,000 → 36,927,500).
+
+## Runs on the current build
+
+| Flow | Result |
+|---|---|
+| `pay` 0.2 USDC from Stellar to `GD4CW3JP…SXDN` | `DepositedPrivately` 1,995,000 + 5,000 fee |
+| `pay_invoice` 0.2 USDC, invoice `5c…5c` | `InvoicePaid` 1,995,000 |
+| CCTP from Arc testnet (domain 26), burn `0x0a8793aa7d0247a48542e76cc2f2937ee94ee672748a19340fd1ca2145f44410`, then `relay` | `Relayed` (minted 2,000,000) and `DepositedPrivately` 1,995,000 in the same transaction |
+| Front-run: burn `0x4b38b81a107b1988bfe27c850ada4b745724b582d83f6d296fe2f0ecb39f8f6e` minted to the inbox by calling Circle's forwarder directly, then `relay` | Inbox verified Circle's two attester signatures on chain and credited 1,995,000 to the right account |
+| Replay of that message | refused, `Error(Contract, #12)` AlreadyCredited |
+
+After these runs the inbox held 0 USDC. Arc is only the source chain used
+for testing; the contract accepts CCTP messages from any source domain.
 
 Not shown here: refusing a withdrawal of someone else's pending credit is
 covered by the unit test `only_the_recipient_can_withdraw_their_pending_credit`.

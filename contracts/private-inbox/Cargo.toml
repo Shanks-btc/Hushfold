@@ -2,7 +2,7 @@
 name = "private-inbox"
 version = "0.1.0"
 edition = "2021"
-description = "Pay anyone on Stellar into a confidential USDC balance, even before they sign up"
+description = "Pay anyone on Stellar, or from another chain via CCTP, into a confidential USDC balance, even before they sign up"
 license = "Apache-2.0"
 publish = false
 
@@ -15,3 +15,6 @@ soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
+k256 = { version = "0.13", features = ["ecdsa"] }
+sha3 = "0.10"
+hex = "0.4"

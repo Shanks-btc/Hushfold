@@ -82,7 +82,8 @@ fn setup<'a>() -> Setup<'a> {
     ct.register(&pool);
     let payer = Address::generate(&e);
     StellarAssetClient::new(&e, &usdc).mint(&payer, &(100 * USDC));
-    let id = e.register(PrivateInbox, (&admin, &usdc, &ct_id, Some(pool.clone()), 25u32, &treasury));
+    let (fwd, tr) = (Address::generate(&e), Address::generate(&e));
+    let id = e.register(PrivateInbox, (&admin, &usdc, &ct_id, &fwd, &tr, Some(pool.clone()), 25u32, &treasury));
     Setup {
         inbox: PrivateInboxClient::new(&e, &id),
         usdc: TokenClient::new(&e, &usdc),
@@ -274,7 +275,7 @@ fn constructor_refuses_excessive_fee() {
     let e = Env::default();
     let a = Address::generate(&e);
     let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        e.register(PrivateInbox, (&a, &a, &a, None::<Address>, MAX_FEE_BPS + 1, &a));
+        e.register(PrivateInbox, (&a, &a, &a, &a, &a, None::<Address>, MAX_FEE_BPS + 1, &a));
     }));
     assert!(res.is_err());
 }

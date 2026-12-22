@@ -1,44 +1,66 @@
 #![no_std]
 //! # Private Inbox
 //!
-//! Pay anyone on Stellar in USDC so the money lands in their **confidential**
+//! Get paid in USDC on Stellar so the money lands in your **confidential**
 //! balance: an OpenZeppelin Confidential Token wrapping USDC, where balances
 //! and transfer amounts are hidden on chain and only the owner (and an
 //! auditor key the owner's business chooses) can read them.
 //!
 //! The confidential token can only credit accounts that have registered their
-//! keys with it; a deposit to anyone else fails. The inbox closes that gap:
+//! keys with it; a deposit to anyone else fails. The inbox closes that gap and
+//! opens two doors into confidential balances:
 //!
-//! * [`PrivateInbox::pay`]: pay a `G...` account. If it is registered, the
-//!   USDC goes straight into its confidential balance in the same
-//!   transaction. If not, the inbox holds it as a pending credit; anyone can
-//!   push it in with [`PrivateInbox::claim`] once the recipient registers, or
-//!   the recipient can take it as plain USDC with
-//!   [`PrivateInbox::withdraw_pending`].
-//! * [`PrivateInbox::pay_invoice`]: pay an opaque 32-byte invoice id. The
-//!   inbox deposits into the operator's pool account, which pays the business
-//!   with a confidential transfer, so the payment never names the business
-//!   on chain.
+//! **From Stellar**
+//! * [`PrivateInbox::pay`]: pay a `G...` account.
+//! * [`PrivateInbox::pay_invoice`]: pay an opaque 32-byte invoice id; the
+//!   money goes to the operator's pool account, which pays the business with a
+//!   confidential transfer, so the payment never names the business on chain.
 //!
-//! The payer's public USDC transfer into the inbox is visible, as every
-//! Stellar payment is; what the inbox hides is everything after it.
+//! **From another chain** (Circle CCTP V2: Ethereum, Base, Arbitrum, Solana,
+//! Arc and the other chains CCTP connects to Stellar)
+//! * [`PrivateInbox::relay`]: the sender burns USDC on their chain with a hook
+//!   telling Circle's `CctpForwarder` to forward the minted USDC to this
+//!   inbox, plus a payload naming a `G...` account or an invoice id (see
+//!   [`message`]). Anyone may relay the attested message.
+//!
+//! Either way, if the recipient is registered, the USDC goes straight into its
+//! confidential balance in the same transaction. If not, the inbox holds it as
+//! a pending credit; anyone can push it in with [`PrivateInbox::claim`] once
+//! the recipient registers, or the recipient can take it as plain USDC with
+//! [`PrivateInbox::withdraw_pending`].
+//!
+//! Circle's forwarder is permissionless, so someone can mint a message to the
+//! inbox without crediting anyone. `relay` then verifies Circle's attestation
+//! itself (see [`attest`]) and credits the recipient from the inbox's
+//! unaccounted balance. Every message is credited at most once.
+//!
+//! The payer's public USDC transfer into the inbox (or the burn on the source
+//! chain) is visible, as every payment is; what the inbox hides is everything
+//! after it.
+mod attest;
+mod message;
+#[cfg(test)]
+mod test;
+#[cfg(test)]
+mod test_cctp;
+
+use message::Route;
 use soroban_sdk::{
     auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
     contract, contractclient, contracterror, contractevent, contractimpl, contracttype, token, vec, Address,
-    BytesN, Env, IntoVal, Symbol,
+    Bytes, BytesN, Env, IntoVal, String, Symbol,
 };
-
-#[cfg(test)]
-mod test;
 
 /// Fees above 1% are refused.
 pub const MAX_FEE_BPS: u32 = 100;
 const DAY_IN_LEDGERS: u32 = 17_280;
 /// The instance is extended only when it has less than a day left, and only
 /// to a week: short bumps keep each call's rent small (the operator keeps the
-/// contract alive with `stellar contract extend`). Pending credits are not
-/// extended: new entries get the network's minimum lifetime (120 days on
-/// mainnet) and an archived one is restored by the next call that needs it.
+/// contract alive with `stellar contract extend`). Persistent entries are not
+/// extended: new ones get the network's minimum lifetime (120 days on
+/// mainnet). An archived pending credit is restored by the next call that
+/// needs it, and an archived `Credited` marker cannot be read without a
+/// restore, so it is never mistaken for an uncredited message.
 const BUMP_THRESHOLD: u32 = DAY_IN_LEDGERS;
 const BUMP_TO: u32 = 7 * DAY_IN_LEDGERS;
 
@@ -46,7 +68,7 @@ const BUMP_TO: u32 = 7 * DAY_IN_LEDGERS;
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
 pub enum Error {
-    /// Amount is zero or negative, or too small to leave anything after the fee.
+    /// Amount is zero or negative, or nothing is left after the fee.
     BadAmount = 1,
     /// No pending credit for this account.
     NothingPending = 2,
@@ -60,6 +82,20 @@ pub enum Error {
     FeeTooHigh = 6,
     /// Payer and recipient are the same account.
     SelfPayment = 7,
+    /// The CCTP message is too short, malformed, or its amounts do not fit.
+    BadMessage = 8,
+    /// The CCTP payload is neither a `G...` strkey nor a 32-byte invoice id.
+    BadRecipient = 9,
+    /// The forwarder minted nothing to the inbox.
+    NothingReceived = 10,
+    /// The CCTP message is for another Stellar address, not this inbox.
+    NotForInbox = 11,
+    /// The CCTP message was already credited.
+    AlreadyCredited = 12,
+    /// The attestation does not verify against Circle's enabled attesters.
+    BadAttestation = 13,
+    /// The CCTP message is not addressed to Stellar.
+    WrongDomain = 14,
 }
 
 #[contracttype]
@@ -69,6 +105,7 @@ enum Key {
     Config,
     HeldTotal,
     Pending(Address),
+    Credited(BytesN<32>),
 }
 
 #[contracttype]
@@ -76,6 +113,10 @@ enum Key {
 pub struct Config {
     pub usdc: Address,
     pub ctoken: Address,
+    /// Circle's CctpForwarder.
+    pub forwarder: Address,
+    /// Circle's CCTP V2 MessageTransmitter.
+    pub transmitter: Address,
     pub pool: Option<Address>,
     pub fee_bps: u32,
     pub treasury: Address,
@@ -110,6 +151,16 @@ pub struct InvoicePaid {
     pub fee: i128,
 }
 
+/// A CCTP message was credited; published alongside the payment's own event.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Relayed {
+    #[topic]
+    pub source_domain: u32,
+    pub nonce: BytesN<32>,
+    pub minted: i128,
+}
+
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Claimed {
@@ -131,6 +182,20 @@ pub struct PendingWithdrawn {
 #[contractclient(name = "CTokenClient")]
 pub trait CToken {
     fn deposit(env: Env, from: Address, to: Address, amount: i128);
+}
+
+/// The parts of Circle's CCTP V2 `MessageTransmitter` the inbox reads.
+#[contractclient(name = "TransmitterClient")]
+pub trait Transmitter {
+    fn is_nonce_used(env: Env, nonce: BytesN<32>) -> bool;
+    fn get_signature_threshold(env: Env) -> Option<u32>;
+    fn is_enabled_attester(env: Env, attester: BytesN<20>) -> bool;
+}
+
+/// Circle's `CctpForwarder`.
+#[contractclient(name = "ForwarderClient")]
+pub trait Forwarder {
+    fn mint_and_forward(env: Env, message: Bytes, attestation: Bytes);
 }
 
 #[contract]
@@ -179,9 +244,9 @@ fn private_deposit(e: &Env, cfg: &Config, to: &Address, amount: i128) -> bool {
     matches!(CTokenClient::new(e, &cfg.ctoken).try_deposit(&me, to, &amount), Ok(Ok(())))
 }
 
-/// Pulls `amount` USDC from the payer, sends the fee to the treasury and
-/// returns what is left.
-fn collect(e: &Env, cfg: &Config, from: &Address, amount: i128) -> Result<(i128, i128), Error> {
+/// Takes the fee out of `amount` (already held by the inbox), sends it to the
+/// treasury and returns `(net, fee)`.
+fn take_fee(e: &Env, cfg: &Config, amount: i128) -> Result<(i128, i128), Error> {
     if amount <= 0 {
         return Err(Error::BadAmount);
     }
@@ -190,13 +255,33 @@ fn collect(e: &Env, cfg: &Config, from: &Address, amount: i128) -> Result<(i128,
     if net <= 0 {
         return Err(Error::BadAmount);
     }
-    let usdc = token::Client::new(e, &cfg.usdc);
-    let me = e.current_contract_address();
-    usdc.transfer(from, &me, &amount);
     if fee > 0 {
-        usdc.transfer(&me, &cfg.treasury, &fee);
+        token::Client::new(e, &cfg.usdc).transfer(&e.current_contract_address(), &cfg.treasury, &fee);
     }
     Ok((net, fee))
+}
+
+/// Credits `net` to `to`'s confidential balance, or holds it as pending.
+fn credit_account(e: &Env, cfg: &Config, to: Address, net: i128, fee: i128) {
+    if private_deposit(e, cfg, &to, net) {
+        DepositedPrivately { recipient: to, amount: net, fee }.publish(e);
+    } else {
+        let k = Key::Pending(to.clone());
+        let cur: i128 = e.storage().persistent().get(&k).unwrap_or(0);
+        e.storage().persistent().set(&k, &(cur + net));
+        set_held_total(e, held_total(e) + net);
+        HeldPending { recipient: to, amount: net, fee }.publish(e);
+    }
+}
+
+/// Credits `net` to the pool account for `invoice`.
+fn credit_invoice(e: &Env, cfg: &Config, invoice: BytesN<32>, net: i128, fee: i128) -> Result<(), Error> {
+    let pool = cfg.pool.clone().ok_or(Error::PoolNotConfigured)?;
+    if !private_deposit(e, cfg, &pool, net) {
+        return Err(Error::PoolDepositFailed);
+    }
+    InvoicePaid { invoice, amount: net, fee }.publish(e);
+    Ok(())
 }
 
 fn take_pending(e: &Env, recipient: &Address) -> Result<i128, Error> {
@@ -212,11 +297,14 @@ fn take_pending(e: &Env, recipient: &Address) -> Result<i128, Error> {
 
 #[contractimpl]
 impl PrivateInbox {
+    #[allow(clippy::too_many_arguments)]
     pub fn __constructor(
         e: Env,
         admin: Address,
         usdc: Address,
         ctoken: Address,
+        forwarder: Address,
+        transmitter: Address,
         pool: Option<Address>,
         fee_bps: u32,
         treasury: Address,
@@ -225,9 +313,14 @@ impl PrivateInbox {
             return Err(Error::FeeTooHigh);
         }
         e.storage().instance().set(&Key::Admin, &admin);
-        e.storage().instance().set(&Key::Config, &Config { usdc, ctoken, pool, fee_bps, treasury });
+        e.storage().instance().set(
+            &Key::Config,
+            &Config { usdc, ctoken, forwarder, transmitter, pool, fee_bps, treasury },
+        );
         Ok(())
     }
+
+    // ------------------------------------------------------- from Stellar ---
 
     /// Pays `amount` USDC from `from` to `to`'s confidential balance, or holds
     /// it for `to` until they register. Returns the amount after the fee.
@@ -236,18 +329,14 @@ impl PrivateInbox {
         if from == to {
             return Err(Error::SelfPayment);
         }
+        if amount <= 0 {
+            return Err(Error::BadAmount);
+        }
         bump_instance(&e);
         let cfg = config(&e);
-        let (net, fee) = collect(&e, &cfg, &from, amount)?;
-        if private_deposit(&e, &cfg, &to, net) {
-            DepositedPrivately { recipient: to, amount: net, fee }.publish(&e);
-        } else {
-            let k = Key::Pending(to.clone());
-            let cur: i128 = e.storage().persistent().get(&k).unwrap_or(0);
-            e.storage().persistent().set(&k, &(cur + net));
-            set_held_total(&e, held_total(&e) + net);
-            HeldPending { recipient: to, amount: net, fee }.publish(&e);
-        }
+        token::Client::new(&e, &cfg.usdc).transfer(&from, e.current_contract_address(), &amount);
+        let (net, fee) = take_fee(&e, &cfg, amount)?;
+        credit_account(&e, &cfg, to, net, fee);
         Ok(net)
     }
 
@@ -255,16 +344,75 @@ impl PrivateInbox {
     /// account, which forwards it to the business confidentially.
     pub fn pay_invoice(e: Env, from: Address, invoice: BytesN<32>, amount: i128) -> Result<i128, Error> {
         from.require_auth();
+        if amount <= 0 {
+            return Err(Error::BadAmount);
+        }
         bump_instance(&e);
         let cfg = config(&e);
-        let pool = cfg.pool.clone().ok_or(Error::PoolNotConfigured)?;
-        let (net, fee) = collect(&e, &cfg, &from, amount)?;
-        if !private_deposit(&e, &cfg, &pool, net) {
-            return Err(Error::PoolDepositFailed);
+        if cfg.pool.is_none() {
+            return Err(Error::PoolNotConfigured);
         }
-        InvoicePaid { invoice, amount: net, fee }.publish(&e);
+        token::Client::new(&e, &cfg.usdc).transfer(&from, e.current_contract_address(), &amount);
+        let (net, fee) = take_fee(&e, &cfg, amount)?;
+        credit_invoice(&e, &cfg, invoice, net, fee)?;
         Ok(net)
     }
+
+    // --------------------------------------------------- from other chains ---
+
+    /// Relays an attested CCTP message whose hook forwards to this inbox, and
+    /// credits the account or invoice it names. Anyone may call it. Returns
+    /// the amount credited after the fee.
+    pub fn relay(e: Env, message: Bytes, attestation: Bytes) -> Result<i128, Error> {
+        bump_instance(&e);
+        let cfg = config(&e);
+        let p = message::parse(&e, &message)?;
+        let me = e.current_contract_address();
+        if p.forward_recipient != me.to_string().to_bytes() {
+            return Err(Error::NotForInbox);
+        }
+        let credited = Key::Credited(p.nonce.clone());
+        if e.storage().persistent().has(&credited) {
+            return Err(Error::AlreadyCredited);
+        }
+        if let Route::Invoice(_) = p.route {
+            if cfg.pool.is_none() {
+                return Err(Error::PoolNotConfigured);
+            }
+        }
+
+        let usdc = token::Client::new(&e, &cfg.usdc);
+        let before = usdc.balance(&me);
+        let minted = if TransmitterClient::new(&e, &cfg.transmitter).is_nonce_used(&p.nonce) {
+            // Someone already minted this message to the inbox through the
+            // forwarder. Check it is Circle's message before crediting it from
+            // the inbox's unaccounted balance.
+            attest::verify(&e, &cfg.transmitter, &message, &attestation)?;
+            let expected = p.minted_amount()?;
+            if expected <= 0 || before - held_total(&e) < expected {
+                return Err(Error::NothingReceived);
+            }
+            expected
+        } else {
+            ForwarderClient::new(&e, &cfg.forwarder).mint_and_forward(&message, &attestation);
+            let got = usdc.balance(&me) - before;
+            if got <= 0 {
+                return Err(Error::NothingReceived);
+            }
+            got
+        };
+        e.storage().persistent().set(&credited, &true);
+        Relayed { source_domain: p.source_domain, nonce: p.nonce, minted }.publish(&e);
+
+        let (net, fee) = take_fee(&e, &cfg, minted)?;
+        match p.route {
+            Route::Direct(recipient) => credit_account(&e, &cfg, recipient, net, fee),
+            Route::Invoice(invoice) => credit_invoice(&e, &cfg, invoice, net, fee)?,
+        }
+        Ok(net)
+    }
+
+    // ----------------------------------------------------- pending credits ---
 
     /// Pushes a pending credit into the recipient's confidential balance once
     /// they have registered. Anyone may call it.
@@ -291,12 +439,18 @@ impl PrivateInbox {
         Ok(amount)
     }
 
+    // -------------------------------------------------------------- views ---
+
     pub fn pending(e: Env, recipient: Address) -> i128 {
         e.storage().persistent().get(&Key::Pending(recipient)).unwrap_or(0)
     }
 
     pub fn held_total(e: Env) -> i128 {
         held_total(&e)
+    }
+
+    pub fn is_credited(e: Env, nonce: BytesN<32>) -> bool {
+        e.storage().persistent().has(&Key::Credited(nonce))
     }
 
     pub fn config(e: Env) -> Config {
@@ -306,6 +460,13 @@ impl PrivateInbox {
     pub fn get_admin(e: Env) -> Address {
         e.storage().instance().get(&Key::Admin).unwrap()
     }
+
+    /// The inbox's own address as the strkey CCTP senders put in the hook.
+    pub fn hook_recipient(e: Env) -> String {
+        e.current_contract_address().to_string()
+    }
+
+    // -------------------------------------------------------------- admin ---
 
     pub fn set_fee(e: Env, fee_bps: u32) -> Result<(), Error> {
         require_admin(&e);
