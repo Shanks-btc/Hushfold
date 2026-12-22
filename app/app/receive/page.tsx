@@ -54,10 +54,12 @@ export default function ReceivePage() {
     if (!view) return;
     const list: MyInvoice[] = JSON.parse(localStorage.getItem(KEY(view.address)) ?? "[]");
     setMine(list);
-    // Refresh statuses from the pool service.
+    // Refresh statuses; for anything not yet paid out, ask the service to settle it now.
     Promise.all(
       list.map((i) =>
-        fetch(`${POOL_SERVICE_URL}/invoices/${i.id}`)
+        (i.status === "paid_out"
+          ? fetch(`${POOL_SERVICE_URL}/invoices/${i.id}`)
+          : fetch(`${POOL_SERVICE_URL}/invoices/${i.id}/settle`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }))
           .then((r) => (r.ok ? r.json() : null))
           .then((j) => (j ? { ...i, status: j.status } : i))
           .catch(() => i),

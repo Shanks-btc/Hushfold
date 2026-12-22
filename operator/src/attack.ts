@@ -5,7 +5,7 @@
  *   npm run attack
  *
  * Needs the bench accounts (run `npm run bench` once), the pool service
- * running on POOL_SERVICE_URL (default http://localhost:8787) for the
+ * running on POOL_SERVICE_URL (default http://localhost:3000/api, the app's own API; use https://hushfold.vercel.app/api for the live one) for the
  * service attacks, and optionally data/attack-cctp.json, a fresh attested
  * CCTP message to the current USDC inbox, for the cross-chain attacks.
  * Results go to bench/results/attacks-<time>.json and are printed.
@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Keypair, StrKey, nativeToScVal } from "@stellar/stellar-sdk";
+import { Keypair, StrKey, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import {
   DisclosureVerifyError,
   generateRecipientKeys,
@@ -34,7 +34,7 @@ const dataDir = path.join(root, "operator", "data");
 const d = loadDeployment();
 const usdc = assetOf(d, "USDC");
 const xlm = assetOf(d, "XLM");
-const POOL = process.env.POOL_SERVICE_URL ?? "http://localhost:8787";
+const POOL = process.env.POOL_SERVICE_URL ?? "http://localhost:3000/api";
 const addr = (a: string) => nativeToScVal(a, { type: "address" });
 const i128 = (v: bigint) => nativeToScVal(v, { type: "i128" });
 
@@ -201,6 +201,52 @@ try {
     refused: !l.ok,
     evidence: l.ok ? "list returned" : `refused (${l.status}): ${((await l.json()) as { error?: string }).error}`,
   });
+
+  // Someone else's real InvoicePaid transaction, offered as payment for the attacker's own invoice.
+  const proofs = fs.readdirSync(path.join(root, "bench", "results")).filter((f) => f.startsWith("proof-")).sort();
+  const lastProof = proofs.length ? JSON.parse(fs.readFileSync(path.join(root, "bench", "results", proofs.at(-1)!), "utf8")) : null;
+  const paidTx = lastProof?.steps.find((x: { step: string }) => x.step === "Pay an invoice from a public balance")?.tx as string | undefined;
+  if (paidTx) {
+    const mine = (await (
+      await fetch(`${POOL}/invoices`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ business: attacker.publicKey(), asset: "XLM", amount: "2" }) })
+    ).json()) as { id: string };
+    const r2 = await fetch(`${POOL}/invoices/${mine.id}/settle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ txHash: paidTx }) });
+    const j2 = (await r2.json()) as { error?: string; status?: string };
+    const after = (await (await fetch(`${POOL}/invoices/${mine.id}`)).json()) as { status: string };
+    record({
+      attack: "Claim another invoice's payment as yours",
+      how: "attacker creates an invoice, then settles it with a transaction that paid a different invoice",
+      refused: !r2.ok && after.status === "open",
+      evidence: r2.ok ? `accepted: ${j2.status}` : `refused (${r2.status}): ${j2.error}; the attacker's invoice is still ${after.status}`,
+    });
+  }
+
+  // Race the payout: one real invoice payment, several settle requests at the same moment.
+  {
+    const business = Keypair.fromSecret(bench.b); // registered for XLM
+    const inv = (await (
+      await fetch(`${POOL}/invoices`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ business: business.publicKey(), asset: "XLM", amount: "0.3" }) })
+    ).json()) as { id: string };
+    const paid = await call(d, payer, xlm.inbox, "pay_invoice", [addr(payer.publicKey()), xdr.ScVal.scvBytes(Buffer.from(inv.id, "hex")), i128(3_000_000n)]);
+    const settleOnce = () =>
+      fetch(`${POOL}/invoices/${inv.id}/settle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ txHash: paid.hash }) })
+        .then((r) => r.json() as Promise<{ status?: string; payout?: { tx: string }; error?: string }>)
+        .catch((e) => ({ error: String(e) }) as { status?: string; payout?: { tx: string }; error?: string });
+    const answers = await Promise.all([settleOnce(), settleOnce(), settleOnce(), settleOnce()]);
+    let final = (await (await fetch(`${POOL}/invoices/${inv.id}`)).json()) as { status: string; payout?: { tx: string } };
+    for (let i = 0; i < 20 && final.status !== "paid_out"; i++) {
+      await new Promise((ok) => setTimeout(ok, 3000));
+      final = (await (await fetch(`${POOL}/invoices/${inv.id}`)).json()) as typeof final;
+    }
+    const payouts = new Set([...answers.map((a) => a.payout?.tx), final.payout?.tx].filter(Boolean));
+    record({
+      attack: "Get an invoice paid out twice by racing the service",
+      how: "pay one invoice, then send four settle requests at the same moment",
+      refused: paid.ok && final.status === "paid_out" && payouts.size === 1,
+      evidence: `invoice ${final.status}; distinct payout transactions: ${payouts.size} (${[...payouts].map((t) => t!.slice(0, 12)).join(", ")})`,
+      tx: final.payout?.tx,
+    });
+  }
 } catch (e) {
   console.log(`(pool service not reachable at ${POOL}: service attacks skipped: ${e instanceof Error ? e.message : e})\n`);
 }

@@ -308,7 +308,7 @@ export default function Landing() {
                             <span className="block text-sm text-mist">{a.how}</span>
                           </span>
                           <span className="text-sm">
-                            <span className={a.refused ? "text-ok" : "text-warn"}>{a.refused ? (a.attack.startsWith("Front-run") ? "Recovered" : "Refused") : "Not refused"}</span>
+                            <span className={a.refused ? "text-ok" : "text-warn"}>{a.refused ? (a.attack.startsWith("Front-run") ? "Recovered" : a.attack.startsWith("Get an invoice paid out twice") ? "Paid once" : "Refused") : "Not refused"}</span>
                             {a.tx && (
                               <span className="ml-3">
                                 <TxLink tx={a.tx} />

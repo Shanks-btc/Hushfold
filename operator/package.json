@@ -6,7 +6,6 @@
   "description": "Deploy scripts and the pool service for Hushfold",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "pool": "tsx src/pool-service.ts",
     "register": "tsx src/register.ts",
     "balance": "tsx src/balance.ts",
     "bench": "tsx src/bench.ts",

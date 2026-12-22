@@ -33,6 +33,7 @@ export const assetByCode = (code: string | null | undefined): Asset =>
   ASSETS.find((a) => a.code === (code ?? "").toUpperCase()) ?? ASSETS[0]!;
 
 /** The operator's pool service (invoices, auditor keys). */
-export const POOL_SERVICE_URL = process.env.NEXT_PUBLIC_POOL_SERVICE_URL ?? "http://localhost:8787";
+/** The invoice service: this app's own API routes unless pointed elsewhere. */
+export const POOL_SERVICE_URL = process.env.NEXT_PUBLIC_POOL_SERVICE_URL ?? "/api";
 
 export const EXPLORER = `https://stellar.expert/explorer/${DEPLOYMENT.network}`;

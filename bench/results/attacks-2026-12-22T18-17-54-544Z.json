@@ -1,0 +1,52 @@
+{
+ "ranAt": "2026-12-22T18:17:54.544Z",
+ "network": "testnet",
+ "attacker": "GARXXGOWYUEJE5D2IIKW2WH76S5WW55AB75UGAKEEXLGRC2XIGBRZ64H",
+ "victim": "GDKHRFZKP7S4J5RIA3UBDMZIMNPXKYTOP5FUXTENSQLL3UD62QD75AZQ",
+ "results": [
+  {
+   "attack": "Pay out of someone else's account",
+   "how": "attacker signs inbox.pay(from = another account, to = attacker, 1 XLM)",
+   "refused": true,
+   "evidence": "refused: failed on chain (tx 4ad1bbf291e8bd8a0eb78264f41a5527be8a7ff55faba6495d8fcc6209e3d081)",
+   "tx": "4ad1bbf291e8bd8a0eb78264f41a5527be8a7ff55faba6495d8fcc6209e3d081"
+  },
+  {
+   "attack": "Take a payment that is waiting for someone else",
+   "how": "attacker signs inbox.withdraw_pending(recipient = victim, to = attacker)",
+   "refused": true,
+   "evidence": "refused: failed on chain (tx 5c72a866b9ef313c7170ab4656959508a84b68785fdd8a68b70ef03cbbcdb43d); victim's pending 4987500 -> 4987500",
+   "tx": "5c72a866b9ef313c7170ab4656959508a84b68785fdd8a68b70ef03cbbcdb43d"
+  },
+  {
+   "attack": "Claim someone else's waiting payment into your own balance",
+   "how": "attacker calls inbox.claim(attacker) hoping to receive the victim's credit",
+   "refused": true,
+   "evidence": "refused: Error(Contract, #2); victim's pending unchanged at 4987500"
+  },
+  {
+   "attack": "Point someone else's private payment at your own invoice",
+   "how": "attacker creates an invoice, then submits another account's confidential payment to the pool as payment for it",
+   "refused": true,
+   "evidence": "refused (400): signature is not from the account that sent this transfer"
+  },
+  {
+   "attack": "Read another business's invoices",
+   "how": "ask the pool service for a business's invoice list, signed with the attacker's key",
+   "refused": true,
+   "evidence": "refused (401): bad signature"
+  },
+  {
+   "attack": "Alter a payment receipt",
+   "how": "flip one bit of a genuine receipt's proof",
+   "refused": true,
+   "evidence": "genuine receipt accepted: 10000000 units; altered receipt refused at verify-proof"
+  },
+  {
+   "attack": "Reuse a receipt made for someone else",
+   "how": "a second verifier checks a receipt that was made for the first",
+   "refused": true,
+   "evidence": "second verifier: refused at verify-proof"
+  }
+ ]
+}

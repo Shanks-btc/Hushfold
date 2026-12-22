@@ -17,7 +17,7 @@
  *  10. take a held payment out as plain tokens  withdraw_pending
  * Every confidential transaction is scanned for its amount the same way as
  * the bench. Needs the pool service running (POOL_URL, default
- * http://localhost:8787). Writes bench/results/proof-<asset>-<time>.json.
+ * http://localhost:3000/api, the app's own API). Writes bench/results/proof-<asset>-<time>.json.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -52,7 +52,7 @@ import { amount as fmt, assetOf, call, chainClient, confidentialKeys, ensureRegi
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const d = loadDeployment();
 const a = assetOf(d, process.env.ASSET ?? "XLM");
-const POOL = process.env.POOL_URL ?? "http://localhost:8787";
+const POOL = process.env.POOL_URL ?? "http://localhost:3000/api";
 const auditorSecret = process.env.AUDITOR_SECRET ? BigInt(process.env.AUDITOR_SECRET) : null;
 const client = chainClient(d, a);
 const U = (x: number) => BigInt(Math.round(x * 1e7));
@@ -147,14 +147,17 @@ await ensureRegistered(d, a, biz);
   const inv = await poolJson("/invoices", { method: "POST", body: JSON.stringify({ business: biz.publicKey(), asset: a.code, amount: "2", label: "Proof run, public" }) });
   const id = inv.body.id as string;
   const s = await call(d, payer, a.inbox, "pay_invoice", [addr(payer.publicKey()), xdr.ScVal.scvBytes(Buffer.from(id, "hex")), i128(U(2))]);
-  const out = s.ok ? await waitForPayout(id) : null;
+  // What the app does right after paying: tell the service which transaction paid.
+  const paidAt = Date.now();
+  if (s.ok) await poolJson(`/invoices/${id}/settle`, { method: "POST", body: JSON.stringify({ txHash: s.hash }) });
+  const out = s.ok ? await waitForPayout(id).then((o) => ({ ...o, seconds: (Date.now() - paidAt) / 1000 })) : null;
   const businessInTx = s.ok ? ((await rawTransaction(d, s.hash))?.text.includes(biz.publicKey()) ?? true) : true;
   record({
     step: "Pay an invoice from a public balance",
     what: `pay_invoice 2 ${a.code}; the pool service pays the business`,
     ok: s.ok && !!out && !businessInTx,
     tx: s.hash,
-    result: out ? `business address in the payment: ${businessInTx ? "yes" : "no"}; paid out by confidential transfer ${out.seconds.toFixed(0)} s later (tx ${out.tx})` : String(s.error),
+    result: out ? `business address in the payment: ${businessInTx ? "yes" : "no"}; paid out by confidential transfer ${out.seconds.toFixed(0)} s after the payment (tx ${out.tx})` : String(s.error),
   });
 }
 
@@ -204,9 +207,10 @@ const sendTx = await privateSend(biz.publicKey(), sendUnits);
   const id = inv.body.id as string;
   const units = U(0.75);
   const sent = await privateSend(d.pool, units);
+  const paidAt = Date.now();
   const msg = `Hushfold: my confidential transfer ${sent.hash} pays invoice ${id}`;
   const note = await poolJson(`/invoices/${id}/paid-privately`, { method: "POST", body: JSON.stringify({ txHash: sent.hash, signature: sep53(payer, msg) }) });
-  const out = note.status < 300 ? await waitForPayout(id) : null;
+  const out = note.status < 300 ? await waitForPayout(id).then((o) => ({ ...o, seconds: (Date.now() - paidAt) / 1000 })) : null;
   const raw = await rawTransaction(d, sent.hash);
   const found = raw ? findAmount(raw, units) : ["not retrievable"];
   const leaks = raw ? [id, biz.publicKey()].filter((x) => raw.text.includes(x)) : [];
@@ -217,7 +221,7 @@ const sendTx = await privateSend(biz.publicKey(), sendUnits);
     tx: sent.hash,
     amountInTx: found,
     result: out
-      ? `amount, invoice or business in the payment: ${found.length || leaks.length ? [...found, ...leaks].join(", ") : "none"}; business paid by confidential transfer ${out.seconds.toFixed(0)} s later (tx ${out.tx})`
+      ? `amount, invoice or business in the payment: ${found.length || leaks.length ? [...found, ...leaks].join(", ") : "none"}; business paid by confidential transfer ${out.seconds.toFixed(0)} s after the payment (tx ${out.tx})`
       : `pool service answered ${note.status}: ${JSON.stringify(note.body)}`,
   });
 }

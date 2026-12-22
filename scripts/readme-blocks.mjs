@@ -69,8 +69,10 @@ const testsFor = {
   "Relay a cross-chain message with a made-up attestation": "`attestation_with_duplicate_or_too_few_signers_is_refused`",
   "Front-run: mint through Circle's forwarder so the payee is never credited": "`front_run_mint_through_forwarder_is_still_credited_once`",
   "Replay a cross-chain payment to be credited twice": "`replaying_a_message_is_refused`",
-  "Point someone else's private payment at your own invoice": "pool service signature check (`operator/src/pool-service.ts`)",
-  "Read another business's invoices": "pool service signature check (`operator/src/pool-service.ts`)",
+  "Point someone else's private payment at your own invoice": "invoice service signature check (`app/lib/server/pool.ts`)",
+  "Read another business's invoices": "invoice service signature check (`app/lib/server/pool.ts`)",
+  "Claim another invoice's payment as yours": "invoice service event check (`app/lib/server/pool.ts`)",
+  "Get an invoice paid out twice by racing the service": "payout lock and status check (`app/lib/server/pool.ts`)",
   "Alter a payment receipt": "SDK proof verification",
   "Reuse a receipt made for someone else": "SDK proof verification",
 };
@@ -81,7 +83,7 @@ const attacks = [
   "| Attack | How | Result on testnet | Also attacked by |",
   "|---|---|---|---|",
   ...all.map((r) => {
-    const word = r.refused ? (r.attack.startsWith("Front-run") ? "recovered: the real payee was credited" : "refused") : "**not refused**";
+    const word = r.refused ? (r.attack.startsWith("Front-run") ? "recovered: the real payee was credited" : r.attack.startsWith("Get an invoice paid out twice") ? "paid out exactly once" : "refused") : "**not refused**";
     return `| ${r.attack} | ${r.how} | ${word}${r.tx ? ` (${link(r.tx)})` : ""} | ${testsFor[r.attack] ?? ""} |`;
   }),
 ].join("\n");

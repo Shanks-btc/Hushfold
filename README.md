@@ -53,20 +53,20 @@ the deployed inbox. The table below is written from its result file by
 `scripts/readme-blocks.mjs`.
 
 <!-- proof:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-Run on 2026-12-22 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-22T16-35-24-472Z.json`](bench/results/proof-XLM-2026-12-22T16-35-24-472Z.json)). **10 of 10 steps passed.**
+Run on 2026-12-22 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-22T18-21-38-810Z.json`](bench/results/proof-XLM-2026-12-22T18-21-38-810Z.json)). **10 of 10 steps passed.**
 
 | Step | What ran | Result | Transaction |
 |---|---|---|---|
-| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`dd240d6f`](https://stellar.expert/explorer/testnet/tx/dd240d6ff13ca255db946873f1e8fe3d93a6b2d5636c0c157f01ce9b67037ef9) |
-| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`422ccc93`](https://stellar.expert/explorer/testnet/tx/422ccc937d03ca06ff200b48250cb67035e62dba4cd41c029616f28d820d116d) |
-| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`fa9eca1c`](https://stellar.expert/explorer/testnet/tx/fa9eca1c5161fe05d7ec9493ed707fd6170d00ed4b08cb7b4a56f190e673323f)); their decrypted balance is 0.49875 XLM | [`10c3f887`](https://stellar.expert/explorer/testnet/tx/10c3f88712b28d4d04942f3aa3de26fa1c0d30e0e30bd2c13d28052dbab0c979) |
-| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 27 s later ([`3b10c5fe`](https://stellar.expert/explorer/testnet/tx/3b10c5fe43897fd6d14be6d601ffd9e2fdbe2fe8f1fe07adcacf5326a267ed6e)) | [`2cdf3eac`](https://stellar.expert/explorer/testnet/tx/2cdf3eacdb5c38eea3df08e1aa8e31d139c91f0fee873a39f0e5d9b533cc3b49) |
-| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`c27adefd`](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0) |
-| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 18 s later ([`9a2d0d6b`](https://stellar.expert/explorer/testnet/tx/9a2d0d6b53fac659252954380fd8e041434b641cbfb87442f4e029a325dad06c)) | [`0cdc94a7`](https://stellar.expert/explorer/testnet/tx/0cdc94a778f84109ed144b2e79b101080bf0dfc50efc6b9f5f6a714d8e617c7f) |
-| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`2a1dd1b1`](https://stellar.expert/explorer/testnet/tx/2a1dd1b18b72d2478394c6f6c0be18f437d7c8f14adbfbe23fd053b6b427970c) |
-| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`c27adefd`](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0) |
-| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`c27adefd`](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0) |
-| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`148b84ed`](https://stellar.expert/explorer/testnet/tx/148b84edf1faf37bab56439109c0f67d5f3f469533b5bcddd76d5b651e47c049)) | [`f476d11b`](https://stellar.expert/explorer/testnet/tx/f476d11b5f7b15f9130b7012df42dd0a590244bab23ce5abf64c7875bc3a04b9) |
+| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`a3fce13a`](https://stellar.expert/explorer/testnet/tx/a3fce13adbe55555ce7a101ec69c29808489480f1951c2b3da1ddfa1ba03d0b6) |
+| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`27334566`](https://stellar.expert/explorer/testnet/tx/27334566ae409404f0938d98a5dcbada0425db3e0e1d994dca589a36dbd0b6c4) |
+| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`5089ebfd`](https://stellar.expert/explorer/testnet/tx/5089ebfd98a0d4208ea1abae543ab639402e65e24482156316fe95bc75f7af36)); their decrypted balance is 0.49875 XLM | [`7e705b70`](https://stellar.expert/explorer/testnet/tx/7e705b70ec588c980e17226cd8860751f3161eeb781ccad6516e41ab01710c7c) |
+| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 15 s after the payment ([`c99a36ee`](https://stellar.expert/explorer/testnet/tx/c99a36ee5b5e65f647add4a087eb9cb3a1ffe69e8b9d642d3f7865aab6f0ac43)) | [`c126e092`](https://stellar.expert/explorer/testnet/tx/c126e09215017993308c019dbde4867b154e06d43ea811ad3481f9941d122ad2) |
+| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`d6318562`](https://stellar.expert/explorer/testnet/tx/d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42) |
+| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 15 s after the payment ([`1df54f45`](https://stellar.expert/explorer/testnet/tx/1df54f45607f16cc6f5b41a53f51127fdd29ffa2d0bc338bec215aabe3f54c02)) | [`3e666325`](https://stellar.expert/explorer/testnet/tx/3e6663258e618d01c8c0042ad8e4a1ce7c9c296c242e729f30f93360507947ef) |
+| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`efbddd01`](https://stellar.expert/explorer/testnet/tx/efbddd018a5014f30d6fff4d18302d95eff623bcb7ba91f22c5ab8e624d66b40) |
+| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`d6318562`](https://stellar.expert/explorer/testnet/tx/d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42) |
+| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`d6318562`](https://stellar.expert/explorer/testnet/tx/d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42) |
+| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`5c04b221`](https://stellar.expert/explorer/testnet/tx/5c04b22117f728b58390be0a38e5403a772acb54f1ddfb85bdc98af4f3b3a749)) | [`90f7c5e7`](https://stellar.expert/explorer/testnet/tx/90f7c5e725823e301d0e45822a20e4a21dff978775d9499113c507251b25792a) |
 <!-- proof:end -->
 
 ## Who it is for
@@ -93,9 +93,18 @@ they register, anyone can `claim` it into their confidential balance, or they
 can `withdraw_pending` it as plain tokens.
 
 **Invoices that name no one.** `pay_invoice(from, invoice, amount)` pays an
-opaque invoice id to a shared pool account; the pool service pays the business
-by confidential transfer. Paid from a hidden balance, the chain shows only
-"this account paid the pool".
+opaque invoice id to a shared pool account; the invoice service pays the
+business by confidential transfer. The payer's transaction never names the
+business (the payout does name it as recipient, with the amount hidden). Paid
+from a hidden balance, the chain shows only "this account paid the pool".
+
+**The invoice service runs as Vercel functions** (`app/lib/server/pool.ts`,
+`app/app/api/`). It does not poll: right after paying, the payer's app tells it
+which transaction paid; it checks that transaction on chain and pays the
+business at once (15 s from payment to payout in the proof run). The business's
+invoice page asks again when it opens, and a daily job sweeps anything left.
+Invoices and the pool's own confidential balance state live in a Redis store
+(Upstash); a lock lets only one payout per asset run at a time.
 
 **Private sends, withdrawals, receipts, auditors.** Send to another member
 with the amount hidden; withdraw to a public balance; prove one payment's
@@ -120,8 +129,8 @@ business registers its own auditor key.
 | OpenZeppelin Confidential Tokens | Balances kept as encrypted commitments, proofs checked by the on-chain verifier, an encrypted copy of each transfer for each side's auditor | our tokens and auditor registry, `deployments/testnet.json` |
 | Circle CCTP V2 on Stellar | `CctpForwarder.mint_and_forward` mints to the inbox; `MessageTransmitter.is_nonce_used` tells the inbox whether someone minted first | `lib.rs`, `src/message.rs` |
 | Soroban crypto (`keccak256`, `secp256k1_recover`) | The inbox checks Circle's attester signatures itself, so a mint made by someone else still reaches the right payee | `src/attest.rs` |
-| Contract events | Wallets rebuild confidential balances, and the pool service finds invoice payments, from events | `app/lib/wallet.ts`, `operator/src/pool-service.ts` |
-| SEP-53 message signing | Confidential keys derived from the wallet's signature; signed notes to the pool service | `app/lib/signers.ts`, `operator/src/pool-service.ts` |
+| Contract events | Wallets rebuild confidential balances, and the pool service finds invoice payments, from events | `app/lib/wallet.ts`, `app/lib/server/pool.ts` |
+| SEP-53 message signing | Confidential keys derived from the wallet's signature; signed notes to the pool service | `app/lib/signers.ts`, `app/lib/server/pool.ts` |
 | Freighter and Friendbot | Connect a wallet, or get a funded test account in one click | `app/lib/signers.ts` |
 
 ## Measured
@@ -155,7 +164,7 @@ on mainnet.
 ## We attacked it first
 
 <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-**11 of 11 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
+**13 of 13 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
 
 | Attack | How | Result on testnet | Also attacked by |
 |---|---|---|---|
@@ -166,10 +175,12 @@ on mainnet.
 | Relay a cross-chain message with a made-up attestation | same forged message, attestation bytes replaced | refused | `attestation_with_duplicate_or_too_few_signers_is_refused` |
 | Front-run: mint through Circle's forwarder so the payee is never credited | after the forwarder mint above, an honest relay of the real message | recovered: the real payee was credited ([`f855bf4d`](https://stellar.expert/explorer/testnet/tx/f855bf4dd19b2d86d7845b42ad17112004c60c6628baeec71727a418630b6eaa)) | `front_run_mint_through_forwarder_is_still_credited_once` |
 | Replay a cross-chain payment to be credited twice | relay the same attested message again | refused | `replaying_a_message_is_refused` |
-| Point someone else's private payment at your own invoice | attacker creates an invoice, then submits another account's confidential payment to the pool as payment for it | refused | pool service signature check (`operator/src/pool-service.ts`) |
-| Read another business's invoices | ask the pool service for a business's invoice list, signed with the attacker's key | refused | pool service signature check (`operator/src/pool-service.ts`) |
+| Point someone else's private payment at your own invoice | attacker creates an invoice, then submits another account's confidential payment to the pool as payment for it | refused | invoice service signature check (`app/lib/server/pool.ts`) |
+| Read another business's invoices | ask the pool service for a business's invoice list, signed with the attacker's key | refused | invoice service signature check (`app/lib/server/pool.ts`) |
 | Alter a payment receipt | flip one bit of a genuine receipt's proof | refused | SDK proof verification |
 | Reuse a receipt made for someone else | a second verifier checks a receipt that was made for the first | refused | SDK proof verification |
+| Claim another invoice's payment as yours | attacker creates an invoice, then settles it with a transaction that paid a different invoice | refused | invoice service event check (`app/lib/server/pool.ts`) |
+| Get an invoice paid out twice by racing the service | pay one invoice, then send four settle requests at the same moment | paid out exactly once ([`8e201611`](https://stellar.expert/explorer/testnet/tx/8e201611bd071b0a667ad91e23622e7cf6cf7a94d0430eda23f3379f0a35dc84)) | payout lock and status check (`app/lib/server/pool.ts`) |
 <!-- attacks:end -->
 
 The contract's 30 tests (`cargo test`) attack it too: paying from another
@@ -231,14 +242,15 @@ Stellar wallet ──pay / pay_invoice──▶ Hushfold inbox (one per asset) �
 Other chain ──CCTP burn──▶ Circle forwarder ──▶ inbox.relay ────────────────────▶   (encrypted balances,
                                                        │                               proofs checked on chain)
                                        not registered ─┴─▶ held: claim / withdraw_pending
-invoice ──▶ pool account ──▶ pool service ──confidential transfer──▶ business
+invoice ──▶ pool account ──▶ invoice service (Vercel functions) ──confidential transfer──▶ business
 ```
 
 | Part | Where |
 |---|---|
 | Inbox contract (Rust, Soroban SDK 30.1) | `contracts/hushfold-inbox` |
-| Pool service; register, balance, bench, proof, attack and verify tools | `operator/` |
+| Register, balance, bench, proof, attack and verify tools | `operator/` |
 | Web app (Next.js; proofs made in the browser) | `app/` |
+| Invoice service (Next.js API routes; payout proofs made on the server) | `app/lib/server/`, `app/app/api/` |
 | Deployed addresses | `deployments/testnet.json` |
 | Every result file | `bench/results/` |
 
@@ -266,13 +278,13 @@ npm run verify                               # re-check everything against the c
 npm run verify -- --live                     # and make 5 fresh confidential payments
 SECRET=S... ASSET=USDC npm run register      # register an account (proof made locally)
 SECRET=S... npm run balance                  # decrypt an account's balances
-POOL_SECRET=S... REGISTRY_MANAGER_SECRET=S... npm run pool
 ASSET=XLM AUDITOR_SECRET=... npm run proof   # every flow, fresh accounts
 ASSET=XLM N=50 AUDITOR_SECRET=... npm run bench
 npm run attack
 node ../scripts/readme-blocks.mjs            # rewrite this README's tables from bench/results
 
-cd ../app && npm install && npm run dev
+cd ../app && npm install
+POOL_SECRET=S... REGISTRY_MANAGER_SECRET=S... npm run dev   # app and invoice API on :3000 (local file store)
 ```
 
 Test USDC and EURC come from [Circle's faucet](https://faucet.circle.com)
@@ -286,7 +298,7 @@ The fee treasury needs a trustline to each issued asset.
 
 All of Hushfold was written during Stellar Hacks: Full Orbit: the inbox
 contract and its tests, the cross-chain message and attestation checks, the
-pool service, the register, balance, bench, proof, attack and verify tools,
+invoice service, the register, balance, bench, proof, attack and verify tools,
 the deploy scripts and the web app.
 
 Taken from others, unchanged: OpenZeppelin's confidential token, verifier and

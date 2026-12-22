@@ -163,6 +163,14 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
                 const held = mode === "account" && !(await clientFor(asset).confidentialBalance(to));
                 const r = mode === "invoice" ? await w.payInvoice(invoiceId, parsed!) : await w.pay(to, parsed!);
                 setDone({ hash: r.hash, net: BigInt((r.result as bigint | number | undefined) ?? 0), held, hidden: false });
+                // Tell the invoice service which transaction paid, so it pays the business now.
+                if (mode === "invoice") {
+                  void fetch(`${POOL_SERVICE_URL}/invoices/${invoiceId}/settle`, {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ txHash: r.hash }),
+                  }).catch(() => undefined);
+                }
               })
             }
           >

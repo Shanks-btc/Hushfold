@@ -1,0 +1,91 @@
+{
+ "ranAt": "2026-12-22T18:21:38.810Z",
+ "network": "testnet",
+ "asset": "XLM",
+ "inbox": "CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B",
+ "accounts": {
+  "payer": "GBUDD42END6DE73JKXP2BJK5SGFB6IAUMSO2FD4AHSE5DDL6NEZPA5G6",
+  "business": "GAVDWOU4ST2RSSRWNDODFNY4NXNV7DSEZZW2ACNUHPT3CPGY4T3RQOSW",
+  "newcomer": "GA6U2XM64PGDMZ5ICWR27B33V4ELQD2F5WUD3XKDWHYSP3MTKJRC6JGM",
+  "leaver": "GBUTUGCZYYCMJE3MMIX7QRFPHRAV2BV6DEQD7GX6WAOWZ3G6A7DXGNXT"
+ },
+ "steps": [
+  {
+   "step": "Pay a registered business",
+   "what": "inbox.pay 1 XLM",
+   "ok": true,
+   "tx": "a3fce13adbe55555ce7a101ec69c29808489480f1951c2b3da1ddfa1ba03d0b6",
+   "seconds": 5.13,
+   "result": "landed in the business's confidential balance"
+  },
+  {
+   "step": "Pay someone not signed up yet",
+   "what": "inbox.pay 0.5 XLM to an unregistered account",
+   "ok": true,
+   "tx": "27334566ae409404f0938d98a5dcbada0425db3e0e1d994dca589a36dbd0b6c4",
+   "result": "held by the inbox for them"
+  },
+  {
+   "step": "They sign up, the held payment moves in",
+   "what": "register (proof made locally), then claim called by someone else",
+   "ok": true,
+   "tx": "7e705b70ec588c980e17226cd8860751f3161eeb781ccad6516e41ab01710c7c",
+   "seconds": 11.72,
+   "result": "registered (tx 5089ebfd98a0d4208ea1abae543ab639402e65e24482156316fe95bc75f7af36); their decrypted balance is 0.49875 XLM"
+  },
+  {
+   "step": "Pay an invoice from a public balance",
+   "what": "pay_invoice 2 XLM; the pool service pays the business",
+   "ok": true,
+   "tx": "c126e09215017993308c019dbde4867b154e06d43ea811ad3481f9941d122ad2",
+   "result": "business address in the payment: no; paid out by confidential transfer 15 s after the payment (tx c99a36ee5b5e65f647add4a087eb9cb3a1ffe69e8b9d642d3f7865aab6f0ac43)"
+  },
+  {
+   "step": "Send privately",
+   "what": "confidential transfer of 1.2345678 XLM, proof made locally",
+   "ok": true,
+   "tx": "d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42",
+   "seconds": 9.334,
+   "amountInTx": [],
+   "result": "amount found in the transaction: no; sender's new balance found: no"
+  },
+  {
+   "step": "Pay an invoice from a hidden balance",
+   "what": "confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service",
+   "ok": true,
+   "tx": "3e6663258e618d01c8c0042ad8e4a1ce7c9c296c242e729f30f93360507947ef",
+   "amountInTx": [],
+   "result": "amount, invoice or business in the payment: none; business paid by confidential transfer 15 s after the payment (tx 1df54f45607f16cc6f5b41a53f51127fdd29ffa2d0bc338bec215aabe3f54c02)"
+  },
+  {
+   "step": "Withdraw to a public balance",
+   "what": "confidential withdraw of 0.5 XLM",
+   "ok": true,
+   "tx": "efbddd018a5014f30d6fff4d18302d95eff623bcb7ba91f22c5ab8e624d66b40",
+   "seconds": 9.136,
+   "result": "the amount withdrawn is public, as it must be; the balance left found in the transaction: no"
+  },
+  {
+   "step": "Prove one payment with a receipt",
+   "what": "the business proves the private send's amount to one verifier",
+   "ok": true,
+   "tx": "d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42",
+   "seconds": 3.152,
+   "result": "verifier with no account confirmed 1.2345678 XLM for this one payment"
+  },
+  {
+   "step": "The business's auditor reads it",
+   "what": "auditor key for auditor id 1, then a random key",
+   "ok": true,
+   "tx": "d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42",
+   "result": "auditor key: 1.2345678 XLM; random key: cannot read"
+  },
+  {
+   "step": "Take a held payment out as plain tokens",
+   "what": "pay 0.4 to an account that never registers, which then calls withdraw_pending",
+   "ok": true,
+   "tx": "90f7c5e725823e301d0e45822a20e4a21dff978775d9499113c507251b25792a",
+   "result": "the transaction pays out 0.399 XLM as a plain payment (held by tx 5c04b22117f728b58390be0a38e5403a772acb54f1ddfb85bdc98af4f3b3a749)"
+  }
+ ]
+}

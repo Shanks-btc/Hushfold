@@ -107,7 +107,8 @@ for (const f of files.filter((x) => x.startsWith("attacks-"))) {
       continue;
     }
     const h = await horizonTx(r.tx);
-    const expectSuccess = r.attack.startsWith("Front-run");
+    // These two record the one legitimate transaction that came out of the attack.
+    const expectSuccess = r.attack.startsWith("Front-run") || r.attack.startsWith("Get an invoice paid out twice");
     ok(
       !!h && h.successful === expectSuccess,
       `${f}: ${r.attack}: tx ${r.tx.slice(0, 12)}… ${h ? (h.successful ? "succeeded" : "failed") : "not found"} on chain`,
