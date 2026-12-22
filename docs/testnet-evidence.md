@@ -54,3 +54,34 @@ covered by the unit test `only_the_recipient_can_withdraw_their_pending_credit`.
 testnet and mainnet: 15.25 XLM on testnet, 0.044 XLM on mainnet
 (2026-12-22). Testnet rent is currently far above mainnet's, so testnet fees
 in this project look much larger than they would on mainnet.
+
+## Invoice flow end to end, with Circle faucet USDC (current deployment)
+
+Deployment: `deployments/testnet.json` (inbox
+`CA6O5MJRCWZ6XTPOELHONOIRNETJLJFHT5DNYAHPRKZWZ6YRYSR4B33N`). This inbox uses
+confidential USDC token `CBSFWOZVISS6M6HX5P5VRCGWTUURQGL5K7QV4QKHJYBEXJOUGADMNNZG`,
+bound to our own auditor registry
+`CDFVDLZGPAHCQRCQE74S47FJT7Q63EZZR2LKD2VME3H557QFBCDM6SHC`. The earlier token
+(`CAHJYP5K…`) was bound to the OpenZeppelin demo registry, whose auditor
+secret is published, so balances on it were readable by anyone; it is not used
+any more.
+
+1. The payer `GBCLFTLR…XUVL` received 20 USDC from Circle's faucet
+   (faucet.circle.com, Stellar testnet), tx `ab24bae5960e8b9e…`.
+2. Business `GD3ZFJWI…GETU` registered (proof 3.9 s), tx
+   `6676a52639fb05d3788b86506ce921b9d8f5742c3401e0b0e9e849ca7d42cecc`.
+3. The pool service created invoice `63beb4a3…79ac` for 1.5 USDC.
+4. The payer called `pay_invoice`: `InvoicePaid` 1.49625 USDC + 0.00375 fee,
+   tx `a4040030e11dcd6fa66002acfe894e9dd6b7aeaeb00437ad1a0fec3303689c93`.
+   The event names the invoice id only, not the business.
+5. 16 seconds later the pool service merged and paid the business with a
+   confidential transfer, tx
+   `e1f193f8d67c121cd475b508e47ec9800f37f87929ec95b59d5c5cabd725bd40`.
+   Scanning that transaction's full XDR (70 KB) finds neither the amount as
+   text nor as an i128.
+6. The business's decrypted balance (`operator/src/balance.ts`): receiving
+   1.49625 USDC, matching the on-chain commitment.
+
+What stays public: the payer's 1.5 USDC payment into the inbox and the
+invoice id. What is hidden: who the invoice belongs to and how much the pool
+paid whom.

@@ -1,0 +1,22 @@
+{
+  "name": "@private-inbox/operator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deploy scripts and the pool service for Private Inbox",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "pool": "tsx src/pool-service.ts",
+    "deploy": "tsx src/deploy.ts",
+    "register-pool": "tsx src/register-pool.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.2.0",
+    "stellar-confidential-token-sdk": "file:../vendor/stellar-confidential-token-sdk-0.4.0.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
