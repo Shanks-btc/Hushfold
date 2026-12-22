@@ -103,7 +103,7 @@ export default function AuditorPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Auditor</h1>
+      <h1 className="text-2xl font-semibold text-white">Auditor</h1>
       <Card
         title="Read the payments you audit"
         subtitle="Every confidential transfer carries two encrypted copies of its amount: one for the sender's auditor, one for the recipient's. Each account picks its auditor when it registers."
@@ -119,14 +119,14 @@ export default function AuditorPage() {
       {rows && (
         <Card title={`${rows.length} of ${scanned} transfers decrypt under this key`} subtitle="USDC, EURC and XLM, about the last week of history. Transfers audited by someone else stay unreadable.">
           {rows.length === 0 ? (
-            <p className="text-sm text-neutral-500">None. This key audits none of the recent transfers.</p>
+            <p className="text-sm text-mist">None. This key audits none of the recent transfers.</p>
           ) : (
             <ul className="divide-y divide-line text-sm">
               {rows.map((r) => (
                 <li key={r.ev.txHash} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
                     <AddrLink address={r.ev.from} /> → <AddrLink address={r.ev.to} />
-                    <span className="ml-2 text-xs text-neutral-500">via {r.side === "both" ? "both channels" : `${r.side}'s channel`}</span>
+                    <span className="ml-2 text-xs text-mist">via {r.side === "both" ? "both channels" : `${r.side}'s channel`}</span>
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="num font-medium">{fmt(r.amount)} {r.asset}</span>
@@ -153,12 +153,12 @@ export default function AuditorPage() {
           <div className="mt-3 space-y-2 text-xs">
             <Note tone="warn">Save the secret now. It is not stored anywhere and cannot be recovered.</Note>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-neutral-500">Secret</span>
+              <span className="w-16 text-mist">Secret</span>
               <code className="flex-1 break-all">{generated.secret}</code>
               <Copy text={generated.secret} />
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-neutral-500">Public</span>
+              <span className="w-16 text-mist">Public</span>
               <code className="flex-1 break-all">{generated.pub}</code>
               <Copy text={generated.pub} />
             </div>

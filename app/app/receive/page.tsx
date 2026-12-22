@@ -93,11 +93,11 @@ export default function ReceivePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Receive</h1>
+      <h1 className="text-2xl font-semibold text-white">Receive</h1>
       {!view.registered && <Note tone="warn">You have not registered for {asset.code} yet. Payments will wait in the inbox until you do (Balance page).</Note>}
       <Card title={`Your ${asset.code} payment link`} subtitle={`Anyone can pay you ${asset.code} with it${asset.crossChain ? ", from Stellar or another chain" : ""}. Payments name your account on chain; your balance stays hidden.`}>
         <div className="flex items-center gap-2">
-          <code className="flex-1 truncate rounded-lg bg-paper px-3 py-2 text-xs">{link}</code>
+          <code className="flex-1 truncate rounded-md bg-night px-3 py-2 text-xs">{link}</code>
           <Copy text={link} />
         </div>
       </Card>
@@ -116,7 +116,7 @@ export default function ReceivePage() {
             <Note tone="warn">{err}</Note>
           </div>
         )}
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-mist">
           The operator&apos;s pool service records which business each invoice belongs to and holds paid funds until its next payout round (about
           10 seconds). That is the trade for hiding you on chain.
         </p>
@@ -131,17 +131,17 @@ export default function ReceivePage() {
             </Button>
           }
         >
-          {mine.length === 0 && <p className="text-sm text-neutral-500">None in this browser yet.</p>}
+          {mine.length === 0 && <p className="text-sm text-mist">None in this browser yet.</p>}
           <ul className="divide-y divide-line text-sm">
             {mine.map((i) => {
               const url = `${origin}/pay?invoice=${i.id}`;
               return (
                 <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
-                    <span className="font-mono text-xs">{short(i.id, 6)}</span> {i.label ?? ""} {i.amount ? `· ${i.amount} ${i.asset ?? "USDC"}` : `· ${i.asset ?? "USDC"}`}
+                    <span className="font-mono text-xs">{short(i.id, 6)}</span> {i.label ?? ""} {i.amount ? `, ${i.amount} ${i.asset ?? "USDC"}` : `, ${i.asset ?? "USDC"}`}
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="rounded-md bg-paper px-2 py-0.5 text-xs">{(i.status ?? "open").replace("_", " ")}</span>
+                    <span className="rounded-md bg-night px-2 py-0.5 text-xs">{(i.status ?? "open").replace("_", " ")}</span>
                     <Copy text={url} label="Copy pay link" />
                   </span>
                 </li>

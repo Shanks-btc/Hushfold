@@ -4,16 +4,16 @@ import { DEPLOYMENT } from "@/lib/config";
 export default function HowPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">How it works</h1>
+      <h1 className="text-2xl font-semibold text-white">How it works</h1>
       <Card title="The problem">
-        <p className="text-sm text-neutral-700">
+        <p className="text-sm text-fog">
           Every Stellar account balance and payment is public. A freelancer paid in USDC or EURC shows every client their income; a business shows
           competitors its suppliers and payroll. OpenZeppelin&apos;s Confidential Tokens hide balances and transfer amounts on Stellar, but
           they can only credit accounts that have registered keys, so you cannot simply pay someone into one.
         </p>
       </Card>
       <Card title="What Private Inbox adds">
-        <ul className="list-disc space-y-2 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-2 pl-5 text-sm text-fog">
           <li>
             <b>Pay anyone, in USDC, EURC or XLM.</b> Each asset has its own inbox contract (same code). It takes the payment and deposits it into the recipient&apos;s confidential balance in the same
             transaction. If they have not registered, it holds the payment; anyone can push it in once they do, or they can take it as plain USDC.
@@ -34,7 +34,7 @@ export default function HowPage() {
       </Card>
       <Card title="What is public and what is hidden">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-neutral-500">
+          <thead className="text-sm text-mist">
             <tr>
               <th className="py-1">Step</th>
               <th>Public</th>
@@ -66,7 +66,7 @@ export default function HowPage() {
         </table>
       </Card>
       <Card title="Limits, stated plainly">
-        <ul className="list-disc space-y-2 pl-5 text-sm text-neutral-700">
+        <ul className="list-disc space-y-2 pl-5 text-sm text-fog">
           <li>
             The on-chain verifier (Nethermind&apos;s Soroban UltraHonk verifier) only supports the non-zero-knowledge proof flavour today, so proofs
             are not guaranteed to hide their private inputs. Amounts and balances are still encrypted in events and committed on chain. A fully
@@ -79,7 +79,7 @@ export default function HowPage() {
       </Card>
       <Card title="Contracts (testnet)">
         <table className="w-full text-left text-xs">
-          <thead className="text-neutral-500">
+          <thead className="text-mist">
             <tr>
               <th className="py-1">Asset</th>
               <th>Inbox</th>
@@ -96,8 +96,8 @@ export default function HowPage() {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-neutral-500">
-          Auditor registry <code>{DEPLOYMENT.auditorRegistry}</code> · pool account <code>{DEPLOYMENT.pool}</code>
+        <p className="mt-2 text-xs text-mist">
+          Auditor registry <code>{DEPLOYMENT.auditorRegistry}</code>, pool account <code>{DEPLOYMENT.pool}</code>
         </p>
       </Card>
     </>

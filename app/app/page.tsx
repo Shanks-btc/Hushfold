@@ -1,247 +1,179 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button, Card, Field, Note, TxLink, AddrLink } from "@/components/ui";
-import { useWallet } from "@/components/wallet-context";
-import { DEPLOYMENT, ASSETS } from "@/lib/config";
-import { fmt, parseUsdc } from "@/lib/format";
-import { addTrustline } from "@/lib/signers";
-import type { Activity } from "@/lib/wallet";
+import { HeroTicket } from "@/components/ticket";
 
-export default function Home() {
-  const { signer, view } = useWallet();
-  if (!signer) return <Welcome />;
-  return view ? <Dashboard /> : null;
-}
-
-function Welcome() {
+export default function Landing() {
   return (
     <>
-      <section className="py-6">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Get paid on Stellar without putting your balance on display.</h1>
-        <p className="mt-3 max-w-xl text-neutral-600">
-          On Stellar every account balance is public. Private Inbox lands your USDC, EURC or XLM in a confidential balance instead: only
-          you, and an auditor you choose, can read it. Anyone can pay you, even before you sign up.
-        </p>
+      <section className="grid items-center gap-12 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
+        <div>
+          <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl">
+            Get paid on Stellar.
+            <br />
+            Keep the amount to yourself.
+          </h1>
+          <p className="mt-5 max-w-[34rem] text-lg text-fog">
+            Every Stellar balance is public, so every client can see what you earn. Private Inbox lands USDC, EURC or XLM in a confidential balance
+            that only you, and the auditor you choose, can read.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/app" className="rounded-md bg-signal px-5 py-2.5 font-medium text-night hover:bg-[#8AA3FF]">
+              Open the app
+            </Link>
+            <Link href="/how" className="rounded-md border border-line px-5 py-2.5 font-medium text-fog hover:border-signal hover:text-white">
+              How it works
+            </Link>
+          </div>
+          <p className="mt-6 text-sm text-mist">Live on Stellar testnet. No wallet extension needed to try it: the app can create a test account for you.</p>
+        </div>
+        <HeroTicket />
       </section>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card title="Pay anyone">
-          <p className="text-sm text-neutral-600">From any Stellar account, or in USDC from another chain through Circle&apos;s CCTP. If they have not joined yet, the inbox holds it for them.</p>
-        </Card>
-        <Card title="Invoices that name no one">
-          <p className="text-sm text-neutral-600">Invoice payments go through a pool and reach the business with a confidential transfer, so the chain never shows who was paid.</p>
-        </Card>
-        <Card title="Your auditor, your key">
-          <p className="text-sm text-neutral-600">Each business picks the auditor key that can read its payments. Nobody else can.</p>
-        </Card>
-      </div>
-      <Note>Connect Freighter, or use a test account created in this browser (testnet only). Test USDC and EURC come from Circle&apos;s faucet; test XLM from Friendbot.</Note>
-    </>
-  );
-}
 
-function Dashboard() {
-  const { view, wallet, asset, run, busy, setStatus } = useWallet();
-  const code = asset.code;
-  const [auditorId, setAuditorId] = useState(String(DEPLOYMENT.defaultAuditorId));
-  const [sendTo, setSendTo] = useState("");
-  const [sendAmt, setSendAmt] = useState("");
-  const [wdAmt, setWdAmt] = useState("");
-  const [last, setLast] = useState<{ label: string; hash: string } | null>(null);
-  const [activity, setActivity] = useState<Activity[] | null>(null);
-
-  useEffect(() => {
-    if (!wallet) return;
-    wallet.activity().then(setActivity).catch(() => setActivity([]));
-  }, [wallet, view?.receiving, view?.spendable]);
-  useEffect(() => setActivity(null), [wallet]);
-
-  if (!view || !wallet) return null;
-  const phase = (verb: string) => (p: "proving" | "submitting") => setStatus(p === "proving" ? `Generating the proof in your browser…` : `${verb}…`);
-
-  return (
-    <>
-      <Card
-        title="Confidential balance"
-        subtitle="Stored on chain as commitments. Decrypted here, in your browser."
-        right={view.registered ? <span className="rounded-md bg-green-50 px-2 py-0.5 text-xs text-green-800">Registered · auditor {view.auditorId}</span> : null}
-      >
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <div className="text-xs uppercase tracking-wide text-neutral-500">Spendable</div>
-            <div className="num mt-1 text-3xl font-semibold">{fmt(view.spendable)} <span className="text-base font-normal text-neutral-500">{code}</span></div>
-          </div>
-          <div>
-            <div className="text-xs uppercase tracking-wide text-neutral-500">Received, not yet spendable</div>
-            <div className="num mt-1 text-3xl font-semibold">{fmt(view.receiving)} <span className="text-base font-normal text-neutral-500">{code}</span></div>
-          </div>
+      <section className="py-12">
+        <h2 className="max-w-2xl text-2xl font-semibold text-white">What the chain sees</h2>
+        <p className="mt-2 max-w-2xl text-fog">The same 1,500 USDC invoice, paid two ways. On the left, a normal Stellar payment. On the right, paid from a hidden balance through Private Inbox.</p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <ChainView
+            title="A normal payment"
+            rows={[
+              ["From", "GBCL…XUVL"],
+              ["To", "GD3Z…GETU, the studio"],
+              ["Amount", "1,500.00 USDC"],
+              ["Studio balance after", "12,480.00 USDC"],
+            ]}
+            caption="Anyone with an explorer can read every line, and every payment the studio has ever received."
+          />
+          <ChainView
+            title="Through Private Inbox"
+            rows={[
+              ["From", "GBCL…XUVL"],
+              ["To", "the shared pool"],
+              ["Amount", null],
+              ["Studio balance after", null],
+            ]}
+            caption="The pool pays the studio with a confidential transfer. The invoice, the studio and both amounts never appear on chain."
+            sealed
+          />
         </div>
-        {view.receiving > 0n && (
-          <div className="mt-4">
-            <Button disabled={busy} onClick={() => void run("Making received funds spendable…", async (w) => setLast({ label: "Made spendable", hash: await w.merge() }))}>
-              Make {fmt(view.receiving)} {code} spendable
-            </Button>
-          </div>
-        )}
-        {view.health !== "ok" && (
-          <div className="mt-3">
-            <Note tone="warn">Your local copy of the balance could not be fully checked against the chain ({view.health}). Refresh in a moment.</Note>
-          </div>
-        )}
-      </Card>
+      </section>
 
-      {last && (
-        <Note tone="ok">
-          {last.label}: <TxLink hash={last.hash} />
-        </Note>
-      )}
+      <section className="py-12">
+        <h2 className="text-2xl font-semibold text-white">Three ways money arrives</h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-3">
+          <Way
+            route={["Stellar wallet", "Inbox", "Hidden balance"]}
+            title="From any Stellar account"
+            text="Pay an address or an invoice in USDC, EURC or XLM. The inbox deposits it into the recipient's confidential balance in the same transaction. Fee: 0.25%."
+          />
+          <Way
+            route={["Other chain", "Circle CCTP", "Inbox"]}
+            title="From another chain"
+            text="USDC burned on another chain with Circle's CCTP is minted on Stellar and deposited by the same inbox. Tested from Arc testnet."
+          />
+          <Way
+            route={["Payer", "Inbox holds it", "Recipient joins"]}
+            title="Before they sign up"
+            text="Pay someone who has never used the app. The inbox holds it; once they register they move it in, or take it as plain USDC."
+          />
+        </div>
+      </section>
 
-      {view.pending > 0n && (
-        <Card title={`${fmt(view.pending)} ${code} is waiting for you in the inbox`} subtitle={`Someone paid you before you registered for ${code}.`}>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={busy || !view.registered}
-              onClick={() => void run("Moving it into your confidential balance…", async (w) => setLast({ label: "Claimed", hash: (await w.claim()).hash }))}
-            >
-              Move it into my confidential balance
-            </Button>
-            <Button
-              kind="secondary"
-              disabled={busy || view.publicBalance === null}
-              onClick={() => void run(`Taking it as plain ${code}…`, async (w) => setLast({ label: `Withdrawn as plain ${code}`, hash: (await w.withdrawPending()).hash }))}
-            >
-              Take it as plain {code}
-            </Button>
-          </div>
-          {!view.registered && <p className="mt-2 text-xs text-neutral-500">Register below first to keep it private.</p>}
-        </Card>
-      )}
-
-      {!view.registered && (
-        <Card title={`Register to receive ${code} privately`} subtitle={`Creates your confidential ${code} account (one per asset). The proof is generated in your browser (a few seconds).`}>
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-            <Field
-              label="Auditor id"
-              value={auditorId}
-              onChange={setAuditorId}
-              hint={`The auditor whose key can read your payments. ${DEPLOYMENT.defaultAuditorId} is the operator's default; a business can register its own key and use its id.`}
-            />
-            <Button
-              disabled={busy || !/^\d+$/.test(auditorId)}
-              onClick={() => void run("Registering…", async (w) => setLast({ label: "Registered", hash: await w.register(Number(auditorId), phase("Registering")) }))}
-            >
-              Register
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      {view.registered && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card title="Send privately" subtitle="To another registered account. The amount is hidden on chain.">
-            <div className="space-y-3">
-              <Field label="To" value={sendTo} onChange={setSendTo} placeholder="G…" mono />
-              <Field label={`Amount (${code})`} value={sendAmt} onChange={setSendAmt} placeholder="10.00" />
-              <Button
-                disabled={busy || !sendTo || !sendAmt}
-                onClick={() =>
-                  void run("Sending…", async (w) => {
-                    setLast({ label: "Sent privately", hash: await w.send(sendTo.trim(), parseUsdc(sendAmt), phase("Sending")) });
-                    setSendAmt("");
-                  })
-                }
-              >
-                Send privately
-              </Button>
+      <section className="grid gap-10 py-12 md:grid-cols-2">
+        <div>
+          <h2 className="text-2xl font-semibold text-white">Prove one payment, show nothing else</h2>
+          <p className="mt-3 text-fog">
+            A client or a tax office sends you a request code. You answer with a receipt that proves the amount of one payment to them alone. Your
+            balance and your other payments stay sealed. They need no account to check it.
+          </p>
+          <div className="mt-6 max-w-sm rounded-md bg-paper p-4 text-sm text-ink">
+            <div className="flex justify-between">
+              <span className="font-medium">Receipt verified</span>
+              <span className="font-mono text-xs text-ink/60">tx 6aa4…7410</span>
             </div>
-          </Card>
-          <Card title="Withdraw" subtitle={`Back to your public ${code} balance. The withdrawn amount is public.`}>
-            <div className="space-y-3">
-              <Field label={`Amount (${code})`} value={wdAmt} onChange={setWdAmt} placeholder="10.00" />
-              <Button
-                disabled={busy || !wdAmt || view.publicBalance === null}
-                onClick={() =>
-                  void run("Withdrawing…", async (w) => {
-                    setLast({ label: "Withdrawn", hash: await w.withdraw(parseUsdc(wdAmt), phase("Withdrawing")) });
-                    setWdAmt("");
-                  })
-                }
-              >
-                Withdraw
-              </Button>
-              {view.publicBalance === null && <p className="text-xs text-neutral-500">Needs a {code} trustline (see below).</p>}
+            <p className="mt-2">
+              <span className="font-mono">GAWS…7HEY</span> sent <span className="num font-mono font-medium">0.5 USDC</span> to{" "}
+              <span className="font-mono">GD3Z…GETU</span>.
+            </p>
+          </div>
+        </div>
+        <div>
+          <h2 className="text-2xl font-semibold text-white">Your auditor, your key</h2>
+          <p className="mt-3 text-fog">
+            Each business registers its own auditor key and picks it when it signs up. Its accountant reads its payments with that key. The
+            operator, other businesses and the public cannot.
+          </p>
+          <div className="mt-6 max-w-sm rounded-md border border-line bg-surface p-4 text-sm">
+            <div className="flex justify-between text-fog">
+              <span>Business key</span>
+              <span className="text-white">10 of 10 transfers readable</span>
             </div>
-          </Card>
+            <div className="mt-2 flex justify-between text-fog">
+              <span>Any other key</span>
+              <span className="text-white">0 of 10</span>
+            </div>
+          </div>
         </div>
-      )}
+      </section>
 
-      <Card title="Public balances" subtitle="Visible to everyone, like any Stellar account.">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          {ASSETS.map((a) => {
-            const bal = view.publicAll[a.code];
-            return (
-              <div key={a.code} className="flex items-center gap-2">
-                <span className="text-neutral-500">{a.code}</span>
-                {bal === null || bal === undefined ? (
-                  <Button kind="secondary" disabled={busy} onClick={() => void run(`Adding a ${a.code} trustline…`, (w) => addTrustline(w.signer, a.code, setStatus))}>
-                    Add {a.code} trustline
-                  </Button>
-                ) : (
-                  <span className="num font-medium">{Number(bal).toLocaleString("en-US", { maximumFractionDigits: 7 })}</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-4 text-sm">
-          <a className="text-accent hover:underline" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
-            Test USDC and EURC: Circle faucet (pick Stellar) →
-          </a>
-          <Link className="text-accent hover:underline" href="/pay">
-            Pay someone →
-          </Link>
-        </div>
-      </Card>
-
-      <Card title={`${code} activity`} subtitle="About the last week (the RPC's history window).">
-        {activity === null ? (
-          <p className="text-sm text-neutral-500">Loading…</p>
-        ) : activity.length === 0 ? (
-          <p className="text-sm text-neutral-500">Nothing yet.</p>
-        ) : (
-          <ul className="divide-y divide-line text-sm">
-            {activity.slice(0, 30).map((a) => (
-              <li key={a.txHash + a.kind} className="flex items-center justify-between gap-3 py-2">
-                <span>
-                  {label(a, asset.inbox)} {a.counterparty && <AddrLink address={a.counterparty} />}
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="num">{a.amount === null ? "" : `${fmt(a.amount)} ${code}`}</span>
-                  <TxLink hash={a.txHash} />
-                </span>
-              </li>
-            ))}
+      <section className="py-12">
+        <h2 className="text-2xl font-semibold text-white">What is built, and what is not yet</h2>
+        <div className="mt-6 grid gap-8 md:grid-cols-2">
+          <ul className="space-y-3 text-fog">
+            <li>One inbox contract per asset, with 30 tests including front-running, forged messages and replay.</li>
+            <li>Every flow on this site run end to end in a browser against Stellar testnet, with the proofs made in the browser.</li>
+            <li>Built on OpenZeppelin Confidential Tokens and Circle CCTP V2.</li>
           </ul>
-        )}
-      </Card>
+          <ul className="space-y-3 text-fog">
+            <li>Not audited. Testnet only.</li>
+            <li>
+              The on-chain verifier supports only the non-zero-knowledge proof flavour today. A fully zero-knowledge rail is the planned next step.
+            </li>
+            <li>
+              The pool operator knows which business each invoice belongs to.{" "}
+              <Link href="/how" className="text-signal hover:underline">
+                Read the full limits
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </section>
     </>
   );
 }
 
-function label(a: Activity, inbox: string): string {
-  switch (a.kind) {
-    case "received":
-      return "Received privately from";
-    case "sent":
-      return "Sent privately to";
-    case "deposit":
-      return a.counterparty === inbox ? "Paid in through the inbox" : "Deposit from";
-    case "withdraw":
-      return "Withdrew to";
-    case "register":
-      return "Registered";
-    case "merge":
-      return "Made funds spendable";
-  }
+function ChainView({ title, rows, caption, sealed }: { title: string; rows: [string, string | null][]; caption: string; sealed?: boolean }) {
+  return (
+    <div className={`rounded-lg border p-5 ${sealed ? "border-signal/50 bg-surface" : "border-line bg-night"}`}>
+      <h3 className="font-medium text-white">{title}</h3>
+      <dl className="mt-4 divide-y divide-line font-mono text-sm">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-4 py-2">
+            <dt className="font-sans text-mist">{k}</dt>
+            <dd className="text-right text-white">{v ?? <span className="seal-bar w-[6.5em]" aria-label="hidden" />}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-sm text-mist">{caption}</p>
+    </div>
+  );
+}
+
+function Way({ route, title, text }: { route: string[]; title: string; text: string }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-fog" aria-label={route.join(", then ")}>
+        {route.map((r, i) => (
+          <span key={r} className="flex items-center gap-1.5">
+            <span className="rounded border border-line px-2 py-1">{r}</span>
+            {i < route.length - 1 && (
+              <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden className="text-signal">
+                <path d="M0 4h15m-3-3 3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            )}
+          </span>
+        ))}
+      </div>
+      <h3 className="mt-4 font-medium text-white">{title}</h3>
+      <p className="mt-2 text-fog">{text}</p>
+    </div>
+  );
 }

@@ -1,7 +1,78 @@
+@import "@fontsource/schibsted-grotesk/400.css";
+@import "@fontsource/schibsted-grotesk/500.css";
+@import "@fontsource/schibsted-grotesk/600.css";
+@import "@fontsource/schibsted-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html { background: #f6f5f1; color: #0e1116; }
-body { -webkit-font-smoothing: antialiased; }
-.num { font-variant-numeric: tabular-nums; }
+html {
+  background: #0e1838;
+  color: #d3d9ec;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+::selection {
+  background: #6a8bff;
+  color: #0e1838;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid #6a8bff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The sealed amount: a bar where a number would be. */
+.seal-bar {
+  display: inline-block;
+  height: 0.9em;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, #9aa3c7 0 4px, #b4bbd8 4px 8px);
+  vertical-align: -0.08em;
+}
+
+/* Ticket edge: a row of punched holes, with notches cut at both sides. */
+.perforated {
+  background-image: radial-gradient(circle at 5px 50%, #c9cfe3 2px, transparent 2.5px);
+  background-size: 11px 10px;
+  background-repeat: repeat-x;
+  background-position: 8px 0;
+  height: 10px;
+  position: relative;
+}
+
+@keyframes seal-in {
+  0%, 35% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes figure-out {
+  0%, 35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.seal-animate { animation: seal-in 1.6s 0.8s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.figure-animate { animation: figure-out 1.6s 0.8s cubic-bezier(0.6, 0, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .seal-animate { animation: none; clip-path: none; }
+  .figure-animate { animation: none; opacity: 0; }
+}
+
+.perforated::before,
+.perforated::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #0e1838;
+}
+.perforated::before { left: -9px; }
+.perforated::after { right: -9px; }

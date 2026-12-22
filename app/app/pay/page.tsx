@@ -62,7 +62,7 @@ function Pay() {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Pay</h1>
+        <h1 className="text-2xl font-semibold text-white">Pay</h1>
         {asset.crossChain && (
           <Tabs
             value={tab}
@@ -80,9 +80,9 @@ function Pay() {
           {invoice ? (
             <Note>
               Invoice <span className="font-mono">{short(invoice.id, 6)}</span>
-              {invoice.label ? ` · ${invoice.label}` : ""}
-              {invoice.amount ? ` · ${invoice.amount} ${invoice.asset}` : ` · ${invoice.asset}`} · {invoice.status.replace("_", " ")}
-              <button className="ml-2 text-xs text-accent" onClick={() => setInvoiceId("")}>
+              {invoice.label ? `, ${invoice.label}` : ""}
+              {invoice.amount ? `, ${invoice.amount} ${invoice.asset}` : `, ${invoice.asset}`} ({invoice.status.replace("_", " ")})
+              <button className="ml-2 text-xs text-signal" onClick={() => setInvoiceId("")}>
                 pay an account instead
               </button>
             </Note>
@@ -127,16 +127,16 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
             value={source}
             onChange={setSource}
             options={[
-              { value: "public", label: `Public ${code}${view.publicBalance !== null ? ` · ${Number(view.publicBalance).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : ""}` },
-              { value: "hidden", label: `Hidden balance · ${fmt(view.spendable)}` },
+              { value: "public", label: `Public ${code}${view.publicBalance !== null ? ` (${Number(view.publicBalance).toLocaleString("en-US", { maximumFractionDigits: 2 })})` : ""}` },
+              { value: "hidden", label: `Hidden balance (${fmt(view.spendable)})` },
             ]}
           />
         )}
         <Field label={`Amount (${code})`} value={amount} onChange={setAmount} placeholder="25.00" />
         {parsed !== null && charged !== null && (
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-mist">
             They receive <span className="num font-medium">{fmt(parsed - charged)} {code}</span>
-            {charged > 0n ? ` · fee ${fmt(charged)} ${code}` : " · no fee"}
+            {charged > 0n ? `, fee ${fmt(charged)} ${code}` : ", no fee"}
           </p>
         )}
         {!view ? (
@@ -170,16 +170,16 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
             {hidden ? " privately" : ""}
           </Button>
         )}
-        {hidden && mode === "account" && <p className="text-xs text-neutral-500">The recipient must have registered: a confidential transfer can only reach a registered account.</p>}
+        {hidden && mode === "account" && <p className="text-xs text-mist">The recipient must have registered: a confidential transfer can only reach a registered account.</p>}
         {done && (
           <Note tone="ok">
-            Paid{done.net !== null ? ` ${fmt(done.net)} ${code}${done.hidden ? "" : " after fee"}` : ""} · <TxLink hash={done.hash} />
-            {mode === "invoice" ? " · the pool service pays the business confidentially within a minute." : ""}
-            {done.held ? " · they have not registered yet, so the inbox is holding it for them. Point them to this app: once they register, they can move it into their confidential balance." : ""}
-            {done.hidden ? " · the amount is hidden on chain." : ""}
+            Paid{done.net !== null ? ` ${fmt(done.net)} ${code}${done.hidden ? "" : " after fee"}` : ""}. <TxLink hash={done.hash} />
+            {mode === "invoice" ? " The pool service pays the business confidentially within a minute." : ""}
+            {done.held ? " They have not registered yet, so the inbox is holding it for them. Point them to this app: once they register, they can move it into their confidential balance." : ""}
+            {done.hidden ? " The amount is hidden on chain." : ""}
           </Note>
         )}
-        <details className="text-sm text-neutral-600">
+        <details className="text-sm text-mist">
           <summary className="cursor-pointer">What is public about this payment?</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {hidden ? (
@@ -226,18 +226,18 @@ function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null
             <Row k="hookData" v={hook} note={`forward to the USDC inbox ${short(asset.inbox, 5)}, then ${mode === "invoice" ? "the invoice" : short(to, 5)}`} />
           </dl>
         )}
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-mist">
           Tested here from Arc testnet. Other CCTP V2 chains with a Stellar route use the same call; they are listed below but have not been tested by us.
         </p>
       </Card>
       <Card title="2. Relay it into the inbox" subtitle="Once Circle attests the burn (about a minute), anyone can relay it. The inbox mints and deposits in one Stellar transaction.">
         <div className="space-y-3">
-          <label className="block text-xs font-medium uppercase tracking-wide text-neutral-500">
+          <label className="block text-sm text-fog">
             Source chain
-            <select value={domain} onChange={(e) => setDomain(Number(e.target.value))} className="mt-1 block w-full rounded-xl border border-line bg-white px-3 py-2 text-sm normal-case tracking-normal">
+            <select value={domain} onChange={(e) => setDomain(Number(e.target.value))} className="mt-1 block w-full rounded-md border border-line bg-night px-3 py-2 text-sm normal-case tracking-normal">
               {SOURCE_DOMAINS.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name} (domain {d.id}){d.tested ? "" : " · untested"}
+                  {d.name} (domain {d.id}){d.tested ? "" : ", not tested by us"}
                 </option>
               ))}
             </select>
@@ -266,7 +266,7 @@ function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null
           {msg && <Note tone="warn">{msg}</Note>}
           {done && (
             <Note tone="ok">
-              Relayed · <TxLink hash={done} />
+              Relayed: <TxLink hash={done} />
             </Note>
           )}
         </div>
@@ -278,10 +278,10 @@ function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null
 function Row({ k, v, note }: { k: string; v: string; note: string }) {
   return (
     <div className="grid grid-cols-[150px_1fr_auto] items-start gap-2">
-      <dt className="font-mono text-xs text-neutral-500">{k}</dt>
+      <dt className="font-mono text-xs text-mist">{k}</dt>
       <dd className="break-all font-mono text-xs">
         {v}
-        <div className="font-sans text-neutral-500">{note}</div>
+        <div className="font-sans text-mist">{note}</div>
       </dd>
       <Copy text={v} />
     </div>

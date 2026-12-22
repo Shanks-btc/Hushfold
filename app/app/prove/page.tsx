@@ -48,7 +48,7 @@ export default function ProvePage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Prove a payment</h1>
+        <h1 className="text-2xl font-semibold text-white">Prove a payment</h1>
         <Tabs
           value={side}
           onChange={setSide}
@@ -98,15 +98,15 @@ function Give() {
           onChange={(e) => setRequestCode(e.target.value)}
           rows={3}
           placeholder="pi-request:…"
-          className="w-full rounded-xl border border-line bg-paper/60 p-3 font-mono text-xs outline-none focus:border-ink"
+          className="w-full rounded-md border border-line bg-night p-3 font-mono text-xs outline-none focus:border-signal"
         />
         {reqErr && <Note tone="warn">{reqErr}</Note>}
       </Card>
       <Card title="2. Pick the payment" subtitle={`Private ${wallet.asset.code} transfers you sent or received in about the last week (switch asset at the top for others).`}>
         {items === null ? (
-          <p className="text-sm text-neutral-500">Loading…</p>
+          <p className="text-sm text-mist">Loading…</p>
         ) : items.length === 0 ? (
-          <p className="text-sm text-neutral-500">No private transfers yet. (Payments into the inbox are public already and need no receipt.)</p>
+          <p className="text-sm text-mist">No private transfers yet. (Payments into the inbox are public already and need no receipt.)</p>
         ) : (
           <ul className="divide-y divide-line text-sm">
             {items.map((i) => (
@@ -142,7 +142,7 @@ function Give() {
           <div className="mt-3 space-y-2">
             <Note tone="ok">Receipt ready. Send this code back to them.</Note>
             <div className="flex items-start gap-2">
-              <code className="max-h-24 flex-1 overflow-auto break-all rounded-lg bg-paper p-2 text-[11px]">{receipt}</code>
+              <code className="max-h-24 flex-1 overflow-auto break-all rounded-md bg-night p-2 text-[11px]">{receipt}</code>
               <Copy text={receipt} />
             </div>
           </div>
@@ -230,7 +230,7 @@ function Check() {
         </Button>
         {request && (
           <div className="mt-3 flex items-start gap-2">
-            <code className="flex-1 break-all rounded-lg bg-paper p-2 text-[11px]">{enc(REQ, request)}</code>
+            <code className="flex-1 break-all rounded-md bg-night p-2 text-[11px]">{enc(REQ, request)}</code>
             <Copy text={enc(REQ, request)} />
           </div>
         )}
@@ -241,7 +241,7 @@ function Check() {
           onChange={(e) => setReceipt(e.target.value)}
           rows={3}
           placeholder="pi-receipt:…"
-          className="w-full rounded-xl border border-line bg-paper/60 p-3 font-mono text-xs outline-none focus:border-ink"
+          className="w-full rounded-md border border-line bg-night p-3 font-mono text-xs outline-none focus:border-signal"
         />
         <div className="mt-3">
           <Button disabled={busy || !request || !receipt.trim()} onClick={() => void check()}>
@@ -260,7 +260,7 @@ function Check() {
               <span className="num font-semibold">{fmt(result.amount)} {resultAsset}</span> in transaction <TxLink hash={result.event.txHash} /> (
               {short(result.event.from, 4)} → {short(result.event.to, 4)}).
             </Note>
-            <details className="text-xs text-neutral-600">
+            <details className="text-xs text-mist">
               <summary className="cursor-pointer">Checks performed</summary>
               <ul className="mt-1 list-disc pl-5">
                 {result.steps.map((s) => (

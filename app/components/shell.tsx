@@ -9,7 +9,7 @@ import { Button, Note } from "./ui";
 import { useWallet } from "./wallet-context";
 
 const NAV = [
-  { href: "/", label: "Balance" },
+  { href: "/app", label: "Balance" },
   { href: "/pay", label: "Pay" },
   { href: "/receive", label: "Receive" },
   { href: "/prove", label: "Prove" },
@@ -17,26 +17,63 @@ const NAV = [
   { href: "/how", label: "How it works" },
 ];
 
+function Mark() {
+  // An inbox tray with a sealed slot: the product in one glyph.
+  return (
+    <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
+      <rect x="1" y="1" width="26" height="26" rx="6" fill="#6A8BFF" />
+      <path d="M7 15h4l1.5 2.5h3L17 15h4v5.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" fill="#0E1838" />
+      <rect x="9" y="7.5" width="10" height="3" rx="1.2" fill="#0E1838" />
+    </svg>
+  );
+}
+
+function Logo() {
+  return (
+    <Link href="/" className="flex shrink-0 items-center gap-2.5">
+      <Mark />
+      <span className="whitespace-nowrap font-semibold text-white">Private Inbox</span>
+      <span className="hidden rounded border border-warn/50 px-1.5 text-xs text-warn sm:inline">{DEPLOYMENT.network}</span>
+    </Link>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
+  if (path === "/") {
+    return (
+      <div className="mx-auto max-w-6xl px-5 pb-16">
+        <header className="flex items-center justify-between py-6">
+          <Logo />
+          <nav className="flex items-center gap-5 text-sm">
+            <Link href="/how" className="hidden text-fog hover:text-white sm:inline">
+              How it works
+            </Link>
+            <Link href="/app" className="whitespace-nowrap rounded-md bg-signal px-3.5 py-1.5 font-medium text-night hover:bg-[#8AA3FF]">
+              Open the app
+            </Link>
+          </nav>
+        </header>
+        <main>{children}</main>
+        <footer className="mt-12 border-t border-line pt-6 text-sm text-mist">
+          Private Inbox runs on Stellar testnet. Built for Stellar Hacks: Full Orbit.
+        </footer>
+      </div>
+    );
+  }
+  return <AppShell path={path}>{children}</AppShell>;
+}
+
+function AppShell({ path, children }: { path: string; children: ReactNode }) {
   const { signer, asset, setAsset, status, error, busy, connect, disconnect } = useWallet();
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24">
+    <div className="mx-auto max-w-3xl px-5 pb-24">
       <header className="flex flex-wrap items-center justify-between gap-3 py-6">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-white">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 13h4l2 3h4l2-3h4" />
-              <path d="M4 13 6.5 6.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
-            </svg>
-          </span>
-          <span className="font-semibold tracking-tight">Private Inbox</span>
-          <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">{DEPLOYMENT.network}</span>
-        </Link>
+        <Logo />
         <div className="flex items-center gap-2">
           {signer ? (
             <>
-              <span className="font-mono text-xs text-neutral-600" title={signer.publicKey}>
+              <span className="font-mono text-xs text-mist" title={signer.publicKey}>
                 {signer.kind === "test" ? "test account " : ""}
                 {short(signer.publicKey, 5)}
               </span>
@@ -56,34 +93,35 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
-      <div className="mb-3 flex items-center gap-2 text-sm">
-        <span className="text-neutral-500">Asset</span>
-        <div className="inline-flex rounded-xl border border-line bg-white p-1">
+      <div className="flex flex-col gap-3 border-b border-line sm:flex-row sm:items-end sm:justify-between">
+        <nav className="-mb-px flex max-w-full items-end gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm ${path === n.href ? "border-signal font-medium text-white" : "border-transparent text-mist hover:text-white"}`}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="order-first inline-flex self-start rounded-md border border-line bg-night p-0.5 sm:order-none sm:mb-2 sm:self-auto" role="radiogroup" aria-label="Asset">
           {ASSETS.map((a) => (
             <button
               key={a.code}
               type="button"
+              role="radio"
+              aria-checked={asset.code === a.code}
               disabled={busy}
               onClick={() => setAsset(a.code)}
-              className={`rounded-lg px-3 py-1 ${asset.code === a.code ? "bg-ink font-medium text-white" : "text-neutral-600 hover:text-ink"}`}
+              className={`rounded px-2.5 py-1 text-sm ${asset.code === a.code ? "bg-raised font-medium text-white" : "text-mist hover:text-white"}`}
             >
               {a.code}
             </button>
           ))}
         </div>
       </div>
-      <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
-        {NAV.map((n) => (
-          <Link
-            key={n.href}
-            href={n.href}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${path === n.href ? "border-ink font-medium" : "border-transparent text-neutral-500 hover:text-ink"}`}
-          >
-            {n.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="space-y-2">
+      <div className="mt-4 space-y-2" aria-live="polite">
         {status && <Note>{status}</Note>}
         {error && <Note tone="warn">{error}</Note>}
       </div>
