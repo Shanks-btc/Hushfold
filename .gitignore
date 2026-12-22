@@ -1,0 +1,7 @@
+target/
+*.wasm
+node_modules/
+.env
+.env.local
+.next/
+test_snapshots/
