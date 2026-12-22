@@ -1,5 +1,7 @@
 # Hushfold
 
+[![test](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml/badge.svg)](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml)
+
 **Get paid on Stellar. Keep the amount to yourself.**
 
 Every Stellar balance is public: anyone who knows your address can read what
@@ -27,7 +29,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audite
 | [Proof table](#proof-every-flow-on-the-deployed-contracts): open any step's transaction on the explorer | 1 minute | Nothing |
 | [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
 | [We attacked it](#we-attacked-it-first): 11 real attacks, with the refused transactions | 2 minutes | Nothing |
-| `cd operator && npm install && npm run verify` | 3 minutes | Node 22. Checks that the code running at each inbox address is this repository's, re-reads every payment, proof step and attack on chain |
+| `git clone https://github.com/Shanks-btc/Hushfold && cd Hushfold/operator && npm install && npm run verify` | 3 minutes | Node 22. Checks that the code running at each inbox address is this repository's, re-reads every payment, proof step and attack on chain |
 | `cd app && npm install && npm run dev` | 5 minutes | Node 22. The app on localhost:3000; it can make you a funded test account, no wallet needed |
 
 ### For the judges
@@ -37,7 +39,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audite
 | **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 10 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. Every flow also runs in the browser app with proofs made in the browser ([evidence](docs/testnet-evidence.md)) |
 | **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; invoices that never name the business on chain; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for). Each business picks its own auditor key, so its accountant can read its books and no one else can |
-| **Code quality** (20) | 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [11 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
+| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml); 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [11 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
 
 ## Proof: every flow on the deployed contracts
 
