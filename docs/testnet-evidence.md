@@ -25,7 +25,7 @@ confidential token).
 | `pay_invoice` 0.3 USDC, invoice id `7a…7a` (no business address on chain) | `InvoicePaid` 2,992,500 into the pool account's confidential balance |
 | `pay` 0.2 USDC to an unregistered account (`GAJ4LJGG…WALP`), which then calls `withdraw_pending` | `PendingWithdrawn` 1,995,000, received as plain USDC |
 
-After the runs: inbox USDC balance 0 apart from nothing held, `held_total` 0.
+After the claim the inbox held no USDC and `held_total` was 0.
 The registered recipient's decrypted receiving balance rose by exactly
 2,992,500 (33,935,000 → 36,927,500).
 
