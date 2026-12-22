@@ -2,7 +2,7 @@
 extern crate std;
 
 use crate::test::{MockCToken, MockCTokenClient};
-use crate::{attest, Error, PrivateInbox, PrivateInboxClient};
+use crate::{attest, Error, HushfoldInbox, HushfoldInboxClient};
 use k256::ecdsa::SigningKey;
 use sha3::{Digest, Keccak256};
 use soroban_sdk::{
@@ -151,7 +151,7 @@ fn b(e: &Env, v: &[u8]) -> Bytes {
 
 struct Setup<'a> {
     e: Env,
-    inbox: PrivateInboxClient<'a>,
+    inbox: HushfoldInboxClient<'a>,
     inbox_id: std::string::String,
     usdc: TokenClient<'a>,
     ct: MockCTokenClient<'a>,
@@ -186,10 +186,10 @@ fn setup<'a>() -> Setup<'a> {
     let pool = Address::generate(&e);
     ct.register(&pool);
     let inbox_addr = e.register(
-        PrivateInbox,
+        HushfoldInbox,
         (&admin, &usdc, &ct_id, &fwd_id, &tr_id, Some(pool.clone()), 25u32, &treasury),
     );
-    let inbox = PrivateInboxClient::new(&e, &inbox_addr);
+    let inbox = HushfoldInboxClient::new(&e, &inbox_addr);
     let inbox_id = strkey(&e, &inbox_addr);
     Setup { usdc: TokenClient::new(&e, &usdc), inbox, inbox_id, ct, tr, fwd, treasury, pool, a1, a2, e }
 }
@@ -463,10 +463,10 @@ fn cctp_message_to_a_non_usdc_inbox_credits_nothing() {
     let fwd = s.fwd.address.clone();
     let tr = s.tr.address.clone();
     let eurc_inbox = s.e.register(
-        PrivateInbox,
+        HushfoldInbox,
         (&Address::generate(&s.e), &other_asset, &s.ct.address, &fwd, &tr, None::<Address>, 25u32, &s.treasury),
     );
-    let inbox = PrivateInboxClient::new(&s.e, &eurc_inbox);
+    let inbox = HushfoldInboxClient::new(&s.e, &eurc_inbox);
     let m = cctp_message(27, 30, 1_000_000, 0, &strkey(&s.e, &eurc_inbox), strkey(&s.e, &r).as_bytes());
     assert_eq!(inbox.try_relay(&b(&s.e, &m), &s.sig(&m)), Err(Ok(Error::NothingReceived)));
     assert_eq!(s.ct.credited(&r), 0);

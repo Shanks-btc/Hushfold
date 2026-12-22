@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Private Inbox palette. Night blue for the app, paper only for tickets and
+ * Hushfold palette. Night blue for the app, paper only for tickets and
  * receipts (the things the product produces), one signal blue for actions,
  * and seal violet for amounts the chain cannot see.
  */

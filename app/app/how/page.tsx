@@ -12,7 +12,7 @@ export default function HowPage() {
           they can only credit accounts that have registered keys, so you cannot simply pay someone into one.
         </p>
       </Card>
-      <Card title="What Private Inbox adds">
+      <Card title="What Hushfold adds">
         <ul className="list-disc space-y-2 pl-5 text-sm text-fog">
           <li>
             <b>Pay anyone, in USDC, EURC or XLM.</b> Each asset has its own inbox contract (same code). It takes the payment and deposits it into the recipient&apos;s confidential balance in the same

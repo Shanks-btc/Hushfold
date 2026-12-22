@@ -18,12 +18,14 @@ const NAV = [
 ];
 
 function Mark() {
-  // An inbox tray with a sealed slot: the product in one glyph.
+  // A slip of paper folded over its own amount: the name in one glyph.
   return (
     <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
       <rect x="1" y="1" width="26" height="26" rx="6" fill="#6A8BFF" />
-      <path d="M7 15h4l1.5 2.5h3L17 15h4v5.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z" fill="#0E1838" />
-      <rect x="9" y="7.5" width="10" height="3" rx="1.2" fill="#0E1838" />
+      <path d="M7.5 6.5h9l4 4v11a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z" fill="#F3F5FB" />
+      <path d="M16.5 6.5v3a1 1 0 0 0 1 1h3z" fill="#9AA3C7" />
+      <rect x="9" y="13" width="7" height="1.6" rx=".8" fill="#121A33" />
+      <rect x="9" y="17" width="9.5" height="2.6" rx=".8" fill="#9AA3C7" />
     </svg>
   );
 }
@@ -32,7 +34,7 @@ function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5">
       <Mark />
-      <span className="whitespace-nowrap font-semibold text-white">Private Inbox</span>
+      <span className="whitespace-nowrap font-semibold text-white">Hushfold</span>
       <span className="hidden rounded border border-warn/50 px-1.5 text-xs text-warn sm:inline">{DEPLOYMENT.network}</span>
     </Link>
   );
@@ -56,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         <main>{children}</main>
         <footer className="mt-12 border-t border-line pt-6 text-sm text-mist">
-          Private Inbox runs on Stellar testnet. Built for Stellar Hacks: Full Orbit.
+          Hushfold runs on Stellar testnet. Built for Stellar Hacks: Full Orbit.
         </footer>
       </div>
     );

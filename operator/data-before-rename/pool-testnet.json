@@ -1,0 +1,60 @@
+{
+ "cursors": {
+  "CCMI6ZP5CGMP66G3EMDBLIPHOCIZDJPY5KSTJF7KNM4OUL6Y2NRJBDZJ": 6385814,
+  "CBGQLJY7MUQPKEXNI7RNAMYFIWA74EK4LNXTSVEEH3QG5LFJRFVNZZOC": 6385814,
+  "CDPN2J3FRZCV7H3BVLTFSW3Q4EDX3HFUVTSGWGMUBXEIXECOC53IWBF6": 6385814
+ },
+ "seenEvents": [
+  "0027424341142663168-0000000002",
+  "0027424345437642752-0000000004",
+  "0027424396977278976-0000000004",
+  "0027424495761477632-0000000004",
+  "0027426866583437312-0000000002"
+ ],
+ "usedPrivateTx": [
+  "f2d34b55ba68912e5e8fd535dbc952ed2e69d37c56e11abd3c4c3d66436d561a"
+ ],
+ "auditors": [],
+ "invoices": {
+  "41f440dab0ba4e8bb66c03fa4bfb6448051d3e3a5578d37b15318f308a824911": {
+   "id": "41f440dab0ba4e8bb66c03fa4bfb6448051d3e3a5578d37b15318f308a824911",
+   "asset": "XLM",
+   "business": "GD3ZFJWIU5A24KW6WBI536E4BGVTEYUMFDRS7HR5GNLLGJ7QGIPLGETU",
+   "amount": "3",
+   "label": "XLM test invoice",
+   "createdAt": "2026-12-22T14:29:39.312Z",
+   "status": "paid_out",
+   "paid": {
+    "units": "29925000",
+    "fee": "75000",
+    "ledger": 6385228,
+    "tx": "73e94f75fa63cc0972981dcccb52e599fafea8a5af8f494dba35e240bf0fa8d8",
+    "via": "inbox"
+   },
+   "payout": {
+    "tx": "b062b93f4db4b2950400b7ee0d042788a31ef2f913951d2b58ce565917246c93",
+    "at": "2026-12-22T14:30:43.148Z"
+   }
+  },
+  "8f7b5b5375a5f8b427321c74ad2f8356b8363af5fae18e4fc6980c4b1571d2ff": {
+   "id": "8f7b5b5375a5f8b427321c74ad2f8356b8363af5fae18e4fc6980c4b1571d2ff",
+   "asset": "XLM",
+   "business": "GD3ZFJWIU5A24KW6WBI536E4BGVTEYUMFDRS7HR5GNLLGJ7QGIPLGETU",
+   "amount": "1",
+   "label": "XLM hidden invoice",
+   "createdAt": "2026-12-22T14:31:08.801Z",
+   "status": "paid_out",
+   "paid": {
+    "units": "9975000",
+    "fee": "25000",
+    "ledger": 6385249,
+    "tx": "f2d34b55ba68912e5e8fd535dbc952ed2e69d37c56e11abd3c4c3d66436d561a",
+    "via": "private"
+   },
+   "payout": {
+    "tx": "9025ea62cc6bdd41188801c9b9c6627018e3c68b6a674302988b11a64e2dba4e",
+    "at": "2026-12-22T14:31:58.653Z"
+   }
+  }
+ }
+}

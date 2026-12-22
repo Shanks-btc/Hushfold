@@ -1,0 +1,21 @@
+{
+  "GBYSX6KYXQO7HWGKJQ55G4RYHGIX5PCB27UAN6JAP7RAZM5NFVQBEAKJ": {
+    "address": "GBYSX6KYXQO7HWGKJQ55G4RYHGIX5PCB27UAN6JAP7RAZM5NFVQBEAKJ",
+    "spendable": {
+      "v": "0x61a8",
+      "r": "0xe37e8ba1e536cc21a3efe3cd690fd03eb13ba8d8b15a95d230f2b6877e11549",
+      "cSpend": {
+        "X": "0x24c7ed7ddc6d095afa874e2dd18561ab523bd959ffeac882748778cdd7d27ba6",
+        "Y": "0xa039673579bbd22518dfeba78396a54d03a817ee82cbd19ed56a6ea32cea653",
+        "Z": "0x9c991b3da6f37b75f02874f1b751e73978b1d54b198da2ed11065c82365522f"
+      }
+    },
+    "receiving": {
+      "v": "0x0",
+      "r": "0x0"
+    },
+    "registered": true,
+    "cursor": "0027424444221751295-4294967295",
+    "syncedLedger": 6385250
+  }
+}

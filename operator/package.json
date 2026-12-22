@@ -1,9 +1,9 @@
 {
-  "name": "@private-inbox/operator",
+  "name": "@hushfold/operator",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Deploy scripts and the pool service for Private Inbox",
+  "description": "Deploy scripts and the pool service for Hushfold",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "pool": "tsx src/pool-service.ts",

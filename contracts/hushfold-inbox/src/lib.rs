@@ -1,5 +1,5 @@
 #![no_std]
-//! # Private Inbox
+//! # Hushfold
 //!
 //! Get paid on Stellar so the money lands in your **confidential** balance:
 //! an OpenZeppelin Confidential Token wrapping the asset (USDC, EURC or XLM;
@@ -12,23 +12,23 @@
 //! opens two doors into confidential balances:
 //!
 //! **From Stellar**
-//! * [`PrivateInbox::pay`]: pay a `G...` account.
-//! * [`PrivateInbox::pay_invoice`]: pay an opaque 32-byte invoice id; the
+//! * [`HushfoldInbox::pay`]: pay a `G...` account.
+//! * [`HushfoldInbox::pay_invoice`]: pay an opaque 32-byte invoice id; the
 //!   money goes to the operator's pool account, which pays the business with a
 //!   confidential transfer, so the payment never names the business on chain.
 //!
 //! **From another chain**, USDC inbox only (Circle CCTP V2: Ethereum, Base, Arbitrum, Solana,
 //! Arc and the other chains CCTP connects to Stellar)
-//! * [`PrivateInbox::relay`]: the sender burns USDC on their chain with a hook
+//! * [`HushfoldInbox::relay`]: the sender burns USDC on their chain with a hook
 //!   telling Circle's `CctpForwarder` to forward the minted USDC to this
 //!   inbox, plus a payload naming a `G...` account or an invoice id (see
 //!   [`message`]). Anyone may relay the attested message.
 //!
 //! Either way, if the recipient is registered, the USDC goes straight into its
 //! confidential balance in the same transaction. If not, the inbox holds it as
-//! a pending credit; anyone can push it in with [`PrivateInbox::claim`] once
+//! a pending credit; anyone can push it in with [`HushfoldInbox::claim`] once
 //! the recipient registers, or the recipient can take it as plain USDC with
-//! [`PrivateInbox::withdraw_pending`].
+//! [`HushfoldInbox::withdraw_pending`].
 //!
 //! Circle's forwarder is permissionless, so someone can mint a message to the
 //! inbox without crediting anyone. `relay` then verifies Circle's attestation
@@ -201,7 +201,7 @@ pub trait Forwarder {
 }
 
 #[contract]
-pub struct PrivateInbox;
+pub struct HushfoldInbox;
 
 fn config(e: &Env) -> Config {
     e.storage().instance().get(&Key::Config).unwrap()
@@ -298,7 +298,7 @@ fn take_pending(e: &Env, recipient: &Address) -> Result<i128, Error> {
 }
 
 #[contractimpl]
-impl PrivateInbox {
+impl HushfoldInbox {
     #[allow(clippy::too_many_arguments)]
     pub fn __constructor(
         e: Env,

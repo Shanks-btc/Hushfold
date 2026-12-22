@@ -1,5 +1,5 @@
 /**
- * PrivateWallet: one user's view of Private Inbox, in the browser.
+ * PrivateWallet: one user's view of Hushfold, in the browser.
  *
  * Confidential keys are derived from a signature by the user's Stellar key
  * (SEP-53 signer root), so the same account gets the same keys on any device.
@@ -59,7 +59,7 @@ export type Log = (msg: string) => void;
 
 /** Must match operator/src/pool-service.ts. */
 export function privatePaymentMessage(invoice: string, txHash: string): string {
-  return `Private Inbox: my confidential transfer ${txHash} pays invoice ${invoice}`;
+  return `Hushfold: my confidential transfer ${txHash} pays invoice ${invoice}`;
 }
 export type Phase = "proving" | "submitting";
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/private-inbox"]
+members = ["contracts/hushfold-inbox"]
 
 [workspace.dependencies]
 soroban-sdk = "30.1.0"

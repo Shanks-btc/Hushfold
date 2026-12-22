@@ -12,7 +12,7 @@ export default function Landing() {
             Keep the amount to yourself.
           </h1>
           <p className="mt-5 max-w-[34rem] text-lg text-fog">
-            Every Stellar balance is public, so every client can see what you earn. Private Inbox lands USDC, EURC or XLM in a confidential balance
+            Every Stellar balance is public, so every client can see what you earn. Hushfold lands USDC, EURC or XLM in a confidential balance
             that only you, and the auditor you choose, can read.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -30,7 +30,7 @@ export default function Landing() {
 
       <section className="py-12">
         <h2 className="max-w-2xl text-2xl font-semibold text-white">What the chain sees</h2>
-        <p className="mt-2 max-w-2xl text-fog">The same 1,500 USDC invoice, paid two ways. On the left, a normal Stellar payment. On the right, paid from a hidden balance through Private Inbox.</p>
+        <p className="mt-2 max-w-2xl text-fog">The same 1,500 USDC invoice, paid two ways. On the left, a normal Stellar payment. On the right, paid from a hidden balance through Hushfold.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <ChainView
             title="A normal payment"
@@ -43,7 +43,7 @@ export default function Landing() {
             caption="Anyone with an explorer can read every line, and every payment the studio has ever received."
           />
           <ChainView
-            title="Through Private Inbox"
+            title="Through Hushfold"
             rows={[
               ["From", "GBCL…XUVL"],
               ["To", "the shared pool"],

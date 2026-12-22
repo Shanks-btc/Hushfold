@@ -83,10 +83,10 @@ interface Db {
 }
 
 export function privatePaymentMessage(invoice: string, txHash: string): string {
-  return `Private Inbox: my confidential transfer ${txHash} pays invoice ${invoice}`;
+  return `Hushfold: my confidential transfer ${txHash} pays invoice ${invoice}`;
 }
 export function invoiceListMessage(ts: number): string {
-  return `Private Inbox: list my invoices at ${ts}`;
+  return `Hushfold: list my invoices at ${ts}`;
 }
 
 const d = loadDeployment();

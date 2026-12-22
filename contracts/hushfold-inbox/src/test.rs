@@ -1,7 +1,7 @@
 #![cfg(test)]
 extern crate std;
 
-use crate::{Error, PrivateInbox, PrivateInboxClient, MAX_FEE_BPS};
+use crate::{Error, HushfoldInbox, HushfoldInboxClient, MAX_FEE_BPS};
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, panic_with_error,
     testutils::{Address as _, Events as _, MockAuth, MockAuthInvoke},
@@ -56,7 +56,7 @@ impl MockCToken {
 
 struct Setup<'a> {
     e: Env,
-    inbox: PrivateInboxClient<'a>,
+    inbox: HushfoldInboxClient<'a>,
     usdc: TokenClient<'a>,
     ct: MockCTokenClient<'a>,
     admin: Address,
@@ -83,9 +83,9 @@ fn setup<'a>() -> Setup<'a> {
     let payer = Address::generate(&e);
     StellarAssetClient::new(&e, &usdc).mint(&payer, &(100 * USDC));
     let (fwd, tr) = (Address::generate(&e), Address::generate(&e));
-    let id = e.register(PrivateInbox, (&admin, &usdc, &ct_id, &fwd, &tr, Some(pool.clone()), 25u32, &treasury));
+    let id = e.register(HushfoldInbox, (&admin, &usdc, &ct_id, &fwd, &tr, Some(pool.clone()), 25u32, &treasury));
     Setup {
-        inbox: PrivateInboxClient::new(&e, &id),
+        inbox: HushfoldInboxClient::new(&e, &id),
         usdc: TokenClient::new(&e, &usdc),
         ct,
         admin,
@@ -275,7 +275,7 @@ fn constructor_refuses_excessive_fee() {
     let e = Env::default();
     let a = Address::generate(&e);
     let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        e.register(PrivateInbox, (&a, &a, &a, &a, &a, None::<Address>, MAX_FEE_BPS + 1, &a));
+        e.register(HushfoldInbox, (&a, &a, &a, &a, &a, None::<Address>, MAX_FEE_BPS + 1, &a));
     }));
     assert!(res.is_err());
 }

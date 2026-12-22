@@ -1,5 +1,5 @@
 [package]
-name = "private-inbox"
+name = "hushfold-inbox"
 version = "0.1.0"
 edition = "2021"
 description = "Pay anyone on Stellar, or from another chain via CCTP, into a confidential USDC balance, even before they sign up"

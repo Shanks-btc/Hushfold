@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys one Private Inbox for one asset on testnet and records it in
+# Deploys one Hushfold for one asset on testnet and records it in
 # deployments/testnet.json (assets[] entry, created or replaced).
 #
 #   ADMIN=<id> POOL=<id> CODE=USDC ISSUER=G... CTOKEN=C... ./scripts/deploy-testnet.sh
@@ -24,13 +24,13 @@ TRANSMITTER=CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY  # Circle M
 cd "$(dirname "$0")/.."
 if [ "$CODE" = "XLM" ]; then ASSET=native; else ASSET="$CODE:${ISSUER:?ISSUER is required for $CODE}"; fi
 SAC=$(stellar contract id asset --asset "$ASSET" --network $NET)
-stellar contract build --package private-inbox >/dev/null
+stellar contract build --package hushfold-inbox >/dev/null
 POOL_ADDR=$(stellar keys address "$POOL")
 LEDGER=$(curl -s https://soroban-testnet.stellar.org -X POST -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"getLatestLedger"}' | sed -E 's/.*"sequence":([0-9]+).*/\1/')
 # Only USDC can arrive through CCTP; for other assets a relay mints nothing to
 # the inbox and fails with NothingReceived.
-INBOX=$(stellar contract deploy --wasm target/wasm32v1-none/release/private_inbox.wasm \
+INBOX=$(stellar contract deploy --wasm target/wasm32v1-none/release/hushfold_inbox.wasm \
   --source "$ADMIN" --network $NET -- \
   --admin "$ADMIN" --asset "$SAC" --ctoken "$CTOKEN" --forwarder $FORWARDER --transmitter $TRANSMITTER \
   --pool "\"$POOL_ADDR\"" --fee_bps "$FEE_BPS" --treasury "$TREASURY" | tail -1)

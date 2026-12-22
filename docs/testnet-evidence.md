@@ -7,8 +7,8 @@ block explorer (stellar.expert, testnet).
 
 | What | Address |
 |---|---|
-| Private Inbox (current) | `CDKHMQMMPZPDYHP7BIK25EXKLVMHPI5PGEYMIFIWQYSQTEBPM2YVSNL4` |
-| Private Inbox (earlier Stellar-only build, same pending/claim/withdraw code) | `CCPXPSHHNQVXPGQND5X7626L2KVGTTWCS7KXN5WQKRZELYSQ5VNZJDP2` |
+| Hushfold (current) | `CDKHMQMMPZPDYHP7BIK25EXKLVMHPI5PGEYMIFIWQYSQTEBPM2YVSNL4` |
+| Hushfold (earlier Stellar-only build, same pending/claim/withdraw code) | `CCPXPSHHNQVXPGQND5X7626L2KVGTTWCS7KXN5WQKRZELYSQ5VNZJDP2` |
 | Circle CctpForwarder | `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ` |
 | Circle MessageTransmitter | `CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY` |
 | Confidential USDC (OpenZeppelin confidential token, deployed through the OpenZeppelin demo factory) | `CAHJYP5KFRKMHJ7Y4GKK4XLG26OK4MIJZ7FRAYTUSGY6N45DF7ZXCXO5` |
@@ -152,3 +152,20 @@ registered for USDC and paid a business 0.5 USDC.
 
 The business auditor key decrypts 10 of 10 recent transfers: 4 in XLM, 6 in
 USDC.
+
+## Renamed to Hushfold (2026-12-22)
+
+The product was renamed from "Private Inbox" to Hushfold. The contract crate
+is now `hushfold-inbox` (struct `HushfoldInbox`); the logic is unchanged and
+the same 30 tests pass. Because the rename changes the Wasm hash, the three
+inboxes were redeployed so what runs on testnet matches this code. The
+evidence sections above ran against the earlier deployments named there.
+
+| Asset | Inbox (current) |
+|---|---|
+| USDC | `CBPGXSX7BTE2DKTA7KKTLOBFP2H53DCUEA5UFUPXSTHPHD4GQBUER4GN` |
+| EURC | `CAC4CTHXNUHKB7GILH7T4DVKE4C5HVVYD76NZL2QK34ZM5PXHEUUBEDT` |
+| XLM | `CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B` |
+
+Smoke test after redeploy: `pay` 0.1 USDC and 0.1 XLM to a registered
+business, both `DepositedPrivately` 997,500.

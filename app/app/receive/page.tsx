@@ -16,7 +16,7 @@ interface MyInvoice {
 
 const KEY = (a: string) => `pi:invoices:${a}`;
 /** Must match operator/src/pool-service.ts. */
-const listMessage = (ts: number) => `Private Inbox: list my invoices at ${ts}`;
+const listMessage = (ts: number) => `Hushfold: list my invoices at ${ts}`;
 
 export default function ReceivePage() {
   const { view, wallet, asset } = useWallet();
