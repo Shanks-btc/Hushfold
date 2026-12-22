@@ -207,9 +207,7 @@ are estimates from these measured parameters.
   supports only the non-ZK flavour today, so proofs carry no witness-hiding
   guarantee. Amounts and balances are still encrypted and committed. A fully
   zero-knowledge rail, Nethermind's Stellar Private Payments (Groth16), is the
-  planned next step: we deployed our own USDC pool with an auditor view key on
-  testnet, but its deposits currently exceed testnet's per-transaction fee
-  limit (about 1,049 XLM of rent).
+  planned next step. It is not part of this submission.
 - **The first step in is public.** Money entering from a public balance shows
   its amount; privacy starts after it. Paying from a hidden balance hides it.
 - **The pool operator** knows which business each invoice belongs to and holds
