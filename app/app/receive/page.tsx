@@ -95,13 +95,13 @@ export default function ReceivePage() {
     <>
       <h1 className="text-2xl font-semibold text-white">Receive</h1>
       {!view.registered && <Note tone="warn">You have not registered for {asset.code} yet. Payments will wait in the inbox until you do (Balance page).</Note>}
-      <Card title={`Your ${asset.code} payment link`} subtitle={`Anyone can pay you ${asset.code} with it${asset.crossChain ? ", from Stellar or another chain" : ""}. Payments name your account on chain; your balance stays hidden.`}>
+      <Card title={`Your ${asset.code} payment link`} subtitle={`Anyone can pay you ${asset.code} with it${asset.crossChain ? ", from Stellar or another chain" : ""}. Your balance stays hidden.`}>
         <div className="flex items-center gap-2">
           <code className="flex-1 truncate rounded-md bg-night px-3 py-2 text-xs">{link}</code>
           <Copy text={link} />
         </div>
       </Card>
-      <Card title={`Create a ${asset.code} invoice`} subtitle="Invoice payments go through the operator's pool and reach you by confidential transfer. The chain never shows that you were paid, or how much.">
+      <Card title={`Create a ${asset.code} invoice`} subtitle="The payer pays a shared pool; it pays you by confidential transfer.">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="What is it for?" value={label} onChange={setLabel} placeholder="Logo design, invoice 0042" />
           <Field label={`Amount (${asset.code}, optional)`} value={amount} onChange={setAmount} placeholder="150.00" />
@@ -116,10 +116,6 @@ export default function ReceivePage() {
             <Note tone="warn">{err}</Note>
           </div>
         )}
-        <p className="mt-3 text-xs text-mist">
-          The operator&apos;s pool service records which business each invoice belongs to and holds paid funds until its next payout round (about
-          10 seconds). That is the trade for hiding you on chain.
-        </p>
       </Card>
       {(
         <Card

@@ -14,18 +14,24 @@ const NAV = [
   { href: "/receive", label: "Receive" },
   { href: "/prove", label: "Prove" },
   { href: "/auditor", label: "Auditor" },
-  { href: "/how", label: "How it works" },
+];
+
+const LANDING_NAV = [
+  { href: "/#sealed", label: "Balance" },
+  { href: "/#keys", label: "Keys" },
+  { href: "/#receive", label: "Receive" },
+  { href: "/#prove", label: "Prove" },
+  { href: "/#checked", label: "Checked" },
 ];
 
 function Mark() {
   // A slip of paper folded over its own amount: the name in one glyph.
   return (
     <svg viewBox="0 0 28 28" className="h-7 w-7" aria-hidden>
-      <rect x="1" y="1" width="26" height="26" rx="6" fill="#6A8BFF" />
-      <path d="M7.5 6.5h9l4 4v11a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z" fill="#F3F5FB" />
-      <path d="M16.5 6.5v3a1 1 0 0 0 1 1h3z" fill="#9AA3C7" />
-      <rect x="9" y="13" width="7" height="1.6" rx=".8" fill="#121A33" />
-      <rect x="9" y="17" width="9.5" height="2.6" rx=".8" fill="#9AA3C7" />
+      <path d="M4 7.5a2.5 2.5 0 0 1 2.5-2.5h15A2.5 2.5 0 0 1 24 7.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 4 20.5z" fill="#EDEAE3" />
+      <path d="M4.6 6.2 14 14l9.4-7.8" fill="none" stroke="#16161A" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="14" cy="14.6" r="4.2" fill="#E8A53F" />
+      <circle cx="14" cy="14.6" r="1.6" fill="#16161A" opacity=".55" />
     </svg>
   );
 }
@@ -34,7 +40,7 @@ function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5">
       <Mark />
-      <span className="whitespace-nowrap font-semibold text-white">Hushfold</span>
+      <span className="whitespace-nowrap font-medium tracking-tight text-white">Hushfold</span>
       <span className="hidden rounded border border-warn/50 px-1.5 text-xs text-warn sm:inline">{DEPLOYMENT.network}</span>
     </Link>
   );
@@ -44,21 +50,31 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   if (path === "/") {
     return (
-      <div className="mx-auto max-w-6xl px-5 pb-16">
-        <header className="flex items-center justify-between py-6">
-          <Logo />
-          <nav className="flex items-center gap-5 text-sm">
-            <Link href="/how" className="hidden text-fog hover:text-white sm:inline">
-              How it works
+      <div className="grain min-h-screen">
+        <header className="sticky top-0 z-20 border-b border-white/5 bg-night/80 backdrop-blur">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4">
+            <Logo />
+            <nav className="hidden items-center gap-7 text-sm text-mist md:flex">
+              {LANDING_NAV.map((n) => (
+                <a key={n.href} href={n.href} className="hover:text-white">
+                  {n.label}
+                </a>
+              ))}
+            </nav>
+            <Link href="/app" className="whitespace-nowrap rounded-full border border-signal/60 px-4 py-1.5 text-sm font-medium text-white hover:bg-signal hover:text-night">
+              Open Hushfold
             </Link>
-            <Link href="/app" className="whitespace-nowrap rounded-md bg-signal px-3.5 py-1.5 font-medium text-night hover:bg-[#8AA3FF]">
-              Open the app
-            </Link>
-          </nav>
+          </div>
         </header>
-        <main>{children}</main>
-        <footer className="mt-12 border-t border-line pt-6 text-sm text-mist">
-          Hushfold runs on Stellar testnet. Built for Stellar Hacks: Full Orbit.
+        <main className="mx-auto max-w-7xl px-5">{children}</main>
+        <footer className="mx-auto mt-16 flex max-w-7xl flex-col gap-3 border-t border-line px-5 py-8 text-sm text-mist sm:flex-row sm:justify-between">
+          <span>Hushfold, a confidential token wallet on Stellar testnet.</span>
+          <span>
+            Built for Stellar Hacks: Full Orbit.{" "}
+            <a className="text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">
+              Source on GitHub
+            </a>
+          </span>
         </footer>
       </div>
     );

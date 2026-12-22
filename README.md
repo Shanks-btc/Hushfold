@@ -2,13 +2,15 @@
 
 [![test](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml/badge.svg)](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml)
 
-**Get paid on Stellar. Keep the amount to yourself.**
+**A confidential token wallet for Stellar.**
 
 Every Stellar balance is public: anyone who knows your address can read what
-you hold and every payment you receive. Hushfold lands USDC, EURC or XLM in a
-**confidential balance** (an OpenZeppelin Confidential Token) that only you,
-and the auditor you choose, can read. Anyone can pay you, from Stellar or, for
-USDC, from another chain through Circle CCTP, even before you have signed up.
+you hold and every payment you receive. Hushfold is a wallet that keeps USDC,
+EURC and XLM in **confidential balances** (OpenZeppelin Confidential Tokens)
+that only you, and the auditor you choose, can read. You send and withdraw
+with proofs made in your browser, and prove one payment to one person without
+showing the rest. Anyone can pay into it, from Stellar or, for USDC, from
+another chain through Circle CCTP, even before you have signed up.
 
 **Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
 
@@ -40,7 +42,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audite
 | Judged on | Where to see it |
 |---|---|
 | **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 10 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The live site runs register, pay, private send and withdraw with proofs made in the browser ([live run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)) |
-| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; invoices that never name the business on chain; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
+| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for). Each business picks its own auditor key, so its accountant can read its books and no one else can |
 | **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml); 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [11 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
 
@@ -210,6 +212,9 @@ change by anyone but the admin.
   planned next step and is not part of this submission.
 - **The first step in is public.** Money entering from a public balance shows
   its amount; privacy starts after it. Paying from a hidden balance hides it.
+- **The default auditor (id 1) is the operator's key.** An account that keeps it
+  can be read by the operator; register your own auditor key to be the only
+  other reader.
 - **The pool operator** knows which business each invoice belongs to and holds
   invoice funds until its next payout: 18 s and 27 s in the proof run.
 - **The full proof run is in XLM.** USDC ran end to end in the browser on

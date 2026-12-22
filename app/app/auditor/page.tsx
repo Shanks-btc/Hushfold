@@ -106,7 +106,7 @@ export default function AuditorPage() {
       <h1 className="text-2xl font-semibold text-white">Auditor</h1>
       <Card
         title="Read the payments you audit"
-        subtitle="Every confidential transfer carries two encrypted copies of its amount: one for the sender's auditor, one for the recipient's. Each account picks its auditor when it registers."
+        subtitle="Paste an auditor secret to read the transfers it audits."
       >
         <div className="space-y-3">
           <Field label="Auditor secret" value={secret} onChange={setSecret} placeholder="decimal or 0x hex" mono hint="Stays in this browser. Decryption runs locally." />
@@ -138,7 +138,7 @@ export default function AuditorPage() {
           )}
         </Card>
       )}
-      <Card title="Create an auditor key for your business" subtitle="Generate it here and keep the secret. Registering it gives it a new auditor id; accounts that register with that id are readable by you and no one else.">
+      <Card title="Create an auditor key for your business" subtitle="Accounts that register with its id are readable by you and no one else.">
         <Button
           kind="secondary"
           onClick={() => {

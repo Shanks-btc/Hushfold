@@ -1,31 +1,32 @@
-@import "@fontsource/schibsted-grotesk/400.css";
-@import "@fontsource/schibsted-grotesk/500.css";
-@import "@fontsource/schibsted-grotesk/600.css";
-@import "@fontsource/schibsted-grotesk/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/geist/300.css";
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/geist-mono/300.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html {
-  background: #0e1838;
-  color: #d3d9ec;
+  background: #0b0c0e;
+  color: #cbc7be;
 }
 body {
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "ss01";
+  
 }
 ::selection {
-  background: #6a8bff;
-  color: #0e1838;
+  background: #e8a53f;
+  color: #0b0c0e;
 }
 .num {
   font-variant-numeric: tabular-nums;
 }
 :focus-visible {
-  outline: 2px solid #6a8bff;
+  outline: 2px solid #e8a53f;
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -35,13 +36,13 @@ body {
   display: inline-block;
   height: 0.9em;
   border-radius: 3px;
-  background: repeating-linear-gradient(135deg, #9aa3c7 0 4px, #b4bbd8 4px 8px);
+  background: repeating-linear-gradient(135deg, #6f6a60 0 4px, #8a8478 4px 8px);
   vertical-align: -0.08em;
 }
 
 /* Ticket edge: a row of punched holes, with notches cut at both sides. */
 .perforated {
-  background-image: radial-gradient(circle at 5px 50%, #c9cfe3 2px, transparent 2.5px);
+  background-image: radial-gradient(circle at 5px 50%, #bdb8ad 2px, transparent 2.5px);
   background-size: 11px 10px;
   background-repeat: repeat-x;
   background-position: 8px 0;
@@ -72,7 +73,21 @@ body {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: #0e1838;
+  background: #0b0c0e;
 }
 .perforated::before { left: -9px; }
 .perforated::after { right: -9px; }
+
+/* Sealed digits on light paper (tickets, receipts). */
+.bg-paper .seal-bar { background: repeating-linear-gradient(135deg, #b9b2a4 0 4px, #cfc9bd 4px 8px); }
+
+/* A faint grain over the graphite. */
+.grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}

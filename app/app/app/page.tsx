@@ -65,7 +65,7 @@ function Dashboard() {
               type="button"
               disabled={busy}
               onClick={() => void run("Making received funds spendable…", async (w) => setLast({ label: "Made spendable", hash: await w.merge() }))}
-              className="rounded bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:bg-ink/85 disabled:opacity-40"
+              className="rounded-full bg-signal px-3.5 py-1.5 text-xs font-medium text-night hover:bg-[#F2B657] disabled:opacity-40"
             >
               Make it spendable
             </button>
@@ -192,7 +192,7 @@ function Dashboard() {
         </div>
       </Card>
 
-      <Card title={`${code} activity`} subtitle="About the last week (the RPC's history window).">
+      <Card title={`${code} activity`} subtitle="Last 7 days.">
         {activity === null ? (
           <p className="text-sm text-mist">Loading…</p>
         ) : activity.length === 0 ? (

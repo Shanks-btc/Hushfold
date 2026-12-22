@@ -179,27 +179,6 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
             {done.hidden ? " The amount is hidden on chain." : ""}
           </Note>
         )}
-        <details className="text-sm text-mist">
-          <summary className="cursor-pointer">What is public about this payment?</summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {hidden ? (
-              mode === "invoice" ? (
-                <li>Only that your account paid the pool. The amount, the invoice and the business are all hidden.</li>
-              ) : (
-                <li>That your account paid theirs. The amount and both balances are hidden.</li>
-              )
-            ) : (
-              <>
-                <li>Your {code} transfer into the inbox and its amount are public, like any Stellar payment.</li>
-                {mode === "invoice" ? (
-                  <li>The chain shows only the invoice id. The pool pays the business with a confidential transfer, so neither who was paid nor how much is visible.</li>
-                ) : (
-                  <li>The deposit into the recipient&apos;s confidential balance names them and shows this amount. Their balance, and everything they do with it afterwards, stays hidden. Paying from a hidden balance, or by invoice, hides more.</li>
-                )}
-              </>
-            )}
-          </ul>
-        </details>
       </div>
     </Card>
   );

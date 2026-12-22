@@ -1,43 +1,44 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Hushfold palette. Night blue for the app, paper only for tickets and
- * receipts (the things the product produces), one signal blue for actions,
- * and seal violet for amounts the chain cannot see.
+ * Hushfold palette: warm graphite, paper-white text, and sealing-wax amber
+ * for the one thing that matters, your amount. Sealed amounts are a hatched
+ * bar in muted wax.
  */
 export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        sans: ["'Schibsted Grotesk'", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
+        sans: ["'Geist'", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["'Geist Mono'", "ui-monospace", "monospace"],
       },
       colors: {
-        night: "#0E1838",
-        surface: "#16224A",
-        raised: "#1D2B5A",
-        line: "#2A3A6E",
-        paper: "#F3F5FB",
-        ink: "#121A33",
-        signal: "#6A8BFF",
-        seal: "#9AA3C7",
-        mist: "#A9B3D3",
-        fog: "#D3D9EC",
-        ok: "#46C08F",
-        warn: "#F0B45B",
+        night: "#0B0C0E",
+        surface: "#131418",
+        raised: "#1B1D22",
+        line: "#2A2C32",
+        paper: "#EDEAE3",
+        ink: "#16161A",
+        signal: "#E8A53F",
+        seal: "#6F6A60",
+        mist: "#8E8B84",
+        fog: "#CBC7BE",
+        ok: "#7FC79A",
+        warn: "#E8835F",
       },
       fontSize: {
-        // Modular scale (1.25) on a 16px base.
         xs: ["0.8rem", "1.15rem"],
         sm: ["0.9rem", "1.35rem"],
-        base: ["1rem", "1.55rem"],
-        lg: ["1.25rem", "1.75rem"],
-        xl: ["1.563rem", "2rem"],
-        "2xl": ["1.953rem", "2.3rem"],
-        "3xl": ["2.441rem", "2.7rem"],
-        "4xl": ["3.052rem", "3.2rem"],
-        "5xl": ["3.815rem", "3.9rem"],
+        base: ["1rem", "1.6rem"],
+        lg: ["1.2rem", "1.8rem"],
+        xl: ["1.5rem", "2rem"],
+        "2xl": ["2rem", "2.4rem"],
+        "3xl": ["2.6rem", "2.9rem"],
+        "4xl": ["3.4rem", "3.6rem"],
+        "5xl": ["4.4rem", "4.5rem"],
+        "6xl": ["6rem", "6rem"],
+        "7xl": ["8.5rem", "8.2rem"],
       },
     },
   },

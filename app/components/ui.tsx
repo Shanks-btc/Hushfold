@@ -6,7 +6,7 @@ import { short } from "@/lib/format";
 
 export function Card({ title, subtitle, children, right }: { title?: string; subtitle?: ReactNode; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
       {(title || right) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-prose">
@@ -35,7 +35,7 @@ export function Button({
   type?: "button" | "submit";
 }) {
   const styles = {
-    primary: "bg-signal text-night hover:bg-[#8AA3FF]",
+    primary: "bg-signal text-night hover:bg-[#F2B657]",
     secondary: "border border-line text-fog hover:border-signal hover:text-white",
     ghost: "text-mist hover:text-white",
   }[kind];
@@ -118,8 +118,8 @@ export function AddrLink({ address }: { address: string }) {
 export function Note({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" | "ok" }) {
   const c = {
     info: "border-line bg-night/60 text-fog",
-    warn: "border-warn/40 bg-warn/10 text-[#F6D7A6]",
-    ok: "border-ok/40 bg-ok/10 text-[#BCEBD6]",
+    warn: "border-warn/40 bg-warn/10 text-[#F3C2AE]",
+    ok: "border-ok/40 bg-ok/10 text-[#C6E8D2]",
   }[tone];
   return <div className={`rounded-md border px-3 py-2 text-sm ${c}`}>{children}</div>;
 }
@@ -147,12 +147,12 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
 export function Amount({ units, code, reveal, size = "base" }: { units: string; code: string; reveal: boolean; size?: "base" | "big" }) {
   const big = size === "big";
   return reveal ? (
-    <span className={`num font-mono ${big ? "text-3xl font-medium sm:text-4xl" : ""}`}>
-      {units} <span className={big ? "text-lg text-ink/50" : "text-ink/50"}>{code}</span>
+    <span className={`num font-mono ${big ? "text-4xl font-light tracking-tight text-signal sm:text-5xl" : "text-white"}`}>
+      {units} <span className={big ? "text-base text-mist" : "text-mist"}>{code}</span>
     </span>
   ) : (
     <span className={big ? "text-3xl sm:text-4xl" : ""} aria-label={`${code} amount hidden`}>
-      <span className="seal-bar" style={big ? { width: "4.6em", height: "0.62em" } : { width: "4em" }} /> <span className={`font-mono ${big ? "text-lg text-ink/50" : "text-ink/50"}`}>{code}</span>
+      <span className="seal-bar" style={big ? { width: "4.6em", height: "0.62em" } : { width: "4em" }} /> <span className={`font-mono ${big ? "text-base text-mist" : "text-mist"}`}>{code}</span>
     </span>
   );
 }

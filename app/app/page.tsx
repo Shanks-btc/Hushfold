@@ -1,446 +1,393 @@
 import Link from "next/link";
-import { HeroTicket } from "@/components/ticket";
+import { BigNumber, HeroWallet, Tabs } from "@/components/landing";
+import { ASSETS } from "@/lib/config";
 import measured from "@/lib/measured.json";
 
 const TX = "https://stellar.expert/explorer/testnet/tx/";
-
 const REPO = "https://github.com/Shanks-btc/Hushfold";
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+function Section({ id, title, lead, children, className = "" }: { id?: string; title: string; lead?: string; children?: React.ReactNode; className?: string }) {
+  return (
+    <section id={id} className={`scroll-mt-24 border-t border-line py-20 sm:py-28 ${className}`}>
+      <h2 className="max-w-3xl text-3xl font-light tracking-tight text-white sm:text-4xl">{title}</h2>
+      {lead && <p className="mt-4 max-w-2xl text-lg text-fog">{lead}</p>}
+      {children}
+    </section>
+  );
+}
+
+function Fact({ k, v }: { k: string; v: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-6 border-b border-line py-3">
+      <dt className="text-mist">{k}</dt>
+      <dd className="text-right text-white">{v}</dd>
+    </div>
+  );
+}
+
+function TxLink({ tx, label }: { tx: string; label?: string }) {
+  return (
+    <a className="font-mono text-xs text-signal hover:underline" href={`${TX}${tx}`} target="_blank" rel="noreferrer">
+      {label ?? `tx ${tx.slice(0, 8)}`}
+    </a>
+  );
+}
 
 export default function Landing() {
   const proof = measured.proof;
   const bench = measured.bench?.summary;
   const acc = proof?.accounts;
+  const attacks = measured.attacks;
+  const refused = attacks.filter((a) => a.refused).length;
+
   return (
     <>
-      <section className="grid items-center gap-12 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
+      {/* 1. Hero */}
+      <section className="grid items-center gap-14 pb-24 pt-16 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
         <div>
-          <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl">
-            Get paid on Stellar.
-            <br />
-            Keep the amount to yourself.
+          <h1 className="text-4xl font-light leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
+            A confidential token wallet for Stellar.
           </h1>
-          <p className="mt-5 max-w-[34rem] text-lg text-fog">
-            Every Stellar balance is public, so every client can see what you earn. Hushfold lands USDC, EURC or XLM in a confidential balance
-            that only you, and the auditor you choose, can read.
+          <p className="mt-7 max-w-xl text-lg text-fog">
+            Hold USDC, EURC and XLM in balances only you can read. Receive from anyone, from Stellar or another chain. Prove one payment without
+            showing the rest.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/app" className="rounded-md bg-signal px-5 py-2.5 font-medium text-night hover:bg-[#8AA3FF]">
-              Open the app
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Link href="/app" className="rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">
+              Open Hushfold
             </Link>
-            <a href="#how" className="rounded-md border border-line px-5 py-2.5 font-medium text-fog hover:border-signal hover:text-white">
-              How it works
-            </a>
-            <a href="#judges" className="rounded-md px-3 py-2.5 font-medium text-fog hover:text-white">
+            <a href="#judges" className="rounded-full border border-line px-6 py-3 font-medium text-fog hover:border-fog hover:text-white">
               Judges start here
             </a>
           </div>
-          <p className="mt-6 text-sm text-mist">Live on Stellar testnet. No wallet extension needed to try it: the app can create a test account for you.</p>
+          <p className="mt-6 text-sm text-mist">Live on Stellar testnet. No extension needed: the wallet can make you a funded test account.</p>
         </div>
-        <HeroTicket />
+        <div className="flex justify-center lg:justify-end">
+          <HeroWallet />
+        </div>
       </section>
 
-      <section id="problem" className="scroll-mt-20 py-12">
-        <h2 className="max-w-2xl text-2xl font-semibold text-white">A Stellar address is a public bank statement</h2>
-        <div className="mt-6 grid gap-10 md:grid-cols-[1.1fr_1fr]">
-          <div className="space-y-4 text-fog">
-            <p>
-              Anyone who has your address can open it on an explorer, with no account and no permission, and read your balance, every payment
-              you received, who sent it and when.
+      {/* 2. Problem */}
+      <Section
+        id="problem"
+        title="On Stellar, every balance is public."
+        lead="Anyone with your address can open it on an explorer, with no account and no permission, and read what you hold and every payment you receive."
+      >
+        <div className="mt-12 grid gap-12 lg:grid-cols-2">
+          <div>
+            <p className="text-fog">
+              A freelancer paid in USDC shows every client what the others pay. A business shows suppliers, customers and competitors its revenue
+              and its bills. And hiding everything is not the answer either: an accountant, a tax office or a client asking for proof must still
+              be able to check what they are owed.
             </p>
-            <p>
-              For a freelancer paid in USDC, that means each client can see what the others pay. For a small business, its suppliers, customers
-              and competitors can read its revenue and its bills.
-            </p>
-            <p>
-              The fix cannot be to hide everything either: an accountant, a tax office or a client asking for proof of payment must still be able
-              to check what they are owed.
-            </p>
+            <div className="mt-10 space-y-6">
+              {[
+                ["payroll, institutional settlement, everyday payments — require transaction privacy.", "Stellar developer docs", "https://developers.stellar.org/docs/build/apps/privacy"],
+                ["Payroll, supplier payment, and internal treasury finance all demand confidential financial transactions.", "Stellar Development Foundation", "https://stellar.org/blog/developers/financial-privacy"],
+                ["I'd love to see more projects emerge in this lane.", "Stellar developer meeting, 23 July 2026, on private payments for businesses", "https://developers.stellar.org/meetings/2026/07/23"],
+              ].map(([q, who, href]) => (
+                <figure key={href} className="border-l border-signal/60 pl-5">
+                  <blockquote className="text-lg font-light text-white">&ldquo;{q}&rdquo;</blockquote>
+                  <figcaption className="mt-1 text-sm">
+                    <a className="text-mist hover:text-white" href={href} target="_blank" rel="noreferrer">
+                      {who}
+                    </a>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
-          <div className="rounded-lg border border-line bg-night p-5">
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-medium text-white">What anyone can see, today</h3>
+          <div className="rounded-3xl border border-line bg-surface p-7">
+            <div className="flex items-baseline justify-between">
+              <h3 className="font-medium text-white">An ordinary account, on StellarExpert</h3>
               <a
-                className="font-mono text-xs text-signal hover:underline"
+                className="text-sm text-signal hover:underline"
                 href="https://stellar.expert/explorer/testnet/account/GD7BBVPP74ONCPYXCDZFII4TGVSE7K34ZBK5FNAYH3R447RYXQDJTP7E"
                 target="_blank"
                 rel="noreferrer"
               >
-                open it
+                Open it
               </a>
             </div>
-            <p className="mt-2 text-sm text-mist">The test account we used on this site, on StellarExpert. No sign-in needed.</p>
-            <dl className="mt-4 divide-y divide-line text-sm">
-              {[
-                ["Balances", "shown, with a value in USD"],
-                ["Payments", "counted, and each one opens"],
-                ["Balance over time", "drawn as a chart"],
-                ["Its Hushfold balance", null],
-              ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-2">
-                  <dt className="text-mist">{k}</dt>
-                  <dd className="text-right text-white">{v ?? <span className="seal-bar w-[6.5em]" aria-label="not shown" />}</dd>
-                </div>
-              ))}
+            <p className="mt-1 text-sm text-mist">The test account on the card above. No sign-in needed to see this.</p>
+            <dl className="mt-6">
+              <Fact k="Public balances" v="shown, with a value in USD" />
+              <Fact k="Payments" v="counted, and each one opens" />
+              <Fact k="Balance over time" v="drawn as a chart" />
+              <Fact k="Its Hushfold balance" v={<span className="seal-bar w-[6em]" aria-label="not shown" />} />
             </dl>
           </div>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <Source
-            quote="payroll, institutional settlement, everyday payments — require transaction privacy."
-            who="Stellar developer docs, Privacy"
-            href="https://developers.stellar.org/docs/build/apps/privacy"
-          />
-          <Source
-            quote="Payroll, supplier payment, and internal treasury finance all demand confidential financial transactions."
-            who="Stellar Development Foundation blog"
-            href="https://stellar.org/blog/developers/financial-privacy"
-          />
-          <Source
-            quote="I'd love to see more projects emerge in this lane."
-            who="Stellar developer meeting, 23 July 2026, on private payments for businesses"
-            href="https://developers.stellar.org/meetings/2026/07/23"
-          />
-        </div>
-      </section>
+      </Section>
 
-      <section id="how" className="scroll-mt-20 py-12">
-        <h2 className="text-2xl font-semibold text-white">How it works</h2>
-        <p className="mt-2 max-w-2xl text-fog">
-          Hushfold is one contract per asset, the inbox, in front of an OpenZeppelin confidential token. The payer needs nothing new: any Stellar
-          wallet, or USDC on another chain.
-        </p>
-        <ol className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["Share your address or an invoice", "Give a client your Stellar address, or an invoice id that does not name you.", "Your address, if you share it"],
-            ["They pay as usual", "From any Stellar wallet in USDC, EURC or XLM, or by burning USDC on another chain with Circle CCTP.", "The amount paid in"],
-            ["The inbox seals it", "In the same transaction, the inbox deposits it into your confidential balance. Not signed up yet? It holds it for you.", "Your balance, from here on"],
-            ["Use it, prove what you must", "Send privately, withdraw, give one person a receipt for one payment, or let your accountant read your books with your auditor key.", "Every amount you send"],
-          ].map(([title, text, hidden], i) => (
-            <li key={title} className="rounded-lg border border-line bg-night p-5">
-              <div className="num font-mono text-sm text-signal">{i + 1}</div>
-              <h3 className="mt-2 font-medium text-white">{title}</h3>
-              <p className="mt-2 text-sm text-fog">{text}</p>
-              <p className="mt-3 text-xs text-mist">{i < 2 ? `Public: ${hidden.toLowerCase()}` : `Hidden: ${hidden.toLowerCase()}`}</p>
-            </li>
+      {/* 3. Sealed balance */}
+      <Section
+        id="sealed"
+        title="Your balance, sealed."
+        lead="Hushfold keeps each asset in an OpenZeppelin Confidential Token. Your wallet decrypts the numbers; the ledger holds encrypted commitments and checks a proof for every move."
+      >
+        <div className="mt-12">
+          <BigNumber />
+        </div>
+        <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+          {ASSETS.map((a) => (
+            <div key={a.code} className="bg-night p-6">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xl font-light text-white">{a.code}</span>
+                <span className="text-xs text-mist">{a.code === "XLM" ? "native" : "Circle, testnet"}</span>
+              </div>
+              <p className="mt-3 text-sm text-mist">
+                Confidential token{" "}
+                <a className="font-mono text-fog hover:text-white" href={`https://stellar.expert/explorer/testnet/contract/${a.ctoken}`} target="_blank" rel="noreferrer">
+                  {short(a.ctoken)}
+                </a>
+              </p>
+            </div>
           ))}
-        </ol>
-      </section>
-
-      <section className="py-12">
-        <h2 className="text-2xl font-semibold text-white">Three ways money arrives</h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-3">
-          <Way
-            route={["Stellar wallet", "Inbox", "Hidden balance"]}
-            title="From any Stellar account"
-            text="Pay an address or an invoice in USDC, EURC or XLM. The inbox deposits it into the recipient's confidential balance in the same transaction. Fee: 0.25%."
-          />
-          <Way
-            route={["Other chain", "Circle CCTP", "Inbox"]}
-            title="From another chain"
-            text="USDC burned on another chain with Circle's CCTP is minted on Stellar and deposited by the same inbox. Tested from Arc testnet."
-          />
-          <Way
-            route={["Payer", "Inbox holds it", "Recipient joins"]}
-            title="Before they sign up"
-            text="Pay someone who has never used the app. The inbox holds it; once they register they move it in, or take it as plain tokens."
-          />
         </div>
-      </section>
+      </Section>
 
-      <section className="py-12">
-        <h2 className="max-w-2xl text-2xl font-semibold text-white">What the chain sees</h2>
-        <p className="mt-2 max-w-2xl text-fog">Two real testnet payments, read straight from the ledger. Open either one on the explorer.</p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <ChainView
-            title="Paying an account directly"
-            tx="42a7f6fdce1c6bf9c242f10b58e23074d8121896bea5d143218ec04f34b8ee56"
-            rows={[
-              ["From", "GBCL…XUVL"],
-              ["To", "GD3Z…GETU"],
-              ["Amount", "0.1 USDC"],
-              ["Their balance", null],
-            ]}
-            caption="The payment itself is public, like any Stellar payment. The recipient's balance, and everything they do with it next, is not."
-          />
-          <ChainView
-            title="Paying an invoice from a hidden balance"
-            tx="0cdc94a778f84109ed144b2e79b101080bf0dfc50efc6b9f5f6a714d8e617c7f"
-            rows={[
-              ["From", acc ? short(acc.payer) : "payer"],
-              ["To", "the shared pool"],
-              ["Amount", null],
-              ["Invoice and business", null],
-            ]}
-            caption="The chain shows one account paying the pool. The pool then paid the business by confidential transfer. No amount, invoice or business appears in either transaction."
-            sealed
-          />
-        </div>
-      </section>
-
-      <section id="who" className="scroll-mt-20 py-12">
-        <h2 className="text-2xl font-semibold text-white">Who it is for</h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-3">
-          <div>
-            <h3 className="font-medium text-white">Freelancers and contractors</h3>
-            <p className="mt-2 text-fog">Paid in USDC or EURC by several clients. Each client pays one address and none of them can see the others&apos; rates.</p>
-          </div>
-          <div>
-            <h3 className="font-medium text-white">Small businesses</h3>
-            <p className="mt-2 text-fog">Send out invoices that do not name the business on chain, and pay suppliers from a balance competitors cannot read.</p>
-          </div>
-          <div>
-            <h3 className="font-medium text-white">Their accountant, and anyone owed proof</h3>
-            <p className="mt-2 text-fog">The accountant reads the books with the business&apos;s own auditor key. A client or tax office gets a receipt for one payment, checked without an account.</p>
-          </div>
-        </div>
-      </section>
-
-      {proof && (
-        <section id="proof" className="scroll-mt-20 py-12">
-          <h2 className="text-2xl font-semibold text-white">Every flow, run on the deployed contracts</h2>
-          <p className="mt-2 max-w-2xl text-fog">
-            A script made fresh testnet accounts and ran each flow against the live {proof.asset} inbox on {proof.ranAt.slice(0, 10)}.{" "}
-            {proof.steps.filter((x) => x.ok).length} of {proof.steps.length} steps passed. Open any of them on the explorer.
-          </p>
-          <ol className="mt-6 divide-y divide-line border-y border-line">
-            {proof.steps.map((x, i) => (
-              <li key={x.step} className="grid gap-1 py-3 sm:grid-cols-[2rem_1fr_auto] sm:items-baseline sm:gap-4">
-                <span className="num font-mono text-sm text-mist">{i + 1}</span>
-                <div>
-                  <div className="text-white">{x.step}</div>
-                  <div className="text-sm text-mist">{x.result.replace(/\s*\((held by )?tx [0-9a-f]{64}\)/g, "").replace(/\s*\(tx [0-9a-f]{64}\)/g, "")}</div>
-                </div>
-                {x.tx && (
-                  <a className="font-mono text-xs text-signal hover:underline" href={`${TX}${x.tx}`} target="_blank" rel="noreferrer">
-                    tx {x.tx.slice(0, 8)}
-                  </a>
-                )}
+      {/* 4. Keys */}
+      <Section id="keys" title="Your keys never leave this browser." lead="There is no Hushfold account. Only you, and the auditor you choose, can read your balance.">
+        <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1.1fr]">
+          <dl>
+            <Fact k="Your confidential keys" v="made from your wallet's signature" />
+            <Fact k="Every proof" v="made in your browser" />
+            <Fact k="Registering" v="4.9 s, proof included" />
+            <Fact k="Sending privately" v="8.5 s, proof included" />
+            <Fact k="Keys held by this site" v="none" />
+          </dl>
+          <ol className="space-y-4">
+            {[
+              ["Sign once", "Your wallet signs a fixed message. Your confidential keys are derived from it, so the same wallet always opens the same balance."],
+              ["Prove locally", "Each send or withdrawal builds a proof in your browser that the move is valid, without revealing the amount."],
+              ["The chain checks", "The confidential token's on-chain verifier accepts the proof and updates the encrypted balances."],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-5 rounded-2xl border border-line p-5">
+                <span className="num font-mono text-sm text-signal">0{i + 1}</span>
+                <span>
+                  <span className="block font-medium text-white">{t}</span>
+                  <span className="mt-1 block text-sm text-fog">{d}</span>
+                </span>
               </li>
             ))}
           </ol>
-        </section>
-      )}
+        </div>
+      </Section>
 
-      <section className="py-12">
-        <h2 className="text-2xl font-semibold text-white">Measured, not claimed</h2>
-        <p className="mt-2 max-w-2xl text-fog">
-          {bench ? `${bench.payments} real confidential ${bench.asset} payments on testnet, random amounts. For each one we scanned everything the network stores about the transaction for the amount.` : ""}
-        </p>
-        {bench && (
-          <dl className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Stat value={`${bench.amountFoundInTx} of ${bench.payments}`} label="payments where the amount appears anywhere in the transaction" />
-            <Stat value={`${bench.recipientDecryptsExactly} of ${bench.payments}`} label="decrypted to the exact amount by the recipient" />
-            <Stat value={`${bench.auditorKeyDecrypts} of ${bench.payments}`} label="readable with the business's own auditor key" />
-            <Stat value={`${bench.randomKeyDecrypts} of ${bench.payments}`} label="readable with any other key" />
-            <Stat value={`${bench.medianProveSeconds} s`} label="middle time to make the proof" />
-            <Stat value={`${(bench.medianFeeStroops / 1e7).toFixed(4)} XLM`} label="middle network fee per payment on testnet" />
-          </dl>
-        )}
-      </section>
-
-      <section className="py-12">
-        <h2 className="text-2xl font-semibold text-white">We attacked it first</h2>
-        <p className="mt-2 max-w-2xl text-fog">
-          Every attack below was run for real against the testnet contracts and the pool service. {measured.attacks.filter((a) => a.refused).length} of{" "}
-          {measured.attacks.length} were refused.
-        </p>
-        <ul className="mt-6 divide-y divide-line border-y border-line">
-          {measured.attacks.map((a) => (
-            <li key={a.attack} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
-              <div>
-                <div className="text-white">{a.attack}</div>
-                <div className="text-sm text-mist">{a.how}</div>
-              </div>
-              <div className="text-sm">
-                <span className={a.refused ? "text-ok" : "text-warn"}>{a.refused ? (a.attack.startsWith("Front-run") ? "Recovered" : "Refused") : "Not refused"}</span>
-                {a.tx && (
-                  <a className="ml-3 font-mono text-xs text-signal hover:underline" href={`${TX}${a.tx}`} target="_blank" rel="noreferrer">
-                    tx {a.tx.slice(0, 8)}
-                  </a>
-                )}
-              </div>
-            </li>
+      {/* 5. Receive */}
+      <Section id="receive" title="Receive from anyone, on any chain." lead="The person paying you needs nothing new. Hushfold's inbox contract takes the payment and seals it into your balance in the same transaction.">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["From any Stellar wallet", "USDC, EURC or XLM sent to your address through the inbox lands in your confidential balance. Fee 0.25%."],
+            ["From another chain", "USDC burned with Circle CCTP on another chain is minted on Stellar and sealed by the same inbox. Tested from Arc testnet."],
+            ["Before you sign up", "Someone can pay you before you have used Hushfold. The inbox holds it; once you join you move it in, or take it out as plain tokens."],
+            ["With an invoice", "Share an invoice id instead of your address. The payment goes to a shared pool, so the payer's transaction never names you; the pool then pays you by confidential transfer."],
+          ].map(([t, d]) => (
+            <div key={t} className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="font-medium text-white">{t}</h3>
+              <p className="mt-2 text-sm text-fog">{d}</p>
+            </div>
           ))}
-        </ul>
-      </section>
+        </div>
+      </Section>
 
-      <section className="grid gap-10 py-12 md:grid-cols-2">
-        <div>
-          <h2 className="text-2xl font-semibold text-white">Prove one payment, show nothing else</h2>
-          <p className="mt-3 text-fog">
-            A client or a tax office sends you a request code. You answer with a receipt that proves the amount of one payment to them alone. Your
-            balance and your other payments stay sealed. They need no account to check it.
-          </p>
-          <div className="mt-6 max-w-sm rounded-md bg-paper p-4 text-sm text-ink">
-            <div className="flex justify-between">
-              <span className="font-medium">Receipt verified</span>
-              <a className="font-mono text-xs text-ink/60 hover:underline" href={`${TX}c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0`} target="_blank" rel="noreferrer">
-                tx c27adefd
+      {/* 6. Prove */}
+      <Section id="prove" title="Show one payment. Nothing else." lead="Privacy that still answers to the people who need to check.">
+        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+          <div className="rounded-3xl border border-line p-7">
+            <h3 className="text-xl font-light text-white">A receipt for one payment</h3>
+            <p className="mt-2 text-fog">
+              A client or a tax office sends you a request. You answer with a receipt that proves one payment&apos;s amount to them alone. They check
+              it without an account; your balance and your other payments stay sealed.
+            </p>
+            <div className="mt-6 rounded-2xl bg-paper p-5 text-sm text-ink">
+              <div className="flex justify-between">
+                <span className="font-medium">Receipt verified</span>
+                <TxLink tx="c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0" />
+              </div>
+              <p className="mt-2">
+                <span className="font-mono">{acc ? short(acc.payer) : "payer"}</span> sent <span className="num font-mono font-medium">1.2345678 XLM</span> to{" "}
+                <span className="font-mono">{acc ? short(acc.business) : "business"}</span>.
+              </p>
+              <div className="mt-4 grid grid-cols-6 gap-1.5" aria-label="The account's other payments stay hidden">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <span key={i} className={`h-6 rounded ${i === 4 ? "bg-signal" : "seal-bar !h-6 !w-full"}`} />
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-ink/60">One payment shown. Every other one stays sealed.</p>
+            </div>
+          </div>
+          <div className="rounded-3xl border border-line p-7">
+            <h3 className="text-xl font-light text-white">Your auditor, your key</h3>
+            <p className="mt-2 text-fog">
+              A business registers its own auditor key and picks it when it opens its wallet. Its accountant reads its books with that key. Hushfold,
+              other businesses and the public cannot.
+            </p>
+            {bench && (
+              <dl className="mt-6">
+                <Fact k="Payments readable with the business's key" v={<span className="num font-mono text-signal">{bench.auditorKeyDecrypts} of {bench.payments}</span>} />
+                <Fact k="Readable with any other key" v={<span className="num font-mono">{bench.randomKeyDecrypts} of {bench.payments}</span>} />
+              </dl>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      {/* 7. Checked */}
+      <Section
+        id="checked"
+        title="Checked on testnet, not claimed."
+        lead="Every number here comes from a result file in the repository, and one command re-checks all of it against the chain."
+      >
+        <div className="mt-12">
+          <Tabs
+            tabs={[
+              {
+                label: "Every flow",
+                badge: proof ? `${proof.steps.filter((x) => x.ok).length}/${proof.steps.length}` : "",
+                body: proof ? (
+                  <div>
+                    <p className="max-w-2xl text-fog">
+                      A script made fresh accounts and ran each flow against the live {proof.asset} inbox on {proof.ranAt.slice(0, 10)}.
+                    </p>
+                    <ol className="mt-6 divide-y divide-line border-y border-line">
+                      {proof.steps.map((x, i) => (
+                        <li key={x.step} className="grid gap-1 py-3 sm:grid-cols-[2.5rem_1fr_auto] sm:items-baseline sm:gap-4">
+                          <span className="num font-mono text-sm text-mist">{String(i + 1).padStart(2, "0")}</span>
+                          <span>
+                            <span className="block text-white">{x.step}</span>
+                            <span className="block text-sm text-mist">{x.result.replace(/\s*\((held by )?tx [0-9a-f]{64}\)/g, "")}</span>
+                          </span>
+                          {x.tx && <TxLink tx={x.tx} />}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : null,
+              },
+              {
+                label: "Measured",
+                badge: bench ? `${bench.amountFoundInTx} of ${bench.payments}` : "",
+                body: bench ? (
+                  <div>
+                    <p className="max-w-2xl text-fog">
+                      {bench.payments} confidential {bench.asset} payments with random amounts. For each, everything the network stores about the
+                      transaction was searched for the amount.
+                    </p>
+                    <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                      {[
+                        [`${bench.amountFoundInTx} of ${bench.payments}`, "payments where the amount appears anywhere in the transaction"],
+                        [`${bench.recipientDecryptsExactly} of ${bench.payments}`, "decrypted to the exact amount by the recipient"],
+                        [`${bench.randomKeyDecrypts} of ${bench.payments}`, "readable with any key but the right ones"],
+                        [`${bench.medianProveSeconds} s`, "middle time to make a proof"],
+                        [`${bench.medianSubmitSeconds} s`, "middle time to submit"],
+                        [`${(bench.medianFeeStroops / 1e7).toFixed(4)} XLM`, "middle network fee per payment"],
+                      ].map(([v, l]) => (
+                        <div key={l}>
+                          <dd className="num font-mono text-4xl font-light text-white">{v}</dd>
+                          <dt className="mt-2 text-sm text-mist">{l}</dt>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : null,
+              },
+              {
+                label: "Attacked",
+                badge: `${refused}/${attacks.length}`,
+                body: (
+                  <div>
+                    <p className="max-w-2xl text-fog">Run for real against the testnet contracts and the pool service before anyone else could.</p>
+                    <ul className="mt-6 divide-y divide-line border-y border-line">
+                      {attacks.map((a) => (
+                        <li key={a.attack} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
+                          <span>
+                            <span className="block text-white">{a.attack}</span>
+                            <span className="block text-sm text-mist">{a.how}</span>
+                          </span>
+                          <span className="text-sm">
+                            <span className={a.refused ? "text-ok" : "text-warn"}>{a.refused ? (a.attack.startsWith("Front-run") ? "Recovered" : "Refused") : "Not refused"}</span>
+                            {a.tx && (
+                              <span className="ml-3">
+                                <TxLink tx={a.tx} />
+                              </span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </div>
+      </Section>
+
+      {/* 8. Stellar + limits */}
+      <Section id="stellar" title="Built on Stellar, honestly scoped.">
+        <div className="mt-12 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+          <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {[
+              ["Soroban contracts", "One inbox per asset: receive, hold, claim, invoices, cross-chain relay."],
+              ["OpenZeppelin Confidential Tokens", "Encrypted balances, proofs checked on chain, an encrypted copy for each side's auditor."],
+              ["Stellar Asset Contracts", "USDC, EURC and native XLM, moved through the token interface."],
+              ["Contract authorisation", "The payer signs once; the inbox deposits into the confidential token itself."],
+              ["Circle CCTP V2", "Circle's forwarder mints to the inbox; the inbox checks Circle's attester signatures itself."],
+              ["SEP-53 message signing", "Your confidential keys come from your wallet's signature."],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-medium text-white">{k}</dt>
+                <dd className="mt-1 text-sm text-fog">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="rounded-3xl border border-line bg-surface p-7">
+            <h3 className="font-medium text-white">Not yet</h3>
+            <ul className="mt-4 space-y-3 text-sm text-fog">
+              <li>Not audited. Testnet only.</li>
+              <li>Proofs on chain use the non-zero-knowledge flavour the verifier supports today. Amounts and balances are still encrypted.</li>
+              <li>Sender and recipient addresses stay visible, by design of confidential tokens.</li>
+              <li>The default auditor (id 1) is the operator&apos;s key. Register your own auditor key to be the only other reader.</li>
+              <li>Invoices are not on this site yet: the service that pays them runs separately, and it can read invoice amounts.</li>
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+      {/* 9. Judges */}
+      <Section id="judges" title="Judges start here.">
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {[
+            ["1 minute", "Open the proof", "Every flow links to its transaction on the explorer.", "#checked", "See every flow"],
+            ["3 minutes", "Use the wallet", 'Open Hushfold, press "Use a test account", pick XLM, register, send privately.', "/app", "Open Hushfold"],
+            ["3 minutes", "Check every claim", "One command checks the deployed code and every result against the chain.", `${REPO}#judges-start-here`, "Read the guide"],
+          ].map(([n, t, d, href, link]) => (
+            <div key={t} className="rounded-2xl border border-line p-6">
+              <div className="text-xs text-mist">{n}</div>
+              <h3 className="mt-1 text-lg font-light text-white">{t}</h3>
+              <p className="mt-2 text-sm text-fog">{d}</p>
+              <a href={href} className="mt-4 inline-block text-sm text-signal hover:underline">
+                {link}
               </a>
             </div>
-            <p className="mt-2">
-              <span className="font-mono">{acc ? short(acc.payer) : "payer"}</span> sent <span className="num font-mono font-medium">1.2345678 XLM</span> to{" "}
-              <span className="font-mono">{acc ? short(acc.business) : "business"}</span>.
-            </p>
-          </div>
-        </div>
-        <div>
-          <h2 className="text-2xl font-semibold text-white">Your auditor, your key</h2>
-          <p className="mt-3 text-fog">
-            Each business registers its own auditor key and picks it when it signs up. Its accountant reads its payments with that key. The
-            operator, other businesses and the public cannot.
-          </p>
-          <div className="mt-6 max-w-sm rounded-md border border-line bg-surface p-4 text-sm">
-            <div className="flex justify-between text-fog">
-              <span>Business key</span>
-              <span className="text-white">{bench ? `${bench.auditorKeyDecrypts} of ${bench.payments} payments readable` : ""}</span>
-            </div>
-            <div className="mt-2 flex justify-between text-fog">
-              <span>Any other key</span>
-              <span className="text-white">{bench ? `${bench.randomKeyDecrypts} of ${bench.payments}` : ""}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="stellar" className="scroll-mt-20 py-12">
-        <h2 className="text-2xl font-semibold text-white">What it uses from Stellar</h2>
-        <dl className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">
-          {[
-            ["Soroban contracts", "One inbox per asset: pay, hold, claim, invoices and the cross-chain relay."],
-            ["Stellar Asset Contracts", "USDC, EURC and native XLM, moved by the inbox through the token interface."],
-            ["Contract authorisation", "The payer signs once; the inbox then deposits into the confidential token itself, in the same transaction."],
-            ["OpenZeppelin Confidential Tokens", "Encrypted balances, proofs checked on chain, and an encrypted copy of each transfer for each side's auditor."],
-            ["Circle CCTP V2 on Stellar", "Circle's forwarder mints to the inbox; the transmitter tells it whether someone minted first."],
-            ["Soroban crypto host functions", "keccak256 and secp256k1 recovery: the inbox checks Circle's attester signatures itself."],
-            ["Contract events", "Wallets rebuild confidential balances, and the pool service finds invoice payments, from events."],
-            ["SEP-53 message signing", "Confidential keys come from the wallet's signature; notes to the pool service are signed the same way."],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="font-medium text-white">{k}</dt>
-              <dd className="mt-1 text-sm text-fog">{v}</dd>
-            </div>
           ))}
-        </dl>
-      </section>
+        </div>
+        <pre className="mt-6 overflow-x-auto rounded-2xl border border-line bg-surface p-5 font-mono text-sm text-white">
+          git clone {REPO}
+          {"\n"}cd Hushfold/operator &amp;&amp; npm install &amp;&amp; npm run verify
+        </pre>
+      </Section>
 
-      <section className="py-12">
-        <h2 className="text-2xl font-semibold text-white">What is built, and what is not yet</h2>
-        <div className="mt-6 grid gap-8 md:grid-cols-2">
-          <ul className="space-y-3 text-fog">
-            <li>One inbox contract per asset for USDC, EURC and XLM, with 30 tests, 20 of which check that something is refused.</li>
-            <li>This site: register, pay, send privately, withdraw, receipts and auditors, with every proof made in your browser.</li>
-            <li>One command re-checks the deployed code and every result on this page against the chain.</li>
-            <li>Built on OpenZeppelin Confidential Tokens and Circle CCTP V2.</li>
-          </ul>
-          <ul className="space-y-3 text-fog">
-            <li>Not audited. Testnet only.</li>
-            <li>The on-chain verifier supports only the non-zero-knowledge proof flavour today. A fully zero-knowledge rail is the planned next step.</li>
-            <li>Invoices are not on this site yet: the service that pays them runs separately.</li>
-            <li>The pool operator knows which business each invoice belongs to.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="judges" className="scroll-mt-20 py-12">
-        <h2 className="text-2xl font-semibold text-white">Judges start here</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <JudgeStep n="1 minute" title="Open the proof" text="Every flow above links to its transaction. Open any on the explorer." href="#proof" link="Go to the proof" />
-          <JudgeStep n="3 minutes" title="Try it yourself" text='Open the app, press "Use a test account", pick XLM, register, pay, send privately.' href="/app" link="Open the app" />
-          <JudgeStep n="3 minutes" title="Check every claim" text="One command checks the deployed code and every result against the chain." href={`${REPO}#judges-start-here`} link="Read the guide" />
-        </div>
-        <div className="mt-6 max-w-2xl rounded-md border border-line bg-night p-4">
-          <pre className="overflow-x-auto font-mono text-sm text-white">
-            git clone {REPO}{"\n"}cd Hushfold/operator &amp;&amp; npm install &amp;&amp; npm run verify
-          </pre>
-        </div>
-        <p className="mt-6 text-sm text-mist">
-          Code, tests and every result file:{" "}
-          <a className="text-signal hover:underline" href={REPO} target="_blank" rel="noreferrer">
-            github.com/Shanks-btc/Hushfold
-          </a>
-        </p>
+      {/* 10. Close */}
+      <section className="border-t border-line py-24 text-center sm:py-32">
+        <h2 className="text-4xl font-light tracking-tight text-white sm:text-5xl">Your balance is your business.</h2>
+        <Link href="/app" className="mt-10 inline-block rounded-full bg-signal px-7 py-3.5 font-medium text-night hover:bg-[#F2B657]">
+          Open Hushfold
+        </Link>
       </section>
     </>
-  );
-}
-
-function Source({ quote, who, href }: { quote: string; who: string; href: string }) {
-  return (
-    <figure className="border-l-2 border-line pl-4">
-      <blockquote className="text-white">&ldquo;{quote}&rdquo;</blockquote>
-      <figcaption className="mt-2 text-sm text-mist">
-        <a className="hover:text-signal hover:underline" href={href} target="_blank" rel="noreferrer">
-          {who}
-        </a>
-      </figcaption>
-    </figure>
-  );
-}
-
-function JudgeStep({ n, title, text, href, link }: { n: string; title: string; text: string; href: string; link: string }) {
-  return (
-    <div className="rounded-lg border border-line bg-night p-5">
-      <div className="text-xs text-mist">{n}</div>
-      <h3 className="mt-1 font-medium text-white">{title}</h3>
-      <p className="mt-2 text-sm text-fog">{text}</p>
-      <a href={href} className="mt-3 inline-block text-sm text-signal hover:underline">
-        {link}
-      </a>
-    </div>
-  );
-}
-
-function ChainView({ title, tx, rows, caption, sealed }: { title: string; tx: string; rows: [string, string | null][]; caption: string; sealed?: boolean }) {
-  return (
-    <div className={`rounded-lg border p-5 ${sealed ? "border-signal/50 bg-surface" : "border-line bg-night"}`}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-medium text-white">{title}</h3>
-        <a className="font-mono text-xs text-signal hover:underline" href={`${TX}${tx}`} target="_blank" rel="noreferrer">
-          tx {tx.slice(0, 8)}
-        </a>
-      </div>
-      <dl className="mt-4 divide-y divide-line font-mono text-sm">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-4 py-2">
-            <dt className="font-sans text-mist">{k}</dt>
-            <dd className="text-right text-white">{v ?? <span className="seal-bar w-[6.5em]" aria-label="hidden" />}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-4 text-sm text-mist">{caption}</p>
-    </div>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="border-l-2 border-signal pl-4">
-      <dt className="sr-only">{label}</dt>
-      <dd className="num text-3xl font-semibold text-white">{value}</dd>
-      <dd className="mt-1 text-sm text-mist">{label}</dd>
-    </div>
-  );
-}
-
-function Way({ route, title, text }: { route: string[]; title: string; text: string }) {
-  return (
-    <div>
-      <div className="flex flex-wrap items-center gap-1.5 text-xs text-fog" aria-label={route.join(", then ")}>
-        {route.map((r, i) => (
-          <span key={r} className="flex items-center gap-1.5">
-            <span className="rounded border border-line px-2 py-1">{r}</span>
-            {i < route.length - 1 && (
-              <svg width="18" height="8" viewBox="0 0 18 8" aria-hidden className="text-signal">
-                <path d="M0 4h15m-3-3 3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            )}
-          </span>
-        ))}
-      </div>
-      <h3 className="mt-4 font-medium text-white">{title}</h3>
-      <p className="mt-2 text-fog">{text}</p>
-    </div>
   );
 }
