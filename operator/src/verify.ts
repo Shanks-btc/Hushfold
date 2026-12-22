@@ -64,7 +64,7 @@ async function horizonTx(hash: string): Promise<{ successful: boolean; bytes: Bu
 }
 
 console.log("\n2. Recorded confidential payments: present, successful, amount nowhere in them\n");
-for (const f of files.filter((x) => !x.startsWith("attacks-"))) {
+for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-"))) {
   const { summary, runs } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as {
     summary: { asset: string; payments: number };
     runs: { tx: string; amount: string }[];
@@ -115,9 +115,27 @@ for (const f of files.filter((x) => x.startsWith("attacks-"))) {
   }
 }
 
+// ----------------------------------------------------------- 3b. proof ---
+console.log("\n4. Recorded proof runs: every step's transaction succeeded on chain; private ones show no amount\n");
+for (const f of files.filter((x) => x.startsWith("proof-"))) {
+  const { steps, inbox } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as {
+    inbox: string;
+    steps: { step: string; ok: boolean; tx?: string; amountInTx?: string[] }[];
+  };
+  for (const s of steps) {
+    if (!s.tx) {
+      ok(s.ok, `${f}: ${s.step}: recorded with no transaction`);
+      continue;
+    }
+    const h = await horizonTx(s.tx);
+    ok(!!h && h.successful && s.ok && (s.amountInTx ?? []).length === 0, `${f}: ${s.step}: tx ${s.tx.slice(0, 12)}… ${h ? (h.successful ? "succeeded" : "failed") : "not found"}`);
+  }
+  ok(d.assets.some((a) => a.inbox === inbox), `${f}: ran against inbox ${inbox.slice(0, 8)}…, which is in deployments/${d.network}.json`);
+}
+
 // ------------------------------------------------------------- 4. live ---
 if (process.argv.includes("--live")) {
-  console.log("\n4. Live: 5 fresh confidential payments\n");
+  console.log("\n5. Live: 5 fresh confidential payments\n");
   execFileSync("npx", ["tsx", "src/bench.ts"], { cwd: path.join(root, "operator"), stdio: "inherit", env: { ...process.env, ASSET: process.env.ASSET ?? "XLM", N: "5" } });
 }
 
