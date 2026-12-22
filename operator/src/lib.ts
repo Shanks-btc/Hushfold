@@ -21,21 +21,38 @@ import {
   type Signer,
 } from "stellar-confidential-token-sdk";
 
+export interface Asset {
+  code: string;
+  issuer: string | null;
+  /** The asset's Stellar Asset Contract. */
+  sac: string;
+  /** The OpenZeppelin confidential token wrapping it. */
+  ctoken: string;
+  inbox: string;
+  deployedAtLedger: number;
+  /** First ledger to rebuild confidential balances from. */
+  syncFromLedger: number;
+  feeBps: number;
+  decimals: number;
+  crossChain: boolean;
+}
+
 export interface Deployment {
   network: string;
   rpcUrl: string;
   horizonUrl: string;
   networkPassphrase: string;
-  deployedAtLedger: number;
-  inbox: string;
-  usdc: string;
-  usdcIssuer: string;
-  ctoken: string;
   verifier: string;
   auditorRegistry: string;
   defaultAuditorId: number;
   pool: string;
-  feeBps: number;
+  assets: Asset[];
+}
+
+export function assetOf(d: Deployment, code = process.env.ASSET ?? "USDC"): Asset {
+  const a = d.assets.find((x) => x.code === code.toUpperCase());
+  if (!a) throw new Error(`no asset ${code} in this deployment (have ${d.assets.map((x) => x.code).join(", ")})`);
+  return a;
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -44,11 +61,11 @@ export function loadDeployment(network = process.env.NETWORK ?? "testnet"): Depl
   return JSON.parse(fs.readFileSync(path.join(root, "deployments", `${network}.json`), "utf8"));
 }
 
-export function chainClient(d: Deployment): ChainClient {
+export function chainClient(d: Deployment, a: Asset): ChainClient {
   return new ChainClient({
     rpcUrl: d.rpcUrl,
     networkPassphrase: d.networkPassphrase,
-    contracts: { token: d.ctoken, verifier: d.verifier, auditor: d.auditorRegistry },
+    contracts: { token: a.ctoken, verifier: d.verifier, auditor: d.auditorRegistry },
   } as never);
 }
 
@@ -71,8 +88,8 @@ export function secretFromEnv(name: string): Keypair {
   return Keypair.fromSecret(s);
 }
 
-/** Formats 7-decimal token units as USDC. */
-export function usdc(units: bigint): string {
+/** Formats 7-decimal token units. */
+export function amount(units: bigint): string {
   const neg = units < 0n;
   const u = neg ? -units : units;
   const whole = u / 10_000_000n;

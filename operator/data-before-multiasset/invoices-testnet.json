@@ -1,0 +1,82 @@
+{
+ "cursorLedger": 6385057,
+ "seenEvents": [
+  "0027421420564869120-0000000004",
+  "0027421983205597184-0000000004",
+  "0027421987500609536-0000000002",
+  "0027422004680380416-0000000004",
+  "0027422051925057536-0000000004",
+  "0027422193658982400-0000000002",
+  "0027423606703304704-0000000007",
+  "0027423606703304704-0000000011"
+ ],
+ "invoices": {
+  "63beb4a3ef1253411fd27c6a34a87ca4ac088eff2608d9484f2395cd049679ac": {
+   "id": "63beb4a3ef1253411fd27c6a34a87ca4ac088eff2608d9484f2395cd049679ac",
+   "business": "GD3ZFJWIU5A24KW6WBI536E4BGVTEYUMFDRS7HR5GNLLGJ7QGIPLGETU",
+   "amount": "1.5",
+   "label": "Logo design, invoice 0042",
+   "createdAt": "2026-12-22T13:32:00.955Z",
+   "status": "paid_out",
+   "paid": {
+    "units": "14962500",
+    "fee": "37500",
+    "ledger": 6384547,
+    "tx": "a4040030e11dcd6fa66002acfe894e9dd6b7aeaeb00437ad1a0fec3303689c93"
+   },
+   "payout": {
+    "tx": "e1f193f8d67c121cd475b508e47ec9800f37f87929ec95b59d5c5cabd725bd40",
+    "at": "2026-12-22T13:33:34.395Z"
+   }
+  },
+  "1e2b54334b9ca11dbc4fd249b144f264bdf877dc5b19834905d33a0a75d141a2": {
+   "id": "1e2b54334b9ca11dbc4fd249b144f264bdf877dc5b19834905d33a0a75d141a2",
+   "business": "GD3ZFJWIU5A24KW6WBI536E4BGVTEYUMFDRS7HR5GNLLGJ7QGIPLGETU",
+   "amount": "1.2",
+   "label": "Website copy, March",
+   "createdAt": "2026-12-22T13:44:03.189Z",
+   "status": "paid_out",
+   "paid": {
+    "units": "11970000",
+    "fee": "30000",
+    "ledger": 6384683,
+    "tx": "f0048d10417de3111c60c286d3a6e73b1580820b4b453b4a4df1511d7cc76acd"
+   },
+   "payout": {
+    "tx": "3ccf726deab08773089d5b370fae2aac6c7c246e850c0b6f8f6db1c20b631dd1",
+    "at": "2026-12-22T13:44:53.795Z"
+   }
+  },
+  "4c4f71b715abae6ade9f9b4fe327cfa4dbc85595d66051b77403d8b695f08019": {
+   "id": "4c4f71b715abae6ade9f9b4fe327cfa4dbc85595d66051b77403d8b695f08019",
+   "business": "GD3ZFJWIU5A24KW6WBI536E4BGVTEYUMFDRS7HR5GNLLGJ7QGIPLGETU",
+   "amount": "0.4",
+   "label": "Translation, 2 pages",
+   "createdAt": "2026-12-22T14:13:15.865Z",
+   "status": "paid_out",
+   "paid": {
+    "units": "3990000",
+    "fee": "10000",
+    "ledger": 6385032,
+    "tx": "dabd3a2427eae3ddc055fd38ceffc1f1d71db45b0fde66bc8165bcc05ba25b09",
+    "via": "private"
+   },
+   "payout": {
+    "tx": "286b6fd40c355fb539b0d14234ec1f95fbd75044cccd7273654ec3b35599d620",
+    "at": "2026-12-22T14:13:53.373Z"
+   }
+  }
+ },
+ "usedPrivateTx": [
+  "dabd3a2427eae3ddc055fd38ceffc1f1d71db45b0fde66bc8165bcc05ba25b09"
+ ],
+ "auditors": [
+  {
+   "id": 100,
+   "point": "2e302d4ecc12d5fd48a76c1dfacc3d16880d7fef1da5481927cb54c0453384310a0ad1cdb954e2c9074337455ae186c6e07a6a050bdef79f9445e8b69b6637ef",
+   "at": "2026-12-22T14:15:08.782Z",
+   "tx": "b29dfbb875cd8f2f15c3e24c7dcaf4b30ac0a5dddc4b9e87aa597ea6381372ed"
+  }
+ ],
+ "nextAuditorId": 101
+}

@@ -24,6 +24,7 @@ import discloseSenderVk from "stellar-confidential-token-sdk/circuits/disclosure
 import { AddrLink, Button, Card, Copy, Note, Tabs, TxLink } from "@/components/ui";
 import { useWallet } from "@/components/wallet-context";
 import { ensureBrowserBackend } from "@/lib/bb-loader";
+import { ASSETS } from "@/lib/config";
 import { errMsg, fmt, short } from "@/lib/format";
 
 // Receipt codes are JSON, base64url-encoded, with a readable prefix.
@@ -101,7 +102,7 @@ function Give() {
         />
         {reqErr && <Note tone="warn">{reqErr}</Note>}
       </Card>
-      <Card title="2. Pick the payment" subtitle="Private transfers you sent or received in about the last week.">
+      <Card title="2. Pick the payment" subtitle={`Private ${wallet.asset.code} transfers you sent or received in about the last week (switch asset at the top for others).`}>
         {items === null ? (
           <p className="text-sm text-neutral-500">Loading…</p>
         ) : items.length === 0 ? (
@@ -116,7 +117,7 @@ function Give() {
                     {i.role === "received" ? "Received from" : "Sent to"} <AddrLink address={i.role === "received" ? i.event.from : i.event.to} />
                   </span>
                   <span className="flex items-center gap-3">
-                    <span className="num">{i.amount !== null ? `${fmt(i.amount)} USDC` : ""}</span>
+                    <span className="num">{i.amount !== null ? `${fmt(i.amount)} ${wallet.asset.code}` : ""}</span>
                     <TxLink hash={i.event.txHash} />
                   </span>
                 </label>
@@ -152,6 +153,8 @@ function Give() {
 }
 
 function Check() {
+  const { asset } = useWallet();
+  const [resultAsset, setResultAsset] = useState("");
   const [keys, setKeys] = useState<RecipientKeys | null>(null);
   const [request, setRequest] = useState<DisclosureRequest | null>(null);
   const [receipt, setReceipt] = useState("");
@@ -187,9 +190,22 @@ function Check() {
         p = proverFromArtifact(art.circuit as never, { zk: true });
         provers.current.set(bundle.circuitId, p);
       }
-      const { chainClient } = await import("@/lib/wallet");
+      const { clientFor } = await import("@/lib/wallet");
       const pinnedVk = Uint8Array.from(atob(art.vk.vkBase64), (c) => c.charCodeAt(0));
-      setResult(await verifyDisclosure({ client: chainClient, bundle, request, keys, prover: p, pinnedVk }));
+      // The receipt names its event; try each asset's token until one resolves it.
+      let last: unknown = null;
+      for (const a of [asset, ...ASSETS.filter((x) => x.code !== asset.code)]) {
+        try {
+          const v = await verifyDisclosure({ client: clientFor(a), bundle, request, keys, prover: p, pinnedVk });
+          setResult(v);
+          setResultAsset(a.code);
+          return;
+        } catch (e) {
+          last = e;
+          if (!(e instanceof DisclosureVerifyError && e.stage === "resolve-event")) throw e;
+        }
+      }
+      throw last;
     } catch (e) {
       setErr(e instanceof DisclosureVerifyError ? `Rejected at ${e.stage}: ${e.message}` : errMsg(e));
     } finally {
@@ -241,7 +257,7 @@ function Check() {
           <div className="mt-3 space-y-2">
             <Note tone="ok">
               Verified: <AddrLink address={result.disclosingAccount} /> {result.role === "recipient" ? "received" : "sent"}{" "}
-              <span className="num font-semibold">{fmt(result.amount)} USDC</span> in transaction <TxLink hash={result.event.txHash} /> (
+              <span className="num font-semibold">{fmt(result.amount)} {resultAsset}</span> in transaction <TxLink hash={result.event.txHash} /> (
               {short(result.event.from, 4)} → {short(result.event.to, 4)}).
             </Note>
             <details className="text-xs text-neutral-600">

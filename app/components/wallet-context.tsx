@@ -1,11 +1,18 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { ASSETS, assetByCode, type Asset } from "@/lib/config";
 import { connectFreighter, existingTestAccount, forgetTestAccount, testAccount, type AppSigner } from "@/lib/signers";
 import { errMsg } from "@/lib/format";
 import type { PrivateWallet, WalletView } from "@/lib/wallet";
 
 interface Ctx {
+  /** The account, once connected. */
+  signer: AppSigner | null;
+  /** The selected asset (USDC, EURC, XLM). */
+  asset: Asset;
+  setAsset: (code: string) => void;
+  /** The hidden-balance wallet for the selected asset. */
   wallet: PrivateWallet | null;
   view: WalletView | null;
   status: string;
@@ -21,37 +28,56 @@ interface Ctx {
 
 const WalletCtx = createContext<Ctx | null>(null);
 const LAST = "pi:last-signer";
+const ASSET_KEY = "pi:asset";
 
 export function WalletProvider({ children }: { children: ReactNode }) {
+  const [signer, setSigner] = useState<AppSigner | null>(null);
+  const [asset, setAssetState] = useState<Asset>(ASSETS[0]!);
   const [wallet, setWallet] = useState<PrivateWallet | null>(null);
   const [view, setView] = useState<WalletView | null>(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const walletRef = useRef<PrivateWallet | null>(null);
+  const wallets = useRef(new Map<string, PrivateWallet>());
+  const current = useRef<PrivateWallet | null>(null);
 
   const refresh = useCallback(async () => {
-    const w = walletRef.current;
+    const w = current.current;
     if (!w) return;
     try {
-      setView(await w.refresh());
+      const v = await w.refresh();
+      if (current.current === w) setView(v);
     } catch (e) {
       setError(errMsg(e));
     }
   }, []);
 
-  const attach = useCallback(
-    async (signer: AppSigner) => {
+  /** Opens (or reuses) the wallet for `a` and makes it current. */
+  const open = useCallback(async (s: AppSigner, a: Asset) => {
+    let w = wallets.current.get(a.code);
+    if (!w) {
       const { PrivateWallet } = await import("@/lib/wallet");
-      const w = await PrivateWallet.connect(signer, setStatus);
-      walletRef.current = w;
-      setWallet(w);
-      localStorage.setItem(LAST, signer.kind);
-      setStatus("Loading balances…");
-      setView(await w.refresh());
-      setStatus("");
+      w = await PrivateWallet.connect(s, a, setStatus);
+      wallets.current.set(a.code, w);
+    }
+    current.current = w;
+    setWallet(w);
+    setView(null);
+    setStatus("Loading balances…");
+    const v = await w.refresh();
+    if (current.current === w) setView(v);
+    setStatus("");
+  }, []);
+
+  const attach = useCallback(
+    async (s: AppSigner) => {
+      setSigner(s);
+      localStorage.setItem(LAST, s.kind);
+      const a = assetByCode(localStorage.getItem(ASSET_KEY));
+      setAssetState(a);
+      await open(s, a);
     },
-    [],
+    [open],
   );
 
   const connect = useCallback(
@@ -59,8 +85,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setError("");
       setBusy(true);
       try {
-        const signer = how === "freighter" ? await connectFreighter() : await testAccount(setStatus);
-        await attach(signer);
+        await attach(how === "freighter" ? await connectFreighter() : await testAccount(setStatus));
       } catch (e) {
         setError(errMsg(e));
         setStatus("");
@@ -71,17 +96,38 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     [attach],
   );
 
-  // Reconnect a test account silently on reload (Freighter needs a click).
+  // Asset choice survives reloads; a test account reconnects silently (Freighter needs a click).
   useEffect(() => {
+    setAssetState(assetByCode(localStorage.getItem(ASSET_KEY)));
     if (localStorage.getItem(LAST) === "test") {
       const s = existingTestAccount();
       if (s) attach(s).catch((e) => setError(errMsg(e)));
     }
   }, [attach]);
 
+  const setAsset = useCallback(
+    (code: string) => {
+      const a = assetByCode(code);
+      localStorage.setItem(ASSET_KEY, a.code);
+      setAssetState(a);
+      if (!signer) return;
+      setError("");
+      setBusy(true);
+      open(signer, a)
+        .catch((e) => {
+          setError(errMsg(e));
+          setStatus("");
+        })
+        .finally(() => setBusy(false));
+    },
+    [signer, open],
+  );
+
   const disconnect = useCallback(() => {
-    void walletRef.current?.destroy();
-    walletRef.current = null;
+    for (const w of wallets.current.values()) void w.destroy();
+    wallets.current.clear();
+    current.current = null;
+    setSigner(null);
     setWallet(null);
     setView(null);
     localStorage.removeItem(LAST);
@@ -89,7 +135,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(
     async (label: string, fn: (w: PrivateWallet) => Promise<unknown>) => {
-      const w = walletRef.current;
+      const w = current.current;
       if (!w) return false;
       setError("");
       setBusy(true);
@@ -111,7 +157,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <WalletCtx.Provider value={{ wallet, view, status, error, busy, connect, disconnect, refresh, run, setStatus }}>
+    <WalletCtx.Provider value={{ signer, asset, setAsset, wallet, view, status, error, busy, connect, disconnect, refresh, run, setStatus }}>
       {children}
     </WalletCtx.Provider>
   );

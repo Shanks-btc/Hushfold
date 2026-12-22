@@ -7,7 +7,7 @@ export default function HowPage() {
       <h1 className="text-2xl font-semibold tracking-tight">How it works</h1>
       <Card title="The problem">
         <p className="text-sm text-neutral-700">
-          Every Stellar account balance and payment is public. A freelancer paid in USDC shows every client their income; a business shows
+          Every Stellar account balance and payment is public. A freelancer paid in USDC or EURC shows every client their income; a business shows
           competitors its suppliers and payroll. OpenZeppelin&apos;s Confidential Tokens hide balances and transfer amounts on Stellar, but
           they can only credit accounts that have registered keys, so you cannot simply pay someone into one.
         </p>
@@ -15,7 +15,7 @@ export default function HowPage() {
       <Card title="What Private Inbox adds">
         <ul className="list-disc space-y-2 pl-5 text-sm text-neutral-700">
           <li>
-            <b>Pay anyone.</b> The inbox contract takes USDC and deposits it into the recipient&apos;s confidential balance in the same
+            <b>Pay anyone, in USDC, EURC or XLM.</b> Each asset has its own inbox contract (same code). It takes the payment and deposits it into the recipient&apos;s confidential balance in the same
             transaction. If they have not registered, it holds the payment; anyone can push it in once they do, or they can take it as plain USDC.
           </li>
           <li>
@@ -23,7 +23,7 @@ export default function HowPage() {
             a confidential transfer. The chain shows the invoice id, not the business.
           </li>
           <li>
-            <b>From other chains.</b> USDC burned on another chain with Circle CCTP V2 is minted and deposited by the same inbox. The inbox checks
+            <b>From other chains (USDC).</b> USDC burned on another chain with Circle CCTP V2 is minted and deposited by the USDC inbox. The inbox checks
             Circle&apos;s attestation itself if someone mints the message without crediting it.
           </li>
           <li>
@@ -77,9 +77,29 @@ export default function HowPage() {
           <li>Balances are rebuilt from events; the public RPC keeps about a week of them, so open the app at least weekly or run an indexer.</li>
         </ul>
       </Card>
-      <p className="text-xs text-neutral-500">
-        Inbox <code>{DEPLOYMENT.inbox}</code> · confidential USDC <code>{DEPLOYMENT.ctoken}</code> · auditor registry <code>{DEPLOYMENT.auditorRegistry}</code>
-      </p>
+      <Card title="Contracts (testnet)">
+        <table className="w-full text-left text-xs">
+          <thead className="text-neutral-500">
+            <tr>
+              <th className="py-1">Asset</th>
+              <th>Inbox</th>
+              <th>Confidential token</th>
+            </tr>
+          </thead>
+          <tbody className="font-mono">
+            {DEPLOYMENT.assets.map((a) => (
+              <tr key={a.code}>
+                <td className="py-1 font-sans">{a.code}</td>
+                <td className="break-all pr-2">{a.inbox}</td>
+                <td className="break-all">{a.ctoken}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-neutral-500">
+          Auditor registry <code>{DEPLOYMENT.auditorRegistry}</code> · pool account <code>{DEPLOYMENT.pool}</code>
+        </p>
+      </Card>
     </>
   );
 }

@@ -12,10 +12,11 @@ import {
   type TransferEvent,
 } from "stellar-confidential-token-sdk";
 import { AddrLink, Button, Card, Copy, Field, Note, TxLink } from "@/components/ui";
-import { DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
+import { ASSETS, DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
 import { errMsg, fmt } from "@/lib/format";
 
 interface Row {
+  asset: string;
   ev: TransferEvent;
   amount: bigint;
   side: "sender" | "recipient" | "both";
@@ -66,33 +67,33 @@ export default function AuditorPage() {
     setBusy(true);
     try {
       const k = parseSecret(secret);
-      const { ChainClient } = await import("stellar-confidential-token-sdk");
-      const client = new ChainClient({
-        rpcUrl: DEPLOYMENT.rpcUrl,
-        networkPassphrase: DEPLOYMENT.networkPassphrase,
-        contracts: { token: DEPLOYMENT.ctoken, verifier: DEPLOYMENT.verifier, auditor: DEPLOYMENT.auditorRegistry },
-      } as never);
-      const { events } = await hybridFetchEvents(client, undefined, { fromLedger: DEPLOYMENT.deployedAtLedger });
-      const transfers = (events as ConfidentialEvent[]).filter((e): e is TransferEvent => e.type === "transfer");
-      setScanned(transfers.length);
+      const { clientFor } = await import("@/lib/wallet");
       const out: Row[] = [];
-      for (const ev of transfers) {
-        let s: bigint | null = null;
-        let r: bigint | null = null;
-        try {
-          const a = auditTransferSenderChannel(k, ev).amount;
-          if (a < MAX_AMOUNT) s = a;
-        } catch {}
-        try {
-          const a = auditTransferRecipientChannel(k, ev).amount;
-          if (a < MAX_AMOUNT) r = a;
-        } catch {}
-        // A wrong key yields a random field element: far outside the amount range.
-        if (s !== null && r !== null && s === r) out.push({ ev, amount: s, side: "both" });
-        else if (s !== null) out.push({ ev, amount: s, side: "sender" });
-        else if (r !== null) out.push({ ev, amount: r, side: "recipient" });
+      let total = 0;
+      for (const a of ASSETS) {
+        const { events } = await hybridFetchEvents(clientFor(a), undefined, { fromLedger: a.syncFromLedger });
+        const transfers = (events as ConfidentialEvent[]).filter((e): e is TransferEvent => e.type === "transfer");
+        total += transfers.length;
+        for (const ev of transfers) {
+          let s: bigint | null = null;
+          let r: bigint | null = null;
+          try {
+            const x = auditTransferSenderChannel(k, ev).amount;
+            if (x < MAX_AMOUNT) s = x;
+          } catch {}
+          try {
+            const x = auditTransferRecipientChannel(k, ev).amount;
+            if (x < MAX_AMOUNT) r = x;
+          } catch {}
+          // A wrong key yields a random field element: far outside the amount range.
+          if (s !== null && r !== null && s === r) out.push({ asset: a.code, ev, amount: s, side: "both" });
+          else if (s !== null) out.push({ asset: a.code, ev, amount: s, side: "sender" });
+          else if (r !== null) out.push({ asset: a.code, ev, amount: r, side: "recipient" });
+        }
       }
-      setRows(out.reverse());
+      setScanned(total);
+      out.sort((x, y) => y.ev.ledger - x.ev.ledger);
+      setRows(out);
     } catch (e) {
       setErr(errMsg(e));
     } finally {
@@ -116,7 +117,7 @@ export default function AuditorPage() {
         </div>
       </Card>
       {rows && (
-        <Card title={`${rows.length} of ${scanned} transfers decrypt under this key`} subtitle="About the last week of the token's history. Transfers audited by someone else stay unreadable.">
+        <Card title={`${rows.length} of ${scanned} transfers decrypt under this key`} subtitle="USDC, EURC and XLM, about the last week of history. Transfers audited by someone else stay unreadable.">
           {rows.length === 0 ? (
             <p className="text-sm text-neutral-500">None. This key audits none of the recent transfers.</p>
           ) : (
@@ -128,7 +129,7 @@ export default function AuditorPage() {
                     <span className="ml-2 text-xs text-neutral-500">via {r.side === "both" ? "both channels" : `${r.side}'s channel`}</span>
                   </span>
                   <span className="flex items-center gap-3">
-                    <span className="num font-medium">{fmt(r.amount)} USDC</span>
+                    <span className="num font-medium">{fmt(r.amount)} {r.asset}</span>
                     <TxLink hash={r.ev.txHash} />
                   </span>
                 </li>

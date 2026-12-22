@@ -114,3 +114,41 @@ service (`operator/`) running locally. Screenshots in `docs/screenshots/`.
 | Self-serve auditor key | generated in the browser, registered by the pool service as auditor id 100; `get_key(100)` on the registry returns exactly the generated public key |
 | Invoices on any device | the business's SEP-53 signature returns its 3 invoices; a signature from another key gets `401 bad signature` |
 | Pay from another chain, relayed from the app | Arc burn `0xa3fe5d29d15cbf6756589e3868b52fa15a14b42dd7b9950e85dc3de50d449355`; the app fetched Circle's attestation from the browser (Circle's API allows cross-origin requests) and relayed it, tx `9534ad59f37a2d4ef98d58850101e2412f86dc24e782316772662af41d5ad8a0` with `Relayed` and `DepositedPrivately` |
+
+## Three assets: USDC, EURC, XLM (2026-12-22, evening)
+
+Each asset has its own inbox (same contract) and its own OpenZeppelin
+confidential token, all bound to our auditor registry. One pool account is
+registered on all three. Addresses are in `deployments/testnet.json`.
+
+| Asset | Inbox | Confidential token |
+|---|---|---|
+| USDC | `CCMI6ZP5CGMP66G3EMDBLIPHOCIZDJPY5KSTJF7KNM4OUL6Y2NRJBDZJ` | `CBSFWOZVISS6M6HX5P5VRCGWTUURQGL5K7QV4QKHJYBEXJOUGADMNNZG` |
+| EURC (Circle testnet issuer `GB3Q6QDZ…ZTVO`) | `CBGQLJY7MUQPKEXNI7RNAMYFIWA74EK4LNXTSVEEH3QG5LFJRFVNZZOC` | `CBP76PW2NK3HZRMN3WSHNCHER7MSYDJMZI67VGXVLGXJVCYHRLRPTEWC` |
+| XLM | `CDPN2J3FRZCV7H3BVLTFSW3Q4EDX3HFUVTSGWGMUBXEIXECOC53IWBF6` | `CCVJ3RKWS42J6CO3ZZEKV5ZE524BTRB7RRGRS3VFCFHRQQOWQUFX34YB` |
+
+The contract's asset field was renamed from `usdc` to `asset` and all three
+inboxes redeployed; a new test checks that a CCTP message relayed to a
+non-USDC inbox credits nothing (30 tests).
+
+### XLM, in a headless Chrome with a fresh test account (`GCMH5A3Z…HHP`)
+
+| Step | Result |
+|---|---|
+| New test account | Friendbot XLM, USDC and EURC trustlines added automatically |
+| Register for XLM | 4.9 s, proof in the browser |
+| Pay 2 XLM to an account not registered for XLM | held: `pending` = 1.995 XLM on chain |
+| Pay a 3 XLM invoice whose business was not registered for XLM | `InvoicePaid` 2.9925; pool service: "business not registered for XLM yet, waiting" |
+| Business registers for XLM (CLI) | pool paid it out confidentially 33 s later, no other action |
+| Receive 5 XLM through the inbox, make spendable, send 1 privately, withdraw 0.5, pay a 1 XLM invoice from the hidden balance | spendable 2.4875 = 4.9875 − 1 − 0.5 − 1; the pool decrypted the 1 XLM private payment and paid the business |
+
+### USDC after the redeploy
+
+The first test account's USDC balance still reads 0.695 spendable with no
+sync warning (history replayed from `syncFromLedger`). The fresh account
+registered for USDC and paid a business 0.5 USDC.
+
+### Auditor across assets
+
+The business auditor key decrypts 10 of 10 recent transfers: 4 in XLM, 6 in
+USDC.

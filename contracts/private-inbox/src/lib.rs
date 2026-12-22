@@ -1,8 +1,9 @@
 #![no_std]
 //! # Private Inbox
 //!
-//! Get paid in USDC on Stellar so the money lands in your **confidential**
-//! balance: an OpenZeppelin Confidential Token wrapping USDC, where balances
+//! Get paid on Stellar so the money lands in your **confidential** balance:
+//! an OpenZeppelin Confidential Token wrapping the asset (USDC, EURC or XLM;
+//! one inbox per asset), where balances
 //! and transfer amounts are hidden on chain and only the owner (and an
 //! auditor key the owner's business chooses) can read them.
 //!
@@ -16,7 +17,7 @@
 //!   money goes to the operator's pool account, which pays the business with a
 //!   confidential transfer, so the payment never names the business on chain.
 //!
-//! **From another chain** (Circle CCTP V2: Ethereum, Base, Arbitrum, Solana,
+//! **From another chain**, USDC inbox only (Circle CCTP V2: Ethereum, Base, Arbitrum, Solana,
 //! Arc and the other chains CCTP connects to Stellar)
 //! * [`PrivateInbox::relay`]: the sender burns USDC on their chain with a hook
 //!   telling Circle's `CctpForwarder` to forward the minted USDC to this
@@ -111,7 +112,8 @@ enum Key {
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Config {
-    pub usdc: Address,
+    /// The asset the inbox accepts (USDC, EURC, XLM...): its Stellar Asset Contract.
+    pub asset: Address,
     pub ctoken: Address,
     /// Circle's CctpForwarder.
     pub forwarder: Address,
@@ -225,7 +227,7 @@ fn require_admin(e: &Env) {
 /// Deposits `amount` of the inbox's USDC into `to`'s confidential balance.
 ///
 /// The confidential token's `deposit(from, to, amount)` calls
-/// `from.require_auth()` and then `usdc.transfer(from, ctoken, amount)`, so
+/// `from.require_auth()` and then `asset.transfer(from, ctoken, amount)`, so
 /// the inbox pre-authorizes exactly that nested transfer and nothing else.
 /// Returns false, moving nothing, if `to` is not registered.
 fn private_deposit(e: &Env, cfg: &Config, to: &Address, amount: i128) -> bool {
@@ -234,7 +236,7 @@ fn private_deposit(e: &Env, cfg: &Config, to: &Address, amount: i128) -> bool {
         e,
         InvokerContractAuthEntry::Contract(SubContractInvocation {
             context: ContractContext {
-                contract: cfg.usdc.clone(),
+                contract: cfg.asset.clone(),
                 fn_name: Symbol::new(e, "transfer"),
                 args: (me.clone(), cfg.ctoken.clone(), amount).into_val(e),
             },
@@ -256,7 +258,7 @@ fn take_fee(e: &Env, cfg: &Config, amount: i128) -> Result<(i128, i128), Error> 
         return Err(Error::BadAmount);
     }
     if fee > 0 {
-        token::Client::new(e, &cfg.usdc).transfer(&e.current_contract_address(), &cfg.treasury, &fee);
+        token::Client::new(e, &cfg.asset).transfer(&e.current_contract_address(), &cfg.treasury, &fee);
     }
     Ok((net, fee))
 }
@@ -301,7 +303,7 @@ impl PrivateInbox {
     pub fn __constructor(
         e: Env,
         admin: Address,
-        usdc: Address,
+        asset: Address,
         ctoken: Address,
         forwarder: Address,
         transmitter: Address,
@@ -315,7 +317,7 @@ impl PrivateInbox {
         e.storage().instance().set(&Key::Admin, &admin);
         e.storage().instance().set(
             &Key::Config,
-            &Config { usdc, ctoken, forwarder, transmitter, pool, fee_bps, treasury },
+            &Config { asset, ctoken, forwarder, transmitter, pool, fee_bps, treasury },
         );
         Ok(())
     }
@@ -334,7 +336,7 @@ impl PrivateInbox {
         }
         bump_instance(&e);
         let cfg = config(&e);
-        token::Client::new(&e, &cfg.usdc).transfer(&from, e.current_contract_address(), &amount);
+        token::Client::new(&e, &cfg.asset).transfer(&from, e.current_contract_address(), &amount);
         let (net, fee) = take_fee(&e, &cfg, amount)?;
         credit_account(&e, &cfg, to, net, fee);
         Ok(net)
@@ -352,7 +354,7 @@ impl PrivateInbox {
         if cfg.pool.is_none() {
             return Err(Error::PoolNotConfigured);
         }
-        token::Client::new(&e, &cfg.usdc).transfer(&from, e.current_contract_address(), &amount);
+        token::Client::new(&e, &cfg.asset).transfer(&from, e.current_contract_address(), &amount);
         let (net, fee) = take_fee(&e, &cfg, amount)?;
         credit_invoice(&e, &cfg, invoice, net, fee)?;
         Ok(net)
@@ -381,8 +383,8 @@ impl PrivateInbox {
             }
         }
 
-        let usdc = token::Client::new(&e, &cfg.usdc);
-        let before = usdc.balance(&me);
+        let asset = token::Client::new(&e, &cfg.asset);
+        let before = asset.balance(&me);
         let minted = if TransmitterClient::new(&e, &cfg.transmitter).is_nonce_used(&p.nonce) {
             // Someone already minted this message to the inbox through the
             // forwarder. Check it is Circle's message before crediting it from
@@ -395,7 +397,7 @@ impl PrivateInbox {
             expected
         } else {
             ForwarderClient::new(&e, &cfg.forwarder).mint_and_forward(&message, &attestation);
-            let got = usdc.balance(&me) - before;
+            let got = asset.balance(&me) - before;
             if got <= 0 {
                 return Err(Error::NothingReceived);
             }
@@ -434,7 +436,7 @@ impl PrivateInbox {
         bump_instance(&e);
         let cfg = config(&e);
         let amount = take_pending(&e, &recipient)?;
-        token::Client::new(&e, &cfg.usdc).transfer(&e.current_contract_address(), &to, &amount);
+        token::Client::new(&e, &cfg.asset).transfer(&e.current_contract_address(), &to, &amount);
         PendingWithdrawn { recipient, to, amount }.publish(&e);
         Ok(amount)
     }

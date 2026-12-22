@@ -11,6 +11,7 @@ import { SOURCE_DOMAINS, fetchAttestation, forwarderBytes32, hookData, relay } f
 
 interface PublicInvoice {
   id: string;
+  asset: string;
   label?: string;
   amount?: string;
   status: string;
@@ -26,6 +27,12 @@ export default function PayPage() {
 
 function Pay() {
   const params = useSearchParams();
+  const { asset, setAsset } = useWallet();
+  useEffect(() => {
+    const a = params.get("asset");
+    if (a && a.toUpperCase() !== asset.code) setAsset(a);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [tab, setTab] = useState<"stellar" | "chain">("stellar");
   const [to, setTo] = useState(params.get("to") ?? "");
   const [invoiceId, setInvoiceId] = useState(params.get("invoice") ?? "");
@@ -43,6 +50,7 @@ function Pay() {
       .then((j: PublicInvoice) => {
         setInvoice(j);
         setInvoiceErr("");
+        if (j.asset && j.asset !== asset.code) setAsset(j.asset);
         if (j.amount && !amount) setAmount(j.amount);
       })
       .catch((e) => setInvoiceErr(`Could not load the invoice from the pool service: ${errMsg(e)}`));
@@ -55,14 +63,16 @@ function Pay() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Pay</h1>
-        <Tabs
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "stellar", label: "From Stellar" },
-            { value: "chain", label: "From another chain" },
-          ]}
-        />
+        {asset.crossChain && (
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "stellar", label: "From Stellar" },
+              { value: "chain", label: "From another chain" },
+            ]}
+          />
+        )}
       </div>
 
       <Card title="Who are you paying?">
@@ -71,7 +81,7 @@ function Pay() {
             <Note>
               Invoice <span className="font-mono">{short(invoice.id, 6)}</span>
               {invoice.label ? ` · ${invoice.label}` : ""}
-              {invoice.amount ? ` · ${invoice.amount} USDC` : ""} · {invoice.status.replace("_", " ")}
+              {invoice.amount ? ` · ${invoice.amount} ${invoice.asset}` : ` · ${invoice.asset}`} · {invoice.status.replace("_", " ")}
               <button className="ml-2 text-xs text-accent" onClick={() => setInvoiceId("")}>
                 pay an account instead
               </button>
@@ -86,13 +96,14 @@ function Pay() {
         </div>
       </Card>
 
-      {tab === "stellar" ? <FromStellar mode={mode} to={to.trim()} invoiceId={invoiceId} amount={amount} setAmount={setAmount} /> : <FromChain mode={mode} to={to.trim()} invoiceId={invoiceId} />}
+      {tab === "stellar" || !asset.crossChain ? <FromStellar mode={mode} to={to.trim()} invoiceId={invoiceId} amount={amount} setAmount={setAmount} /> : <FromChain mode={mode} to={to.trim()} invoiceId={invoiceId} />}
     </>
   );
 }
 
 function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "account" | "invoice" | null; to: string; invoiceId: string; amount: string; setAmount: (s: string) => void }) {
-  const { view, run, busy, setStatus } = useWallet();
+  const { view, asset, run, busy, setStatus } = useWallet();
+  const code = asset.code;
   const [source, setSource] = useState<"public" | "hidden">("public");
   const [done, setDone] = useState<{ hash: string; net: bigint | null; held: boolean; hidden: boolean } | null>(null);
   const parsed = useMemo(() => {
@@ -102,39 +113,39 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
       return null;
     }
   }, [amount]);
-  const fee = parsed === null ? null : (parsed * BigInt(DEPLOYMENT.feeBps)) / 10_000n;
+  const fee = parsed === null ? null : (parsed * BigInt(asset.feeBps)) / 10_000n;
   const canHidden = !!view?.registered;
   const hidden = source === "hidden" && canHidden;
   // A member-to-member payment from the hidden balance is a plain confidential transfer: no inbox, no fee.
   const charged = hidden && mode === "account" ? 0n : fee;
 
   return (
-    <Card title="Pay from your Stellar account" subtitle={hidden ? "From your confidential balance, with a proof generated in your browser." : `USDC from your public balance. The inbox fee is ${DEPLOYMENT.feeBps / 100}%.`}>
+    <Card title="Pay from your Stellar account" subtitle={hidden ? `${code} from your confidential balance, with a proof generated in your browser.` : `${code} from your public balance. The inbox fee is ${asset.feeBps / 100}%.`}>
       <div className="space-y-3">
         {view?.registered && (
           <Tabs
             value={source}
             onChange={setSource}
             options={[
-              { value: "public", label: `Public USDC${view.publicUsdc !== null ? ` · ${Number(view.publicUsdc).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : ""}` },
+              { value: "public", label: `Public ${code}${view.publicBalance !== null ? ` · ${Number(view.publicBalance).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : ""}` },
               { value: "hidden", label: `Hidden balance · ${fmt(view.spendable)}` },
             ]}
           />
         )}
-        <Field label="Amount (USDC)" value={amount} onChange={setAmount} placeholder="25.00" />
+        <Field label={`Amount (${code})`} value={amount} onChange={setAmount} placeholder="25.00" />
         {parsed !== null && charged !== null && (
           <p className="text-sm text-neutral-600">
-            They receive <span className="num font-medium">{fmt(parsed - charged)} USDC</span>
-            {charged > 0n ? ` · fee ${fmt(charged)} USDC` : " · no fee"}
+            They receive <span className="num font-medium">{fmt(parsed - charged)} {code}</span>
+            {charged > 0n ? ` · fee ${fmt(charged)} ${code}` : " · no fee"}
           </p>
         )}
         {!view ? (
           <Note>Connect Freighter or use a test account (top right) to pay.</Note>
-        ) : !hidden && view.publicUsdc === null ? (
-          <Note tone="warn">Your account has no USDC trustline yet. Add one on the Balance page, then get test USDC from faucet.circle.com.</Note>
+        ) : !hidden && view.publicBalance === null ? (
+          <Note tone="warn">Your account has no {code} trustline yet. Add one on the Balance page, then get test {code} from faucet.circle.com.</Note>
         ) : hidden && parsed !== null && parsed > view.spendable ? (
           <Note tone="warn">
-            Your spendable hidden balance is {fmt(view.spendable)} USDC.{view.receiving > 0n ? " Make received funds spendable on the Balance page first." : ""}
+            Your spendable hidden balance is {fmt(view.spendable)} {code}.{view.receiving > 0n ? " Make received funds spendable on the Balance page first." : ""}
           </Note>
         ) : (
           <Button
@@ -148,21 +159,21 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
                   setDone({ hash, net: mode === "invoice" ? parsed! - fee! : parsed!, held: false, hidden: true });
                   return;
                 }
-                const { chainClient } = await import("@/lib/wallet");
-                const held = mode === "account" && !(await chainClient.confidentialBalance(to));
+                const { clientFor } = await import("@/lib/wallet");
+                const held = mode === "account" && !(await clientFor(asset).confidentialBalance(to));
                 const r = mode === "invoice" ? await w.payInvoice(invoiceId, parsed!) : await w.pay(to, parsed!);
                 setDone({ hash: r.hash, net: BigInt((r.result as bigint | number | undefined) ?? 0), held, hidden: false });
               })
             }
           >
-            Pay {parsed !== null ? `${fmt(parsed)} USDC` : ""}
+            Pay {parsed !== null ? `${fmt(parsed)} ${code}` : ""}
             {hidden ? " privately" : ""}
           </Button>
         )}
         {hidden && mode === "account" && <p className="text-xs text-neutral-500">The recipient must have registered: a confidential transfer can only reach a registered account.</p>}
         {done && (
           <Note tone="ok">
-            Paid{done.net !== null ? ` ${fmt(done.net)} USDC${done.hidden ? "" : " after fee"}` : ""} · <TxLink hash={done.hash} />
+            Paid{done.net !== null ? ` ${fmt(done.net)} ${code}${done.hidden ? "" : " after fee"}` : ""} · <TxLink hash={done.hash} />
             {mode === "invoice" ? " · the pool service pays the business confidentially within a minute." : ""}
             {done.held ? " · they have not registered yet, so the inbox is holding it for them. Point them to this app: once they register, they can move it into their confidential balance." : ""}
             {done.hidden ? " · the amount is hidden on chain." : ""}
@@ -179,7 +190,7 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
               )
             ) : (
               <>
-                <li>Your USDC transfer into the inbox and its amount are public, like any Stellar payment.</li>
+                <li>Your {code} transfer into the inbox and its amount are public, like any Stellar payment.</li>
                 {mode === "invoice" ? (
                   <li>The chain shows only the invoice id. The pool pays the business with a confidential transfer, so neither who was paid nor how much is visible.</li>
                 ) : (
@@ -195,12 +206,12 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
 }
 
 function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null; to: string; invoiceId: string }) {
-  const { view, run, busy } = useWallet();
+  const { view, asset, run, busy } = useWallet();
   const [domain, setDomain] = useState(26);
   const [burnTx, setBurnTx] = useState("");
   const [msg, setMsg] = useState("");
   const [done, setDone] = useState<string | null>(null);
-  const hook = mode === "account" ? hookData({ account: to }) : mode === "invoice" ? hookData({ invoice: invoiceId }) : null;
+  const hook = mode === "account" ? hookData(asset, { account: to }) : mode === "invoice" ? hookData(asset, { invoice: invoiceId }) : null;
 
   return (
     <>
@@ -212,7 +223,7 @@ function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null
             <Row k="destinationDomain" v="27" note="Stellar" />
             <Row k="mintRecipient" v={forwarderBytes32()} note="Circle's CctpForwarder on Stellar" />
             <Row k="destinationCaller" v={forwarderBytes32()} note="same" />
-            <Row k="hookData" v={hook} note={`forward to the inbox ${short(DEPLOYMENT.inbox, 5)}, then ${mode === "invoice" ? "the invoice" : short(to, 5)}`} />
+            <Row k="hookData" v={hook} note={`forward to the USDC inbox ${short(asset.inbox, 5)}, then ${mode === "invoice" ? "the invoice" : short(to, 5)}`} />
           </dl>
         )}
         <p className="mt-3 text-xs text-neutral-500">
@@ -245,7 +256,7 @@ function FromChain({ mode, to, invoiceId }: { mode: "account" | "invoice" | null
                     return;
                   }
                   setMsg("");
-                  setDone((await relay(w.signer, att.message, att.attestation)).hash);
+                  setDone((await relay(w.signer, asset, att.message, att.attestation)).hash);
                 })
               }
             >

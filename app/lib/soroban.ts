@@ -51,17 +51,24 @@ export async function invoke(signer: Signer, contract: string, fn: string, args:
   throw new Error(`timed out waiting for ${sent.hash}`);
 }
 
-/** Public balances from Horizon: XLM and Circle USDC (null if no trustline). */
-export async function publicBalances(account: string): Promise<{ xlm: string; usdc: string | null } | null> {
+/**
+ * Public balances from Horizon for every asset of the deployment, by code.
+ * null for an issued asset means no trustline. Returns null if the account
+ * does not exist yet.
+ */
+export async function publicBalances(account: string): Promise<Record<string, string | null> | null> {
   try {
     const a = await horizon.loadAccount(account);
-    let xlm = "0";
-    let usdc: string | null = null;
+    const out: Record<string, string | null> = {};
+    for (const asset of DEPLOYMENT.assets) out[asset.code] = asset.issuer ? null : "0";
     for (const b of a.balances) {
-      if (b.asset_type === "native") xlm = b.balance;
-      else if ("asset_code" in b && b.asset_code === "USDC" && b.asset_issuer === DEPLOYMENT.usdcIssuer) usdc = b.balance;
+      if (b.asset_type === "native") out.XLM = b.balance;
+      else if ("asset_code" in b) {
+        const m = DEPLOYMENT.assets.find((x) => x.code === b.asset_code && x.issuer === b.asset_issuer);
+        if (m) out[m.code] = b.balance;
+      }
     }
-    return { xlm, usdc };
+    return out;
   } catch {
     return null;
   }

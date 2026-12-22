@@ -8,6 +8,7 @@ import { errMsg, short } from "@/lib/format";
 
 interface MyInvoice {
   id: string;
+  asset?: string;
   label?: string;
   amount?: string;
   status?: string;
@@ -18,7 +19,7 @@ const KEY = (a: string) => `pi:invoices:${a}`;
 const listMessage = (ts: number) => `Private Inbox: list my invoices at ${ts}`;
 
 export default function ReceivePage() {
-  const { view, wallet } = useWallet();
+  const { view, wallet, asset } = useWallet();
   const [loadingAll, setLoadingAll] = useState(false);
 
   async function loadAll() {
@@ -32,7 +33,7 @@ export default function ReceivePage() {
       const r = await fetch(`${POOL_SERVICE_URL}/invoices?${q}`);
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? r.statusText);
-      const list: MyInvoice[] = (j as MyInvoice[]).map((i) => ({ id: i.id, label: i.label, amount: i.amount, status: i.status }));
+      const list: MyInvoice[] = (j as MyInvoice[]).map((i) => ({ id: i.id, asset: i.asset, label: i.label, amount: i.amount, status: i.status }));
       localStorage.setItem(KEY(wallet.address), JSON.stringify(list));
       setMine(list);
     } catch (e) {
@@ -65,7 +66,7 @@ export default function ReceivePage() {
   }, [view]);
 
   if (!view) return <Note>Connect an account to get your payment link and create invoices.</Note>;
-  const link = `${origin}/pay?to=${view.address}`;
+  const link = `${origin}/pay?to=${view.address}&asset=${asset.code}`;
 
   async function create() {
     setErr("");
@@ -74,11 +75,11 @@ export default function ReceivePage() {
       const r = await fetch(`${POOL_SERVICE_URL}/invoices`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ business: view!.address, label: label || undefined, amount: amount || undefined }),
+        body: JSON.stringify({ business: view!.address, asset: asset.code, label: label || undefined, amount: amount || undefined }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? r.statusText);
-      const next = [{ id: j.id, label: j.label, amount: j.amount, status: j.status }, ...mine];
+      const next = [{ id: j.id, asset: j.asset, label: j.label, amount: j.amount, status: j.status }, ...mine];
       localStorage.setItem(KEY(view!.address), JSON.stringify(next));
       setMine(next);
       setLabel("");
@@ -93,17 +94,17 @@ export default function ReceivePage() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Receive</h1>
-      {!view.registered && <Note tone="warn">You have not registered yet. Payments will wait in the inbox until you do (Balance page).</Note>}
-      <Card title="Your payment link" subtitle="Anyone can pay you with it, from Stellar or another chain. Payments name your account on chain; your balance stays hidden.">
+      {!view.registered && <Note tone="warn">You have not registered for {asset.code} yet. Payments will wait in the inbox until you do (Balance page).</Note>}
+      <Card title={`Your ${asset.code} payment link`} subtitle={`Anyone can pay you ${asset.code} with it${asset.crossChain ? ", from Stellar or another chain" : ""}. Payments name your account on chain; your balance stays hidden.`}>
         <div className="flex items-center gap-2">
           <code className="flex-1 truncate rounded-lg bg-paper px-3 py-2 text-xs">{link}</code>
           <Copy text={link} />
         </div>
       </Card>
-      <Card title="Create an invoice" subtitle="Invoice payments go through the operator's pool and reach you by confidential transfer. The chain never shows that you were paid, or how much.">
+      <Card title={`Create a ${asset.code} invoice`} subtitle="Invoice payments go through the operator's pool and reach you by confidential transfer. The chain never shows that you were paid, or how much.">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="What is it for?" value={label} onChange={setLabel} placeholder="Logo design, invoice 0042" />
-          <Field label="Amount (USDC, optional)" value={amount} onChange={setAmount} placeholder="150.00" />
+          <Field label={`Amount (${asset.code}, optional)`} value={amount} onChange={setAmount} placeholder="150.00" />
         </div>
         <div className="mt-3">
           <Button disabled={creating} onClick={() => void create()}>
@@ -137,7 +138,7 @@ export default function ReceivePage() {
               return (
                 <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
-                    <span className="font-mono text-xs">{short(i.id, 6)}</span> {i.label ?? ""} {i.amount ? `· ${i.amount} USDC` : ""}
+                    <span className="font-mono text-xs">{short(i.id, 6)}</span> {i.label ?? ""} {i.amount ? `· ${i.amount} ${i.asset ?? "USDC"}` : `· ${i.asset ?? "USDC"}`}
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="rounded-md bg-paper px-2 py-0.5 text-xs">{(i.status ?? "open").replace("_", " ")}</span>

@@ -90,7 +90,7 @@ export async function testAccount(log: (m: string) => void): Promise<AppSigner> 
   if (!fb.ok) throw new Error(`Friendbot failed (${fb.status})`);
   localStorage.setItem(TEST_KEY, kp.secret());
   const signer = localSigner(kp);
-  await addUsdcTrustline(signer, log);
+  for (const a of DEPLOYMENT.assets) if (a.issuer) await addTrustline(signer, a.code, log);
   return signer;
 }
 
@@ -98,17 +98,17 @@ export function forgetTestAccount(): void {
   localStorage.removeItem(TEST_KEY);
 }
 
-/** Adds a trustline to Circle's USDC so the account can hold public USDC. */
-export async function addUsdcTrustline(signer: Signer, log: (m: string) => void): Promise<void> {
+/** Adds a trustline to an issued asset (USDC, EURC) so the account can hold it publicly. */
+export async function addTrustline(signer: Signer, code: string, log: (m: string) => void): Promise<void> {
+  const def = DEPLOYMENT.assets.find((a) => a.code === code);
+  if (!def?.issuer) return;
   const horizon = new Horizon.Server(DEPLOYMENT.horizonUrl);
   const account = await horizon.loadAccount(signer.publicKey);
-  const has = account.balances.some(
-    (b) => "asset_code" in b && b.asset_code === "USDC" && "asset_issuer" in b && b.asset_issuer === DEPLOYMENT.usdcIssuer,
-  );
+  const has = account.balances.some((b) => "asset_code" in b && b.asset_code === code && "asset_issuer" in b && b.asset_issuer === def.issuer);
   if (has) return;
-  log("Adding a USDC trustline…");
+  log(`Adding a ${code} trustline…`);
   const tx = new TransactionBuilder(account, { fee: "1000", networkPassphrase: DEPLOYMENT.networkPassphrase })
-    .addOperation(Operation.changeTrust({ asset: new Asset("USDC", DEPLOYMENT.usdcIssuer) }))
+    .addOperation(Operation.changeTrust({ asset: new Asset(code, def.issuer) }))
     .setTimeout(120)
     .build();
   const signed = TransactionBuilder.fromXDR(await signer.sign(tx.toXDR()), DEPLOYMENT.networkPassphrase);

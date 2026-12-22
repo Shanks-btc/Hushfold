@@ -7,7 +7,7 @@
  * to this inbox, followed by our payload (a G... account or an invoice id).
  */
 import { StrKey } from "@stellar/stellar-sdk";
-import { DEPLOYMENT } from "./config";
+import { DEPLOYMENT, type Asset } from "./config";
 import { invoke, type Sent } from "./soroban";
 import type { Signer } from "stellar-confidential-token-sdk";
 import { nativeToScVal } from "@stellar/stellar-sdk";
@@ -19,8 +19,8 @@ export function forwarderBytes32(): string {
 }
 
 /** hookData: 24 zero bytes, u32 hook version 0, u32 length, inbox strkey, payload. */
-export function hookData(recipient: { account: string } | { invoice: string }): string {
-  const inbox = Buffer.from(DEPLOYMENT.inbox, "utf8");
+export function hookData(asset: Asset, recipient: { account: string } | { invoice: string }): string {
+  const inbox = Buffer.from(asset.inbox, "utf8");
   const payload = "account" in recipient ? Buffer.from(recipient.account, "utf8") : Buffer.from(recipient.invoice, "hex");
   const b = Buffer.alloc(32 + inbox.length + payload.length);
   b.writeUInt32BE(0, 24);
@@ -41,9 +41,9 @@ export async function fetchAttestation(sourceDomain: number, txHash: string): Pr
 }
 
 /** Relays an attested message into the inbox (anyone may do this). */
-export async function relay(signer: Signer, message: string, attestation: string): Promise<Sent> {
+export async function relay(signer: Signer, asset: Asset, message: string, attestation: string): Promise<Sent> {
   const hex = (s: string) => nativeToScVal(Buffer.from(s.replace(/^0x/, ""), "hex"));
-  return invoke(signer, DEPLOYMENT.inbox, "relay", [hex(message), hex(attestation)]);
+  return invoke(signer, asset.inbox, "relay", [hex(message), hex(attestation)]);
 }
 
 /** CCTP domains with a route to Stellar on testnet that we list in the UI. */

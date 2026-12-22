@@ -451,3 +451,23 @@ fn serde_like_parse(s: &str) -> std::collections::HashMap<std::string::String, s
     }
     out
 }
+
+#[test]
+fn cctp_message_to_a_non_usdc_inbox_credits_nothing() {
+    // An EURC or XLM inbox shares the contract code. CCTP mints USDC, which
+    // is not that inbox's asset, so the relay must fail rather than credit.
+    let s = setup();
+    let r = user(&s.e);
+    s.ct.register(&r);
+    let other_asset = s.e.register_stellar_asset_contract_v2(Address::generate(&s.e)).address();
+    let fwd = s.fwd.address.clone();
+    let tr = s.tr.address.clone();
+    let eurc_inbox = s.e.register(
+        PrivateInbox,
+        (&Address::generate(&s.e), &other_asset, &s.ct.address, &fwd, &tr, None::<Address>, 25u32, &s.treasury),
+    );
+    let inbox = PrivateInboxClient::new(&s.e, &eurc_inbox);
+    let m = cctp_message(27, 30, 1_000_000, 0, &strkey(&s.e, &eurc_inbox), strkey(&s.e, &r).as_bytes());
+    assert_eq!(inbox.try_relay(&b(&s.e, &m), &s.sig(&m)), Err(Ok(Error::NothingReceived)));
+    assert_eq!(s.ct.credited(&r), 0);
+}

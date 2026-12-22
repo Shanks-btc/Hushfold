@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { DEPLOYMENT } from "@/lib/config";
+import { ASSETS, DEPLOYMENT } from "@/lib/config";
 import { short } from "@/lib/format";
 import { Button, Note } from "./ui";
 import { useWallet } from "./wallet-context";
@@ -19,7 +19,7 @@ const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { view, status, error, busy, connect, disconnect } = useWallet();
+  const { signer, asset, setAsset, status, error, busy, connect, disconnect } = useWallet();
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24">
       <header className="flex flex-wrap items-center justify-between gap-3 py-6">
@@ -34,11 +34,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">{DEPLOYMENT.network}</span>
         </Link>
         <div className="flex items-center gap-2">
-          {view ? (
+          {signer ? (
             <>
-              <span className="font-mono text-xs text-neutral-600" title={view.address}>
-                {view.kind === "test" ? "test account " : ""}
-                {short(view.address, 5)}
+              <span className="font-mono text-xs text-neutral-600" title={signer.publicKey}>
+                {signer.kind === "test" ? "test account " : ""}
+                {short(signer.publicKey, 5)}
               </span>
               <Button kind="ghost" onClick={disconnect}>
                 Disconnect
@@ -56,6 +56,22 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
+      <div className="mb-3 flex items-center gap-2 text-sm">
+        <span className="text-neutral-500">Asset</span>
+        <div className="inline-flex rounded-xl border border-line bg-white p-1">
+          {ASSETS.map((a) => (
+            <button
+              key={a.code}
+              type="button"
+              disabled={busy}
+              onClick={() => setAsset(a.code)}
+              className={`rounded-lg px-3 py-1 ${asset.code === a.code ? "bg-ink font-medium text-white" : "text-neutral-600 hover:text-ink"}`}
+            >
+              {a.code}
+            </button>
+          ))}
+        </div>
+      </div>
       <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {NAV.map((n) => (
           <Link
