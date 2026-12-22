@@ -1,98 +1,74 @@
 # Hushfold
 
-Get paid on Stellar without putting your balance on display.
+**Get paid on Stellar. Keep the amount to yourself.**
 
-Every Stellar account balance and payment is public. A freelancer paid in
-USDC shows every client what they earn; a business shows competitors its
-suppliers and payroll. Hushfold lands USDC, EURC or XLM in a
-**confidential balance** (an OpenZeppelin Confidential Token) that only the
-owner, and the auditor the owner chooses, can read. Anyone can pay a
-Hushfold user, from Stellar or, for USDC, from another chain through Circle
-CCTP, even before that user has signed up.
+Every Stellar balance is public: anyone who knows your address can read what
+you hold and every payment you receive. Hushfold lands USDC, EURC or XLM in a
+**confidential balance** (an OpenZeppelin Confidential Token) that only you,
+and the auditor you choose, can read. Anyone can pay you, from Stellar or, for
+USDC, from another chain through Circle CCTP, even before you have signed up.
 
-Built during Stellar Hacks: Full Orbit (December 2026). Testnet only.
+**What that looks like:** we made 50 confidential payments on Stellar testnet
+with random amounts and searched everything the network stores about each one.
+The amount was in **0 of 50**. The recipient decrypted the exact amount in
+**50 of 50**, the business's auditor key read **50 of 50**, and a random key
+read **0 of 50**. Every Hushfold flow, from a first payment to a receipt for
+one payment, has run on the deployed contracts:
+[10 of 10 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
 
----
+Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audited.
 
-## Judges start here
+![Hushfold landing page: a real testnet invoice, paid from a hidden balance](docs/screenshots/landing.png)
 
-**1. Check our claims against the chain, one command (about 2 minutes):**
+## Judges: start here
 
-```sh
-git clone <this repository> && cd hushfold/operator
-npm install
-npm run verify
-```
+| Path | Time | You need |
+|---|---|---|
+| [Proof table](#proof-every-flow-on-the-deployed-contracts): open any step's transaction on the explorer | 1 minute | Nothing |
+| [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
+| [We attacked it](#we-attacked-it-first): 11 real attacks, with the refused transactions | 2 minutes | Nothing |
+| `cd operator && npm install && npm run verify` | 3 minutes | Node 22. Checks that the code running at each inbox address is this repository's, re-reads every payment, proof step and attack on chain |
+| `cd app && npm install && npm run dev` | 5 minutes | Node 22. The app on localhost:3000; it can make you a funded test account, no wallet needed |
 
-It checks that the Wasm running at each inbox address is byte-for-byte the
-contract in this repository, re-scans every recorded payment for its amount,
-and confirms every recorded attack was refused on chain. Add `-- --live` to
-also make 5 fresh confidential payments and check them.
+### For the judges
 
-**2. Try the app** (connect Freighter, or let it create a test account for
-you; test USDC and EURC come from [Circle's faucet](https://faucet.circle.com),
-network "Stellar"):
-
-```sh
-cd app && npm install && npm run dev          # http://localhost:3000
-cd operator && POOL_SECRET=S... npm run pool  # invoices; see "Run it" below
-```
-
-**3. Read the evidence:** [`bench/results/`](bench/results) (machine-readable
-runs), [`docs/testnet-evidence.md`](docs/testnet-evidence.md) (every run, with
-transaction hashes) and [`docs/screenshots/`](docs/screenshots).
-
----
-
-## Measured
-
-50 real confidential XLM payments on testnet with random amounts
-([`bench/results/XLM-2026-12-22T16-16-14-971Z.json`](bench/results/XLM-2026-12-22T16-16-14-971Z.json)).
-For each one, `npm run bench` scanned everything the network stores about the
-transaction (raw XDR in three integer encodings, plus the RPC's decoded JSON)
-for the amount and for the sender's new balance.
-
-| Measure | Result |
+| Judged on | Where to see it |
 |---|---|
-| Payments where the amount appears anywhere in the transaction | **0 of 50** |
-| Payments where the sender's new balance appears | **0 of 50** |
-| Decrypted to the exact amount by the recipient | **50 of 50** |
-| Readable with the business's own auditor key | **50 of 50** |
-| Readable with a random key | **0 of 50** |
-| Median proof time (Node, 2 cores) | 2.57 s |
-| Median submit time | 2.21 s |
-| Median network fee | 0.0102 XLM |
+| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 10 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. Every flow also runs in the browser app with proofs made in the browser ([evidence](docs/testnet-evidence.md)) |
+| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; invoices that never name the business on chain; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
+| **Market fit** (25) | [Who it is for](#who-it-is-for). Each business picks its own auditor key, so its accountant can read its books and no one else can |
+| **Code quality** (20) | 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [11 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
 
-The scanner is checked both ways: on a public inbox payment it finds the
-amount in all three encodings; on the confidential ones it finds nothing.
+## Proof: every flow on the deployed contracts
 
-In the browser (headless Chrome, 2 cores) a registration proof took 4.9 s
-end to end, a private send 8.5 s and a withdrawal 4.9 s, including
-submission.
+`npm run proof` creates fresh testnet accounts and runs every flow against
+the deployed inbox. The table below is written from its result file by
+`scripts/readme-blocks.mjs`.
 
-## Attacked
+<!-- proof:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
+Run on 2026-12-22 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-22T16-35-24-472Z.json`](bench/results/proof-XLM-2026-12-22T16-35-24-472Z.json)). **10 of 10 steps passed.**
 
-`npm run attack` runs these for real against the testnet contracts and the
-pool service ([`bench/results/attacks-*.json`](bench/results)).
+| Step | What ran | Result | Transaction |
+|---|---|---|---|
+| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`dd240d6f`](https://stellar.expert/explorer/testnet/tx/dd240d6ff13ca255db946873f1e8fe3d93a6b2d5636c0c157f01ce9b67037ef9) |
+| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`422ccc93`](https://stellar.expert/explorer/testnet/tx/422ccc937d03ca06ff200b48250cb67035e62dba4cd41c029616f28d820d116d) |
+| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`fa9eca1c`](https://stellar.expert/explorer/testnet/tx/fa9eca1c5161fe05d7ec9493ed707fd6170d00ed4b08cb7b4a56f190e673323f)); their decrypted balance is 0.49875 XLM | [`10c3f887`](https://stellar.expert/explorer/testnet/tx/10c3f88712b28d4d04942f3aa3de26fa1c0d30e0e30bd2c13d28052dbab0c979) |
+| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 27 s later ([`3b10c5fe`](https://stellar.expert/explorer/testnet/tx/3b10c5fe43897fd6d14be6d601ffd9e2fdbe2fe8f1fe07adcacf5326a267ed6e)) | [`2cdf3eac`](https://stellar.expert/explorer/testnet/tx/2cdf3eacdb5c38eea3df08e1aa8e31d139c91f0fee873a39f0e5d9b533cc3b49) |
+| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`c27adefd`](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0) |
+| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 18 s later ([`9a2d0d6b`](https://stellar.expert/explorer/testnet/tx/9a2d0d6b53fac659252954380fd8e041434b641cbfb87442f4e029a325dad06c)) | [`0cdc94a7`](https://stellar.expert/explorer/testnet/tx/0cdc94a778f84109ed144b2e79b101080bf0dfc50efc6b9f5f6a714d8e617c7f) |
+| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`2a1dd1b1`](https://stellar.expert/explorer/testnet/tx/2a1dd1b18b72d2478394c6f6c0be18f437d7c8f14adbfbe23fd053b6b427970c) |
+| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`c27adefd`](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0) |
+| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`c27adefd`](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0) |
+| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`148b84ed`](https://stellar.expert/explorer/testnet/tx/148b84edf1faf37bab56439109c0f67d5f3f469533b5bcddd76d5b651e47c049)) | [`f476d11b`](https://stellar.expert/explorer/testnet/tx/f476d11b5f7b15f9130b7012df42dd0a590244bab23ce5abf64c7875bc3a04b9) |
+<!-- proof:end -->
 
-| Attack | Result |
-|---|---|
-| Pay out of someone else's account (`pay` signed by the attacker) | refused on chain, tx `5519fa1c…` |
-| Take a payment waiting for someone else (`withdraw_pending`) | refused on chain, tx `1f028b62…`; victim's credit unchanged |
-| Claim someone else's waiting payment into your own balance | refused, `NothingPending` |
-| Redirect a cross-chain payment: real message, recipient swapped, Circle's real attestation | refused, `BadAttestation` |
-| Relay a cross-chain message with a made-up attestation | refused, `BadAttestation` |
-| Front-run: mint through Circle's permissionless forwarder so the payee is never credited | recovered: the inbox verified Circle's attesters itself and credited the right payee, tx `f855bf4d…` |
-| Replay a cross-chain payment | refused, `AlreadyCredited` |
-| Point someone else's private payment to the pool at your own invoice | refused by the pool service: the sender must sign |
-| Read another business's invoices | refused, 401 |
-| Alter a payment receipt (one bit of the proof) | refused at proof verification |
-| Reuse a receipt made for someone else | refused at proof verification |
+## Who it is for
 
-**11 of 11 refused.** Two of these were real holes found while building
-(the forwarder front-run and the private-payment hijack) and fixed before
-these runs. The contract also has 30 unit tests, most of them attack cases:
-`cargo test`.
+A freelancer or small business paid in USDC or EURC on Stellar. Today every
+client, competitor and stranger can open their address on an explorer and
+read what they earn, who pays them and what they hold. They need to be paid
+by anyone, without the payer installing anything, and to show their
+accountant or a tax office exactly what they must, and no more.
 
 ## What it does
 
@@ -100,30 +76,24 @@ these runs. The contract also has 30 unit tests, most of them attack cases:
 
 - **From Stellar.** `pay(from, to, amount)` takes USDC, EURC or XLM and
   deposits it into the recipient's confidential balance in the same
-  transaction. `pay_invoice(from, invoice, amount)` pays an opaque invoice id
-  instead (see below). Fee 0.25%, capped at 1% by the contract.
-- **From another chain (USDC).** The sender burns USDC with Circle CCTP V2 and
-  a hook that forwards the mint to the inbox, naming an account or an invoice.
-  `relay(message, attestation)` mints and deposits in one Stellar transaction.
-  Tested from Arc testnet; the contract accepts any CCTP source domain.
+  transaction. Fee 0.25%, capped at 1% by the contract.
+- **From another chain (USDC).** The sender burns USDC with Circle CCTP V2,
+  with a hook naming an account or an invoice. `relay(message, attestation)`
+  mints and deposits in one Stellar transaction. Tested from Arc testnet.
 
-**Paying someone who has not signed up.** The confidential token cannot
-credit an unregistered account, so the inbox holds the payment. Once the
-recipient registers, anyone can `claim` it into their confidential balance,
-or the recipient can `withdraw_pending` it as plain USDC.
+**Paying someone who has not signed up.** The inbox holds the payment. Once
+they register, anyone can `claim` it into their confidential balance, or they
+can `withdraw_pending` it as plain tokens.
 
-**Invoices that name no one.** An invoice payment goes to the operator's pool
-account; the pool service (`operator/src/pool-service.ts`) pays the business
-with a confidential transfer. Paid from a hidden balance, the chain shows only
+**Invoices that name no one.** `pay_invoice(from, invoice, amount)` pays an
+opaque invoice id to a shared pool account; the pool service pays the business
+by confidential transfer. Paid from a hidden balance, the chain shows only
 "this account paid the pool".
 
-**Private sends, withdrawals, receipts, auditors.** In the app: send to
-another member with the amount hidden; withdraw to a public balance; prove one
-payment's amount to one person with a receipt (selective disclosure, checked
-with no account); each business registers its own auditor key and picks it
-at sign-up.
-
-### What is public and what is hidden
+**Private sends, withdrawals, receipts, auditors.** Send to another member
+with the amount hidden; withdraw to a public balance; prove one payment's
+amount to one person with a receipt they check without an account; each
+business registers its own auditor key.
 
 | Step | Public | Hidden |
 |---|---|---|
@@ -133,25 +103,133 @@ at sign-up.
 | Send privately | sender and recipient | amount, both balances |
 | Withdraw | account and amount | the balance left |
 
-## Architecture
+## What it uses from Stellar
+
+| Stellar part | What Hushfold does with it | Where |
+|---|---|---|
+| Soroban contracts | One inbox contract per asset: pay, hold, claim, invoices, cross-chain relay | `contracts/hushfold-inbox/src/lib.rs` |
+| Stellar Asset Contracts | USDC, EURC and native XLM moved by the inbox through the token interface | `lib.rs` |
+| Contract authorisation (`require_auth`, `authorize_as_current_contract`) | The payer signs once; the inbox then deposits into the confidential token itself, in the same transaction | `lib.rs` |
+| OpenZeppelin Confidential Tokens | Balances kept as encrypted commitments, proofs checked by the on-chain verifier, an encrypted copy of each transfer for each side's auditor | our tokens and auditor registry, `deployments/testnet.json` |
+| Circle CCTP V2 on Stellar | `CctpForwarder.mint_and_forward` mints to the inbox; `MessageTransmitter.is_nonce_used` tells the inbox whether someone minted first | `lib.rs`, `src/message.rs` |
+| Soroban crypto (`keccak256`, `secp256k1_recover`) | The inbox checks Circle's attester signatures itself, so a mint made by someone else still reaches the right payee | `src/attest.rs` |
+| Contract events | Wallets rebuild confidential balances, and the pool service finds invoice payments, from events | `app/lib/wallet.ts`, `operator/src/pool-service.ts` |
+| SEP-53 message signing | Confidential keys derived from the wallet's signature; signed notes to the pool service | `app/lib/signers.ts`, `operator/src/pool-service.ts` |
+| Freighter and Friendbot | Connect a wallet, or get a funded test account in one click | `app/lib/signers.ts` |
+
+## Measured
+
+<!-- measured:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
+50 confidential XLM payments on Stellar testnet with random amounts, 2026-12-22 ([`XLM-2026-12-22T16-16-14-971Z.json`](bench/results/XLM-2026-12-22T16-16-14-971Z.json)). For each one, everything the network stores about the transaction (raw XDR read as i128 and as 64-bit integers both ways, plus the RPC's decoded JSON as text) was searched for the amount and for the sender's new balance.
+
+| Measure | Result |
+|---|---|
+| Payments where the amount appears anywhere in the transaction | **0 of 50** |
+| Payments where the sender's new balance appears | **0 of 50** |
+| Decrypted to the exact amount by the recipient | **50 of 50** |
+| Readable with the business's own auditor key | **50 of 50** |
+| Readable with a random key | **0 of 50** |
+| Proof time, middle value (Node, 2 CPU cores) | 2.57 s |
+| Submit time, middle value | 2.21 s |
+| Network fee, middle value | 0.0102 XLM |
+<!-- measured:end -->
+
+The leak scanner is checked both ways: on a public payment it finds the
+amount; on the confidential ones it finds nothing. In a headless browser
+(2 CPU cores), registering took 4.9 s, a private send 8.5 s and a withdrawal
+4.9 s, each including submission ([evidence](docs/testnet-evidence.md)).
+
+Testnet rent is far above mainnet's today: `scripts/fee-compare.mjs`
+simulates the same new 224-byte entry on both, **15.25 XLM on testnet and
+0.044 XLM on mainnet** (2026-12-22). So the first payment to a new account
+costs tens of testnet XLM; later payments cost about 0.01 XLM. We have not run
+on mainnet.
+
+## We attacked it first
+
+<!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
+**11 of 11 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
+
+| Attack | How | Result on testnet | Also attacked by |
+|---|---|---|---|
+| Pay out of someone else's account | attacker signs inbox.pay(from = another account, to = attacker, 1 XLM) | refused ([`5519fa1c`](https://stellar.expert/explorer/testnet/tx/5519fa1cbacc9e1c84bbb9f8fb40076d6cd9a25b985bf8c5fec6974ff149104e)) | `nobody_can_pay_from_someone_elses_account`, `payment_needs_the_payers_signature` |
+| Take a payment that is waiting for someone else | attacker signs inbox.withdraw_pending(recipient = victim, to = attacker) | refused ([`1f028b62`](https://stellar.expert/explorer/testnet/tx/1f028b62f54bbec0e4da6c25d273e61678911d7a799b821e69d93fdf6d744842)) | `only_the_recipient_can_withdraw_their_pending_credit` |
+| Claim someone else's waiting payment into your own balance | attacker calls inbox.claim(attacker) hoping to receive the victim's credit | refused | `claim_cannot_redirect_a_pending_credit` |
+| Redirect a cross-chain payment to yourself | relay the real message with the recipient swapped for the attacker, reusing Circle's real attestation | refused | `front_run_funds_cannot_be_redirected_with_a_forged_message` |
+| Relay a cross-chain message with a made-up attestation | same forged message, attestation bytes replaced | refused | `attestation_with_duplicate_or_too_few_signers_is_refused` |
+| Front-run: mint through Circle's forwarder so the payee is never credited | after the forwarder mint above, an honest relay of the real message | recovered: the real payee was credited ([`f855bf4d`](https://stellar.expert/explorer/testnet/tx/f855bf4dd19b2d86d7845b42ad17112004c60c6628baeec71727a418630b6eaa)) | `front_run_mint_through_forwarder_is_still_credited_once` |
+| Replay a cross-chain payment to be credited twice | relay the same attested message again | refused | `replaying_a_message_is_refused` |
+| Point someone else's private payment at your own invoice | attacker creates an invoice, then submits another account's confidential payment to the pool as payment for it | refused | pool service signature check (`operator/src/pool-service.ts`) |
+| Read another business's invoices | ask the pool service for a business's invoice list, signed with the attacker's key | refused | pool service signature check (`operator/src/pool-service.ts`) |
+| Alter a payment receipt | flip one bit of a genuine receipt's proof | refused | SDK proof verification |
+| Reuse a receipt made for someone else | a second verifier checks a receipt that was made for the first | refused | SDK proof verification |
+<!-- attacks:end -->
+
+The contract's 30 tests (`cargo test`) attack it too: paying from another
+account, redirecting a held payment, forged and replayed cross-chain messages,
+attestations with too few or repeated signers, a cross-chain message for
+another inbox or chain, oversized amounts, fees over the cap, and an admin
+change by anyone but the admin.
+
+## What we found building it
+
+- **The demo auditor registry publishes its auditor secret.** A token bound
+  to it can be read by anyone. Hushfold's tokens use our own registry; the
+  app's auditor page shows the published key reading 0 of 3 of our transfers
+  and the business's own key reading 3 of 3.
+- **Circle's forwarder lets anyone mint to the inbox.** Someone could mint a
+  payment to the inbox without the payee ever being credited. Fixed: the inbox
+  verifies Circle's attester signatures itself and marks each message credited.
+  Attacked live and recovered
+  ([`f855bf4d`](https://stellar.expert/explorer/testnet/tx/f855bf4dd19b2d86d7845b42ad17112004c60c6628baeec71727a418630b6eaa)),
+  test `front_run_mint_through_forwarder_is_still_credited_once`.
+- **Anyone could claim another account's private invoice payment.** The pool
+  service accepted any confidential transfer as payment for any invoice. Fixed:
+  the payer must sign a note naming the transfer and the invoice. Attacked live
+  and refused.
+- **A relay first simulated at 32,885 testnet XLM**, from extending storage
+  for 120 days at testnet rent. Fixed: the inbox extends only its own instance,
+  by 7 days when under 1 day.
+- **USDC payments failed with contract error #13** until the fee treasury
+  had a USDC trustline. The deploy script now says so.
+- **Wallets rebuild balances from events, and the public RPC keeps about a
+  week of them.** An account untouched for longer needs an indexer.
+
+## Limits
+
+- **Not audited.** Neither the inbox, the OpenZeppelin confidential token
+  library (v0.9.0-rc.1) nor the SDK. Testnet only.
+- **Proofs are not zero-knowledge yet.** The on-chain verifier supports only
+  the non-ZK proof flavour today, so proofs carry no witness-hiding guarantee.
+  Amounts and balances are still encrypted. A fully zero-knowledge rail is the
+  planned next step and is not part of this submission.
+- **The first step in is public.** Money entering from a public balance shows
+  its amount; privacy starts after it. Paying from a hidden balance hides it.
+- **The pool operator** knows which business each invoice belongs to and holds
+  invoice funds until its next payout: 18 s and 27 s in the proof run.
+- **The full proof run is in XLM.** USDC ran end to end in the browser on
+  the earlier deployment of the same code and with a smoke payment on this
+  one; EURC is deployed but has not run end to end, because the faucet would
+  not send test EURC yet.
+- **Cross-chain** is tested from Arc testnet only.
+
+## How it runs
 
 ```
-Stellar wallet ──pay / pay_invoice──▶ Hushfold inbox (one per asset) ──deposit──▶ OpenZeppelin confidential token
-Other chain ──CCTP burn──▶ Circle forwarder ──▶ inbox.relay ────────────────────▶   (balances = commitments,
-                                                       │                               proofs verified on chain)
+Stellar wallet ──pay / pay_invoice──▶ Hushfold inbox (one per asset) ──deposit──▶ confidential token
+Other chain ──CCTP burn──▶ Circle forwarder ──▶ inbox.relay ────────────────────▶   (encrypted balances,
+                                                       │                               proofs checked on chain)
                                        not registered ─┴─▶ held: claim / withdraw_pending
 invoice ──▶ pool account ──▶ pool service ──confidential transfer──▶ business
-auditor registry (ours): one key per business; every transfer carries an encrypted copy for each party's auditor
 ```
 
 | Part | Where |
 |---|---|
 | Inbox contract (Rust, Soroban SDK 30.1) | `contracts/hushfold-inbox` |
-| Pool service, deploy and run scripts, bench, attack, verify | `operator/` |
-| Web app (Next.js; proofs in the browser with bb.js) | `app/` |
-| Deployment addresses | `deployments/testnet.json` |
-
-### Testnet contracts
+| Pool service; register, balance, bench, proof, attack and verify tools | `operator/` |
+| Web app (Next.js; proofs made in the browser) | `app/` |
+| Deployed addresses | `deployments/testnet.json` |
+| Every result file | `bench/results/` |
 
 | Asset | Inbox | Confidential token |
 |---|---|---|
@@ -163,9 +241,9 @@ Auditor registry `CDFVDLZGPAHCQRCQE74S47FJT7Q63EZZR2LKD2VME3H557QFBCDM6SHC`,
 verifier `CCKP6V2F4JAGQKWI6MR6VMD5Q724ZQR54XIF4PVDRQAYMQQ2F34TB2EF`, pool
 account `GBYSX6KYXQO7HWGKJQ55G4RYHGIX5PCB27UAN6JAP7RAZM5NFVQBEAKJ`.
 
-## Run it
+## Run it yourself
 
-Prerequisites: Rust 1.97 with the `wasm32v1-none` target, the
+Rust 1.97 with the `wasm32v1-none` target, the
 [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30, Node 22.
 
 ```sh
@@ -173,53 +251,40 @@ cargo test                                   # 30 contract tests
 stellar contract build --package hushfold-inbox
 
 cd operator && npm install
+npm run verify                               # re-check everything against the chain
+npm run verify -- --live                     # and make 5 fresh confidential payments
 SECRET=S... ASSET=USDC npm run register      # register an account (proof made locally)
 SECRET=S... npm run balance                  # decrypt an account's balances
 POOL_SECRET=S... REGISTRY_MANAGER_SECRET=S... npm run pool
-AUDITOR_SECRET=... ASSET=XLM N=50 npm run bench
+ASSET=XLM AUDITOR_SECRET=... npm run proof   # every flow, fresh accounts
+ASSET=XLM N=50 AUDITOR_SECRET=... npm run bench
 npm run attack
-npm run verify
+node ../scripts/readme-blocks.mjs            # rewrite this README's tables from bench/results
 
-cd app && npm install && npm run dev
+cd ../app && npm install && npm run dev
 ```
 
-To deploy your own: create a confidential token per asset with the
-OpenZeppelin confidential token factory, bound to your own auditor registry
-(never a registry whose auditor secret is published), then
+Test USDC and EURC come from [Circle's faucet](https://faucet.circle.com)
+(network "Stellar"). To deploy your own, create a confidential token per
+asset bound to your own auditor registry (never one whose auditor secret is
+published), then
 `ADMIN=… POOL=… CODE=USDC ISSUER=G… CTOKEN=C… ./scripts/deploy-testnet.sh`.
 The fee treasury needs a trustline to each issued asset.
 
-## Fees: testnet versus mainnet
+## What was built during the hackathon
 
-Testnet rent is currently far above mainnet's. `scripts/fee-compare.mjs`
-simulates the same new 224-byte storage entry on both: **15.25 XLM on
-testnet, 0.044 XLM on mainnet** (2026-12-22), with identical write and compute
-fees. So the first payment to a new account costs tens of testnet XLM
-(Friendbot gives 10,000); later payments cost about 0.01 XLM. We have not run
-the inbox on mainnet; per-action mainnet costs of roughly 0.01 to 0.03 XLM
-are estimates from these measured parameters.
+All of Hushfold was written during Stellar Hacks: Full Orbit: the inbox
+contract and its tests, the cross-chain message and attestation checks, the
+pool service, the register, balance, bench, proof, attack and verify tools,
+the deploy scripts and the web app.
 
-## Limits, stated plainly
+Taken from others, unchanged: OpenZeppelin's confidential token, verifier and
+auditor registry contracts (stellar-confidential v0.9.0-rc.1); the
+[stellar-confidential-token-sdk](https://github.com/brozorec/stellar-confidential-token-sdk)
+v0.4.0 (MIT), vendored in `vendor/`; Circle CCTP V2 on Stellar. The browser
+proving setup (serving bb.js as native ESM, cross-origin isolation) follows
+the MIT-licensed OpenZeppelin confidential token demo; the files that do say so.
 
-- **Not audited.** Neither the inbox, the OpenZeppelin confidential token
-  library (v0.9.0-rc.1) nor the SDK. Testnet only.
-- **Proofs are not zero-knowledge yet.** The on-chain UltraHonk verifier
-  supports only the non-ZK flavour today, so proofs carry no witness-hiding
-  guarantee. Amounts and balances are still encrypted and committed. A fully
-  zero-knowledge rail, Nethermind's Stellar Private Payments (Groth16), is the
-  planned next step. It is not part of this submission.
-- **The first step in is public.** Money entering from a public balance shows
-  its amount; privacy starts after it. Paying from a hidden balance hides it.
-- **The pool operator** knows which business each invoice belongs to and holds
-  invoice funds until its next payout round.
-- **History window.** Balances are rebuilt from events; the public RPC keeps
-  about a week of them. Open the app at least weekly, or run an indexer.
-- **Cross-chain** is tested from Arc testnet only.
+## License
 
-## Built on, and what is ours
-
-- [OpenZeppelin Confidential Tokens](https://github.com/OpenZeppelin/stellar-contracts) (stellar-confidential v0.9.0-rc.1): the confidential token, verifier and auditor registry contracts. Not ours.
-- [stellar-confidential-token-sdk](https://github.com/brozorec/stellar-confidential-token-sdk) v0.4.0 (MIT), vendored unchanged in `vendor/`. Not ours.
-- Circle CCTP V2 on Stellar. Not ours.
-- The browser proving setup (serving bb.js as native ESM, cross-origin isolation) follows the MIT-licensed OpenZeppelin confidential token demo; the files that do say so.
-- Ours, written during the hackathon: the inbox contract and its tests, the pool service, the bench, attack and verify tools, the deploy scripts and the web app.
+[MIT](LICENSE)

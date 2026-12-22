@@ -1,0 +1,39 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97"
+          targets: wasm32v1-none
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Contract tests
+        run: cargo test
+      - name: Clippy, warnings are errors
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Release build for Soroban
+        run: cargo build --package hushfold-inbox --target wasm32v1-none --release
+
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: README tables match bench/results
+        run: node scripts/readme-blocks.mjs --check
+      - name: Operator typecheck
+        working-directory: operator
+        run: npm ci && npm run typecheck
+      - name: App build
+        working-directory: app
+        run: npm ci && npm run build
