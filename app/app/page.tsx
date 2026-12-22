@@ -211,7 +211,7 @@ function Dashboard() {
                   {label(a)} {a.counterparty && <AddrLink address={a.counterparty} />}
                 </span>
                 <span className="flex items-center gap-3">
-                  <span className="num">{a.amount === null ? (a.kind === "sent" ? "hidden" : "") : `${fmt(a.amount)} USDC`}</span>
+                  <span className="num">{a.amount === null ? "" : `${fmt(a.amount)} USDC`}</span>
                   <TxLink hash={a.txHash} />
                 </span>
               </li>

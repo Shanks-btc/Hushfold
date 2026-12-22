@@ -92,8 +92,9 @@ function Pay() {
 }
 
 function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "account" | "invoice" | null; to: string; invoiceId: string; amount: string; setAmount: (s: string) => void }) {
-  const { view, run, busy } = useWallet();
-  const [done, setDone] = useState<{ hash: string; net: bigint; held: boolean } | null>(null);
+  const { view, run, busy, setStatus } = useWallet();
+  const [source, setSource] = useState<"public" | "hidden">("public");
+  const [done, setDone] = useState<{ hash: string; net: bigint | null; held: boolean; hidden: boolean } | null>(null);
   const parsed = useMemo(() => {
     try {
       return parseUsdc(amount);
@@ -102,50 +103,89 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
     }
   }, [amount]);
   const fee = parsed === null ? null : (parsed * BigInt(DEPLOYMENT.feeBps)) / 10_000n;
+  const canHidden = !!view?.registered;
+  const hidden = source === "hidden" && canHidden;
+  // A member-to-member payment from the hidden balance is a plain confidential transfer: no inbox, no fee.
+  const charged = hidden && mode === "account" ? 0n : fee;
 
   return (
-    <Card title="Pay from your Stellar account" subtitle={`USDC from your public balance. The inbox fee is ${DEPLOYMENT.feeBps / 100}%.`}>
+    <Card title="Pay from your Stellar account" subtitle={hidden ? "From your confidential balance, with a proof generated in your browser." : `USDC from your public balance. The inbox fee is ${DEPLOYMENT.feeBps / 100}%.`}>
       <div className="space-y-3">
+        {view?.registered && (
+          <Tabs
+            value={source}
+            onChange={setSource}
+            options={[
+              { value: "public", label: `Public USDC${view.publicUsdc !== null ? ` · ${Number(view.publicUsdc).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : ""}` },
+              { value: "hidden", label: `Hidden balance · ${fmt(view.spendable)}` },
+            ]}
+          />
+        )}
         <Field label="Amount (USDC)" value={amount} onChange={setAmount} placeholder="25.00" />
-        {parsed !== null && fee !== null && (
+        {parsed !== null && charged !== null && (
           <p className="text-sm text-neutral-600">
-            They receive <span className="num font-medium">{fmt(parsed - fee)} USDC</span> · fee {fmt(fee)} USDC
+            They receive <span className="num font-medium">{fmt(parsed - charged)} USDC</span>
+            {charged > 0n ? ` · fee ${fmt(charged)} USDC` : " · no fee"}
           </p>
         )}
         {!view ? (
           <Note>Connect Freighter or use a test account (top right) to pay.</Note>
-        ) : view.publicUsdc === null ? (
+        ) : !hidden && view.publicUsdc === null ? (
           <Note tone="warn">Your account has no USDC trustline yet. Add one on the Balance page, then get test USDC from faucet.circle.com.</Note>
+        ) : hidden && parsed !== null && parsed > view.spendable ? (
+          <Note tone="warn">
+            Your spendable hidden balance is {fmt(view.spendable)} USDC.{view.receiving > 0n ? " Make received funds spendable on the Balance page first." : ""}
+          </Note>
         ) : (
           <Button
             disabled={busy || !mode || parsed === null}
             onClick={() =>
               void run("Paying…", async (w) => {
+                const phase = (p: "proving" | "submitting") => setStatus(p === "proving" ? "Generating the proof in your browser…" : "Submitting…");
+                if (hidden) {
+                  const hash =
+                    mode === "invoice" ? await w.payInvoicePrivately(invoiceId, parsed!, POOL_SERVICE_URL, phase) : await w.send(to, parsed!, phase);
+                  setDone({ hash, net: mode === "invoice" ? parsed! - fee! : parsed!, held: false, hidden: true });
+                  return;
+                }
                 const { chainClient } = await import("@/lib/wallet");
                 const held = mode === "account" && !(await chainClient.confidentialBalance(to));
                 const r = mode === "invoice" ? await w.payInvoice(invoiceId, parsed!) : await w.pay(to, parsed!);
-                setDone({ hash: r.hash, net: BigInt((r.result as bigint | number | undefined) ?? 0), held });
+                setDone({ hash: r.hash, net: BigInt((r.result as bigint | number | undefined) ?? 0), held, hidden: false });
               })
             }
           >
             Pay {parsed !== null ? `${fmt(parsed)} USDC` : ""}
+            {hidden ? " privately" : ""}
           </Button>
         )}
+        {hidden && mode === "account" && <p className="text-xs text-neutral-500">The recipient must have registered: a confidential transfer can only reach a registered account.</p>}
         {done && (
           <Note tone="ok">
-            Paid {fmt(done.net)} USDC after fee · <TxLink hash={done.hash} />
+            Paid{done.net !== null ? ` ${fmt(done.net)} USDC${done.hidden ? "" : " after fee"}` : ""} · <TxLink hash={done.hash} />
             {mode === "invoice" ? " · the pool service pays the business confidentially within a minute." : ""}
             {done.held ? " · they have not registered yet, so the inbox is holding it for them. Point them to this app: once they register, they can move it into their confidential balance." : ""}
+            {done.hidden ? " · the amount is hidden on chain." : ""}
           </Note>
         )}
         <details className="text-sm text-neutral-600">
           <summary className="cursor-pointer">What is public about this payment?</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>Your USDC transfer into the inbox and its amount are public, like any Stellar payment.</li>
-            {mode === "invoice" ? (
-              <li>The chain shows only the invoice id. The pool pays the business with a confidential transfer, so neither who was paid nor how much is visible.</li>
+            {hidden ? (
+              mode === "invoice" ? (
+                <li>Only that your account paid the pool. The amount, the invoice and the business are all hidden.</li>
+              ) : (
+                <li>That your account paid theirs. The amount and both balances are hidden.</li>
+              )
             ) : (
-              <li>The deposit into the recipient&apos;s confidential balance names them and shows this amount. Their balance, and everything they do with it afterwards, stays hidden. For a payment that does not name the recipient, use an invoice.</li>
+              <>
+                <li>Your USDC transfer into the inbox and its amount are public, like any Stellar payment.</li>
+                {mode === "invoice" ? (
+                  <li>The chain shows only the invoice id. The pool pays the business with a confidential transfer, so neither who was paid nor how much is visible.</li>
+                ) : (
+                  <li>The deposit into the recipient&apos;s confidential balance names them and shows this amount. Their balance, and everything they do with it afterwards, stays hidden. Paying from a hidden balance, or by invoice, hides more.</li>
+                )}
+              </>
             )}
           </ul>
         </details>

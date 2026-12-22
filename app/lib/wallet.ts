@@ -18,9 +18,16 @@ import {
   buildRegisterWitness,
   buildTransferWitness,
   buildWithdrawWitness,
+  DOMAIN,
+  decryptWithDomain,
   deriveKeys,
   deriveSk,
   disclosureNonce,
+  disclosureOriginator,
+  proveRecipientDisclosure,
+  proveSenderDisclosure,
+  ecdh,
+  senderEphemeralScalar,
   fromHex,
   hybridFetchEvents,
   proverFromArtifact,
@@ -34,7 +41,12 @@ import {
   type CircuitProver,
   type ConfidentialEvent,
   type KeyPair,
+  type DisclosableEvent,
+  type DisclosureBundle,
+  type DisclosureRequest,
 } from "stellar-confidential-token-sdk";
+import discloseRecipientCircuit from "stellar-confidential-token-sdk/circuits/disclosure/disclose_recipient.json";
+import discloseSenderCircuit from "stellar-confidential-token-sdk/circuits/disclosure/disclose_sender.json";
 import registerCircuit from "stellar-confidential-token-sdk/circuits/register.json";
 import transferCircuit from "stellar-confidential-token-sdk/circuits/transfer.json";
 import withdrawCircuit from "stellar-confidential-token-sdk/circuits/withdraw.json";
@@ -44,6 +56,11 @@ import type { AppSigner } from "./signers";
 import { addr, bytes32, i128, invoke, publicBalances, read, type Sent } from "./soroban";
 
 export type Log = (msg: string) => void;
+
+/** Must match operator/src/pool-service.ts. */
+export function privatePaymentMessage(invoice: string, txHash: string): string {
+  return `Private Inbox: my confidential transfer ${txHash} pays invoice ${invoice}`;
+}
 export type Phase = "proving" | "submitting";
 
 export interface WalletView {
@@ -69,7 +86,13 @@ export interface Activity {
   txHash: string;
 }
 
-const CIRCUITS = { register: registerCircuit, transfer: transferCircuit, withdraw: withdrawCircuit } as const;
+const CIRCUITS = {
+  register: registerCircuit,
+  transfer: transferCircuit,
+  withdraw: withdrawCircuit,
+  disclose_recipient: discloseRecipientCircuit,
+  disclose_sender: discloseSenderCircuit,
+} as const;
 type Circuit = keyof typeof CIRCUITS;
 
 const client = new ChainClient({
@@ -139,7 +162,9 @@ export class PrivateWallet {
   private prover(name: Circuit): CircuitProver {
     let p = this.provers.get(name);
     if (!p) {
-      p = proverFromArtifact(CIRCUITS[name] as never, { zk: false });
+      // Disclosure proofs are verified off chain in the ZK flavour their pinned
+      // keys record; token proofs must not be, or the on-chain verifier rejects.
+      p = proverFromArtifact(CIRCUITS[name] as never, { zk: name.startsWith("disclose_") });
       this.provers.set(name, p);
     }
     return p;
@@ -234,6 +259,27 @@ export class PrivateWallet {
     return t.hash;
   }
 
+  /**
+   * Pays an invoice from this account's confidential balance: a confidential
+   * transfer to the pool, then a signed note to the pool service saying which
+   * invoice it was for. On chain: "this account paid the pool", nothing else.
+   */
+  async payInvoicePrivately(invoiceId: string, amount: bigint, poolService: string, onPhase?: (p: Phase) => void): Promise<string> {
+    const hash = await this.send(D.pool, amount, onPhase);
+    this.log("Telling the pool service which invoice this pays…");
+    const sig = await this.signer.signMessage(new TextEncoder().encode(privatePaymentMessage(invoiceId, hash)));
+    const r = await fetch(`${poolService}/invoices/${invoiceId}/paid-privately`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ txHash: hash, signature: btoa(String.fromCharCode(...sig)) }),
+    });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      throw new Error(`Paid the pool (tx ${hash.slice(0, 10)}…) but the pool service did not accept it: ${(j as { error?: string }).error ?? r.statusText}`);
+    }
+    return hash;
+  }
+
   /** Withdraws from the confidential balance to this account's public USDC. The amount is public. */
   async withdraw(amount: bigint, onPhase?: (p: Phase) => void): Promise<string> {
     const me = await client.confidentialBalance(this.address);
@@ -265,6 +311,7 @@ export class PrivateWallet {
     const { events } = await hybridFetchEvents(client, undefined, { fromLedger: D.deployedAtLedger });
     const me = this.address;
     const out: Activity[] = [];
+    const pvks = new Map<string, Awaited<ReturnType<typeof client.confidentialBalance>>>();
     for (const ev of events as ConfidentialEvent[]) {
       const base = { ledger: ev.ledger, txHash: ev.txHash };
       if (ev.type === "transfer" && ev.to === me) {
@@ -276,7 +323,7 @@ export class PrivateWallet {
         }
         out.push({ ...base, kind: "received", counterparty: ev.from, amount });
       } else if (ev.type === "transfer" && ev.from === me) {
-        out.push({ ...base, kind: "sent", counterparty: ev.to, amount: null });
+        out.push({ ...base, kind: "sent", counterparty: ev.to, amount: await this.sentAmount(ev, pvks) });
       } else if (ev.type === "deposit" && ev.to === me) {
         out.push({ ...base, kind: "deposit", counterparty: ev.from, amount: ev.amount });
       } else if (ev.type === "withdraw" && ev.from === me) {
@@ -288,6 +335,59 @@ export class PrivateWallet {
       }
     }
     return out.reverse();
+  }
+
+  /** Confidential transfers this account sent or received (recent week), for receipts. */
+  async disclosableTransfers(): Promise<{ event: DisclosableEvent; role: "sent" | "received"; amount: bigint | null }[]> {
+    const { events } = await hybridFetchEvents(client, undefined, { fromLedger: D.deployedAtLedger });
+    const cache = new Map<string, unknown>();
+    const out: { event: DisclosableEvent; role: "sent" | "received"; amount: bigint | null }[] = [];
+    for (const ev of events as ConfidentialEvent[]) {
+      if (ev.type !== "transfer") continue;
+      if (ev.to === this.address) {
+        let amount: bigint | null = null;
+        try {
+          amount = this.engine.decryptIncoming(ev.rE, ev.vTilde, disclosureNonce(ev)).vTransfer;
+        } catch {}
+        out.push({ event: ev, role: "received", amount });
+      } else if (disclosureOriginator(ev).account === this.address) {
+        out.push({ event: ev, role: "sent", amount: await this.sentAmount(ev, cache) });
+      }
+    }
+    return out.reverse();
+  }
+
+  /** Proves one payment's amount to whoever made `request`, and nothing else. */
+  async receipt(event: DisclosableEvent, request: DisclosureRequest): Promise<DisclosureBundle> {
+    this.log("Generating the receipt proof in your browser…");
+    if (event.to === this.address) {
+      return proveRecipientDisclosure({ keys: this.keys, event, request, prover: this.prover("disclose_recipient") });
+    }
+    const rec = await client.confidentialBalance(event.to);
+    if (!rec) throw new Error("The payment's recipient has no confidential account record");
+    const o = await proveSenderDisclosure({ keys: this.keys, event, pvkB: rec.viewingPublicKey, request, prover: this.prover("disclose_sender") });
+    if (!o.disclosable) throw new Error(`This payment cannot be proven from this wallet (${o.reason})`);
+    return o.bundle;
+  }
+
+  /**
+   * Amount of a transfer this wallet sent: re-derive the ephemeral scalar from
+   * this wallet's keys and the event's public nonce, then decrypt with the
+   * recipient's viewing key (the sender side of OpenZeppelin's scheme).
+   */
+  private async sentAmount(ev: Extract<ConfidentialEvent, { type: "transfer" }>, cache: Map<string, unknown>): Promise<bigint | null> {
+    try {
+      const sigma = disclosureNonce(ev);
+      const rE = senderEphemeralScalar(this.keys, { rE: ev.rE, sigma });
+      if (rE === null) return null;
+      if (!cache.has(ev.to)) cache.set(ev.to, await client.confidentialBalance(ev.to));
+      const rec = cache.get(ev.to) as Awaited<ReturnType<typeof client.confidentialBalance>>;
+      if (!rec) return null;
+      const v = decryptWithDomain(ev.vTilde, DOMAIN.TRANSFER_AMOUNT, ecdh(rE, rec.viewingPublicKey), sigma);
+      return v < 1n << 127n ? v : null;
+    } catch {
+      return null;
+    }
   }
 
   async destroy(): Promise<void> {

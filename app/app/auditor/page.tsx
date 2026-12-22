@@ -12,7 +12,7 @@ import {
   type TransferEvent,
 } from "stellar-confidential-token-sdk";
 import { AddrLink, Button, Card, Copy, Field, Note, TxLink } from "@/components/ui";
-import { DEPLOYMENT } from "@/lib/config";
+import { DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
 import { errMsg, fmt } from "@/lib/format";
 
 interface Row {
@@ -37,6 +37,29 @@ export default function AuditorPage() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [generated, setGenerated] = useState<{ secret: string; pub: string } | null>(null);
+  const [regId, setRegId] = useState<number | null>(null);
+  const [regErr, setRegErr] = useState("");
+  const [registering, setRegistering] = useState(false);
+
+  async function registerKey() {
+    if (!generated) return;
+    setRegErr("");
+    setRegistering(true);
+    try {
+      const r = await fetch(`${POOL_SERVICE_URL}/auditors`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ point: generated.pub }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? r.statusText);
+      setRegId(j.auditorId);
+    } catch (e) {
+      setRegErr(errMsg(e));
+    } finally {
+      setRegistering(false);
+    }
+  }
 
   async function scan() {
     setErr("");
@@ -114,12 +137,13 @@ export default function AuditorPage() {
           )}
         </Card>
       )}
-      <Card title="Create an auditor key for your business" subtitle="Generate it here, keep the secret, and give the public key to the operator to register under a new auditor id. Accounts that register with that id are readable by you and no one else.">
+      <Card title="Create an auditor key for your business" subtitle="Generate it here and keep the secret. Registering it gives it a new auditor id; accounts that register with that id are readable by you and no one else.">
         <Button
           kind="secondary"
           onClick={() => {
             const k = randomScalar();
             setGenerated({ secret: "0x" + k.toString(16), pub: Buffer.from(pointToBytes(auditorPublicKey(k))).toString("hex") });
+            setRegId(null);
           }}
         >
           Generate a key pair
@@ -137,9 +161,17 @@ export default function AuditorPage() {
               <code className="flex-1 break-all">{generated.pub}</code>
               <Copy text={generated.pub} />
             </div>
-            <p className="text-neutral-500">
-              Operator command: <code>stellar contract invoke --id {DEPLOYMENT.auditorRegistry.slice(0, 8)}… -- register_key --auditor_id N --point {"<public>"} --operator {"<manager>"}</code>
-            </p>
+            <div className="pt-1">
+              <Button disabled={registering || regId !== null} onClick={() => void registerKey()}>
+                {registering ? "Registering…" : regId !== null ? "Registered" : "Register this key"}
+              </Button>
+            </div>
+            {regId !== null && (
+              <Note tone="ok">
+                Registered as auditor id <b>{regId}</b>. Your accounts choose it when they register (Balance page, &quot;Auditor id&quot;).
+              </Note>
+            )}
+            {regErr && <Note tone="warn">{regErr}</Note>}
           </div>
         )}
       </Card>

@@ -14,9 +14,33 @@ interface MyInvoice {
 }
 
 const KEY = (a: string) => `pi:invoices:${a}`;
+/** Must match operator/src/pool-service.ts. */
+const listMessage = (ts: number) => `Private Inbox: list my invoices at ${ts}`;
 
 export default function ReceivePage() {
-  const { view } = useWallet();
+  const { view, wallet } = useWallet();
+  const [loadingAll, setLoadingAll] = useState(false);
+
+  async function loadAll() {
+    if (!wallet) return;
+    setErr("");
+    setLoadingAll(true);
+    try {
+      const ts = Math.floor(Date.now() / 1000);
+      const sig = await wallet.signer.signMessage(new TextEncoder().encode(listMessage(ts)));
+      const q = new URLSearchParams({ business: wallet.address, ts: String(ts), sig: btoa(String.fromCharCode(...sig)) });
+      const r = await fetch(`${POOL_SERVICE_URL}/invoices?${q}`);
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? r.statusText);
+      const list: MyInvoice[] = (j as MyInvoice[]).map((i) => ({ id: i.id, label: i.label, amount: i.amount, status: i.status }));
+      localStorage.setItem(KEY(wallet.address), JSON.stringify(list));
+      setMine(list);
+    } catch (e) {
+      setErr(`Could not load your invoices from the pool service: ${errMsg(e)}`);
+    } finally {
+      setLoadingAll(false);
+    }
+  }
   const [origin, setOrigin] = useState("");
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
@@ -96,8 +120,17 @@ export default function ReceivePage() {
           10 seconds). That is the trade for hiding you on chain.
         </p>
       </Card>
-      {mine.length > 0 && (
-        <Card title="Your invoices">
+      {(
+        <Card
+          title="Your invoices"
+          subtitle="Kept by the pool service. Signing in with your wallet loads them on any device."
+          right={
+            <Button kind="secondary" disabled={loadingAll} onClick={() => void loadAll()}>
+              {loadingAll ? "Loading…" : "Load from the pool service"}
+            </Button>
+          }
+        >
+          {mine.length === 0 && <p className="text-sm text-neutral-500">None in this browser yet.</p>}
           <ul className="divide-y divide-line text-sm">
             {mine.map((i) => {
               const url = `${origin}/pay?invoice=${i.id}`;

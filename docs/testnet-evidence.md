@@ -102,3 +102,15 @@ service (`operator/`) running locally. Screenshots in `docs/screenshots/`.
 | Receive 2 USDC, make spendable, send 0.5 privately, withdraw 0.3 | send 8.5 s, withdraw 4.9 s (proofs in the browser); spendable balance 1.195 = 1.995 − 0.5 − 0.3 |
 | Auditor page, OpenZeppelin demo's published key | 0 of 3 transfers decrypt |
 | Auditor page, the business's own auditor key | 3 of 3 decrypt: 0.5, 1.197, 1.49625 USDC |
+
+## Added features, end to end in a headless Chrome (2026-12-22, later)
+
+| Feature | Result |
+|---|---|
+| Pay a registered account from the hidden balance (0.1 USDC) | confidential transfer, proof in the browser, no inbox fee |
+| Pay invoice `4c4f71b7…` (0.4 USDC) from the hidden balance | confidential transfer to the pool, tx `dabd3a2427eae3ddc055fd38ceffc1f1d71db45b0fde66bc8165bcc05ba25b09`, plus a signed note to the pool service. The service decrypted 0.4 with the pool's key and paid the business confidentially 14 s later (tx `286b6fd4…`). Scanning the payment tx: no amount (as text or i128), no invoice id, no business address |
+| Activity list | amounts of sent transfers now shown to their sender (0.5, 0.1, 0.4) |
+| Receipt (selective disclosure) | verifier with no wallet made a request; the payer proved its 0.5 USDC transfer (2.9 s); the verifier checked it (2.4 s): "GAWS4…P7HEY sent 0.5 USDC". A receipt with one character changed: "Rejected at verify-proof" |
+| Self-serve auditor key | generated in the browser, registered by the pool service as auditor id 100; `get_key(100)` on the registry returns exactly the generated public key |
+| Invoices on any device | the business's SEP-53 signature returns its 3 invoices; a signature from another key gets `401 bad signature` |
+| Pay from another chain, relayed from the app | Arc burn `0xa3fe5d29d15cbf6756589e3868b52fa15a14b42dd7b9950e85dc3de50d449355`; the app fetched Circle's attestation from the browser (Circle's API allows cross-origin requests) and relayed it, tx `9534ad59f37a2d4ef98d58850101e2412f86dc24e782316772662af41d5ad8a0` with `Relayed` and `DepositedPrivately` |
