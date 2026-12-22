@@ -51,5 +51,7 @@ for (const f of files.filter((x) => x.startsWith("attacks-"))) {
     if (!prev || a.tx || !prev.tx) attacks.set(a.attack, { ...a, file: f });
   }
 }
-writeFileSync(join(app, "lib", "measured.json"), JSON.stringify({ bench, attacks: [...attacks.values()] }, null, 1));
-console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${bench.file}` : "no benchmark"}, ${attacks.size} attacks`);
+const proofFile = files.filter((x) => x.startsWith("proof-")).pop();
+const proof = proofFile ? { file: proofFile, ...JSON.parse(readFileSync(join(results, proofFile), "utf8")) } : null;
+writeFileSync(join(app, "lib", "measured.json"), JSON.stringify({ bench, attacks: [...attacks.values()], proof }, null, 1));
+console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${bench.file}` : "no benchmark"}, ${attacks.size} attacks, proof ${proof ? `${proof.steps.filter((x) => x.ok).length}/${proof.steps.length} from ${proofFile}` : "none"}`);
