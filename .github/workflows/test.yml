@@ -19,8 +19,12 @@ jobs:
         run: cargo test
       - name: Clippy, warnings are errors
         run: cargo clippy --all-targets -- -D warnings
-      - name: Release build for Soroban
-        run: cargo build --package hushfold-inbox --target wasm32v1-none --release
+      - name: Install Stellar CLI 30.0.1
+        run: |
+          curl -sSfL https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin stellar
+          stellar --version
+      - name: Contract build, as deployed
+        run: stellar contract build --package hushfold-inbox
 
   typescript:
     runs-on: ubuntu-latest
