@@ -33,20 +33,25 @@ const ok = (cond: boolean, line: string) => {
 
 // ------------------------------------------------------------- 1. code ---
 console.log("1. Deployed contracts match this repository\n");
+// The fingerprint recorded at deploy time; CI rebuilds the contract on every push and checks it matches.
+const recorded = (d as { inboxWasmSha256?: string }).inboxWasmSha256 ?? null;
 const wasmPath = path.join(root, "target", "wasm32v1-none", "release", "hushfold_inbox.wasm");
 if (!fs.existsSync(wasmPath)) {
   try {
     execFileSync("stellar", ["contract", "build", "--package", "hushfold-inbox"], { cwd: root, stdio: "ignore" });
   } catch {
-    console.log("     (build skipped: install the Stellar CLI to compare Wasm, https://developers.stellar.org/docs/tools/cli)");
+    console.log("     (no local build: install the Stellar CLI to also rebuild the contract yourself; comparing with the recorded fingerprint)");
   }
 }
 const local = fs.existsSync(wasmPath) ? crypto.createHash("sha256").update(fs.readFileSync(wasmPath)).digest("hex") : null;
+if (local) ok(!recorded || local === recorded, `local build ${local.slice(0, 16)}… ${!recorded ? "(no recorded fingerprint)" : local === recorded ? "= recorded fingerprint" : `!= recorded ${recorded.slice(0, 16)}…`}`);
+const expected = local ?? recorded;
+ok(!!expected, "a fingerprint to compare against (recorded in deployments, or a local build)");
 for (const a of d.assets) {
   try {
     const wasm = await server.getContractWasmByContractId(a.inbox);
     const onChain = crypto.createHash("sha256").update(wasm).digest("hex");
-    ok(local === null || local === onChain, `${a.code} inbox ${a.inbox}: on-chain Wasm ${onChain.slice(0, 16)}…${local ? (local === onChain ? " = local build" : ` != local ${local.slice(0, 16)}…`) : ""}`);
+    ok(onChain === expected, `${a.code} inbox ${a.inbox}: on-chain Wasm ${onChain.slice(0, 16)}… ${onChain === expected ? `= ${local ? "local build" : "recorded fingerprint"}` : `!= ${expected?.slice(0, 16)}…`}`);
   } catch (e) {
     ok(false, `${a.code} inbox ${a.inbox}: could not read its Wasm (${e instanceof Error ? e.message : e})`);
   }

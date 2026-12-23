@@ -49,5 +49,6 @@
       "crossChain": false,
       "syncFromLedger": 6385138
     }
-  ]
+  ],
+  "inboxWasmSha256": "46e584ec91af6ad702314defd26bd2ce193028c8717c3f926b78ea3a13f9770d"
 }
