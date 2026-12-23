@@ -54,8 +54,7 @@ export default function Landing() {
             A confidential token wallet for Stellar.
           </h1>
           <p className="mt-7 max-w-xl text-lg text-fog">
-            Hold USDC, EURC and XLM in balances only you can read. Receive from anyone, from Stellar or another chain. Prove one payment without
-            showing the rest.
+            Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/app" className="rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">

@@ -2,7 +2,7 @@
 
 [![test](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml/badge.svg)](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml)
 
-**A confidential token wallet for Stellar.**
+**Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.**
 
 Every Stellar balance is public: anyone who knows your address can read what
 you hold and every payment you receive. Hushfold is a wallet that keeps USDC,

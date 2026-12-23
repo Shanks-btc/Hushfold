@@ -5,7 +5,7 @@ import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
   title: "Hushfold",
-  description: "Get paid in USDC on Stellar without putting your balance on display.",
+  description: "Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
