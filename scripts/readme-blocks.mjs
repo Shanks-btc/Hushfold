@@ -58,7 +58,8 @@ const byName = new Map();
 for (const f of files.filter((x) => x.startsWith("attacks-"))) {
   for (const r of load(f).results) {
     const prev = byName.get(r.attack);
-    if (!prev || (!prev.tx && r.tx)) byName.set(r.attack, r);
+    // Newest run wins, unless it has no transaction and an older one does.
+    if (!prev || r.tx || !prev.tx) byName.set(r.attack, r);
   }
 }
 const testsFor = {

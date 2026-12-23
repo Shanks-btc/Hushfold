@@ -189,3 +189,20 @@ Decrypted spendable balance after: 1.4925 XLM = 2.9925 − 1 − 0.5. The privat
 send's raw transaction holds the amount in none of the three integer
 encodings; the only text match for "1" is the auditor id (`"u32":1`).
 Invoices are not on the live site yet: the pool service runs locally.
+
+## Cross-chain on the current USDC inbox (2026-12-23)
+
+| Step | Transaction |
+|---|---|
+| Burn 0.5 USDC on Arc testnet with a hook to inbox `CBPGXSX7…` for `GD3Z…GETU` | Arc `0x34c8f2e40c384c5fa0f416f488af204470a00dc559db8b2aeb0a4d26180c0ece` |
+| Circle attestation | Iris sandbox, `complete` |
+| `relay(message, attestation)` on Stellar, 7.4 s | `8d3e655799fd4b1ef7f9e6994ea6edcf5a14b6ff281be491a8b992f1e11e4db8` |
+
+The recipient decrypted its USDC balance with its own key before and after:
+5.338125 → 5.836875, so **+0.49875 USDC** (0.5 minus the 0.25% inbox fee).
+
+A second burn of 0.3 USDC (Arc `0x52fec97b3468ed001cbf31a4be996161e0c470dd19cb39a8166fafa9f05cc1bf`)
+fed the cross-chain attacks in `bench/results/attacks-2026-12-23T23-37-54-609Z.json`:
+forged recipient (#13), made-up attestation (#13), forwarder front-run then
+honest relay (recovered, `453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61`),
+replay (#12).

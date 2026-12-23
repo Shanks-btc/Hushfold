@@ -1,0 +1,65 @@
+{
+ "ranAt": "2026-12-23T23:37:54.609Z",
+ "network": "testnet",
+ "attacker": "GBUWZWEWXOFEOADVWW4N465HN76UVCL3LWFZWCNJWZPQ4LU7S5UNOOB2",
+ "victim": "GA6IDHU5Z2K2NZ6AULSVJOXQQR6GRE27KNTCL5LZDDGE2RVZRBBVNXRL",
+ "results": [
+  {
+   "attack": "Pay out of someone else's account",
+   "how": "attacker signs inbox.pay(from = another account, to = attacker, 1 XLM)",
+   "refused": true,
+   "evidence": "refused: failed on chain (tx 4513c173f713054885632bfc198acf36af03caef51b37cafae7b6300d497e168)",
+   "tx": "4513c173f713054885632bfc198acf36af03caef51b37cafae7b6300d497e168"
+  },
+  {
+   "attack": "Take a payment that is waiting for someone else",
+   "how": "attacker signs inbox.withdraw_pending(recipient = victim, to = attacker)",
+   "refused": true,
+   "evidence": "refused: failed on chain (tx 9238991a9018971be7bb4cda27df28d36811833f0580349c43c872cc9756607e); victim's pending 4987500 -> 4987500",
+   "tx": "9238991a9018971be7bb4cda27df28d36811833f0580349c43c872cc9756607e"
+  },
+  {
+   "attack": "Claim someone else's waiting payment into your own balance",
+   "how": "attacker calls inbox.claim(attacker) hoping to receive the victim's credit",
+   "refused": true,
+   "evidence": "refused: Error(Contract, #2); victim's pending unchanged at 4987500"
+  },
+  {
+   "attack": "Redirect a cross-chain payment to yourself",
+   "how": "relay the real message with the recipient swapped for the attacker, reusing Circle's real attestation",
+   "refused": true,
+   "evidence": "refused: Error(Contract, #13) (13 = BadAttestation)"
+  },
+  {
+   "attack": "Relay a cross-chain message with a made-up attestation",
+   "how": "same forged message, attestation bytes replaced",
+   "refused": true,
+   "evidence": "refused: Error(Contract, #13)"
+  },
+  {
+   "attack": "Front-run: mint through Circle's forwarder so the payee is never credited",
+   "how": "after the forwarder mint above, an honest relay of the real message",
+   "refused": true,
+   "evidence": "the inbox verified Circle's attestation itself and credited the real payee: 453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61",
+   "tx": "453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61"
+  },
+  {
+   "attack": "Replay a cross-chain payment to be credited twice",
+   "how": "relay the same attested message again",
+   "refused": true,
+   "evidence": "refused: Error(Contract, #12) (12 = AlreadyCredited)"
+  },
+  {
+   "attack": "Alter a payment receipt",
+   "how": "flip one bit of a genuine receipt's proof",
+   "refused": true,
+   "evidence": "genuine receipt accepted: 1995000 units; altered receipt refused at verify-proof"
+  },
+  {
+   "attack": "Reuse a receipt made for someone else",
+   "how": "a second verifier checks a receipt that was made for the first",
+   "refused": true,
+   "evidence": "second verifier: refused at verify-proof"
+  }
+ ]
+}

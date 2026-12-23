@@ -92,7 +92,9 @@ after it is not.
   transaction. Fee 0.25%, capped at 1% by the contract.
 - **From another chain (USDC).** The sender burns USDC with Circle CCTP V2,
   with a hook naming an account or an invoice. `relay(message, attestation)`
-  mints and deposits in one Stellar transaction. Tested from Arc testnet.
+  mints and deposits in one Stellar transaction. Tested from Arc testnet on
+  today's USDC inbox: 0.5 USDC burned on Arc, 0.49875 USDC decrypted by the
+  recipient on Stellar ([`8d3e6557`](https://stellar.expert/explorer/testnet/tx/8d3e655799fd4b1ef7f9e6994ea6edcf5a14b6ff281be491a8b992f1e11e4db8)).
 
 **Paying someone who has not signed up.** The inbox holds the payment. Once
 they register, anyone can `claim` it into their confidential balance, or they
@@ -175,12 +177,12 @@ on mainnet.
 
 | Attack | How | Result on testnet | Also attacked by |
 |---|---|---|---|
-| Pay out of someone else's account | attacker signs inbox.pay(from = another account, to = attacker, 1 XLM) | refused ([`5519fa1c`](https://stellar.expert/explorer/testnet/tx/5519fa1cbacc9e1c84bbb9f8fb40076d6cd9a25b985bf8c5fec6974ff149104e)) | `nobody_can_pay_from_someone_elses_account`, `payment_needs_the_payers_signature` |
-| Take a payment that is waiting for someone else | attacker signs inbox.withdraw_pending(recipient = victim, to = attacker) | refused ([`1f028b62`](https://stellar.expert/explorer/testnet/tx/1f028b62f54bbec0e4da6c25d273e61678911d7a799b821e69d93fdf6d744842)) | `only_the_recipient_can_withdraw_their_pending_credit` |
+| Pay out of someone else's account | attacker signs inbox.pay(from = another account, to = attacker, 1 XLM) | refused ([`4513c173`](https://stellar.expert/explorer/testnet/tx/4513c173f713054885632bfc198acf36af03caef51b37cafae7b6300d497e168)) | `nobody_can_pay_from_someone_elses_account`, `payment_needs_the_payers_signature` |
+| Take a payment that is waiting for someone else | attacker signs inbox.withdraw_pending(recipient = victim, to = attacker) | refused ([`9238991a`](https://stellar.expert/explorer/testnet/tx/9238991a9018971be7bb4cda27df28d36811833f0580349c43c872cc9756607e)) | `only_the_recipient_can_withdraw_their_pending_credit` |
 | Claim someone else's waiting payment into your own balance | attacker calls inbox.claim(attacker) hoping to receive the victim's credit | refused | `claim_cannot_redirect_a_pending_credit` |
 | Redirect a cross-chain payment to yourself | relay the real message with the recipient swapped for the attacker, reusing Circle's real attestation | refused | `front_run_funds_cannot_be_redirected_with_a_forged_message` |
 | Relay a cross-chain message with a made-up attestation | same forged message, attestation bytes replaced | refused | `attestation_with_duplicate_or_too_few_signers_is_refused` |
-| Front-run: mint through Circle's forwarder so the payee is never credited | after the forwarder mint above, an honest relay of the real message | recovered: the real payee was credited ([`f855bf4d`](https://stellar.expert/explorer/testnet/tx/f855bf4dd19b2d86d7845b42ad17112004c60c6628baeec71727a418630b6eaa)) | `front_run_mint_through_forwarder_is_still_credited_once` |
+| Front-run: mint through Circle's forwarder so the payee is never credited | after the forwarder mint above, an honest relay of the real message | recovered: the real payee was credited ([`453973de`](https://stellar.expert/explorer/testnet/tx/453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61)) | `front_run_mint_through_forwarder_is_still_credited_once` |
 | Replay a cross-chain payment to be credited twice | relay the same attested message again | refused | `replaying_a_message_is_refused` |
 | Point someone else's private payment at your own invoice | attacker creates an invoice, then submits another account's confidential payment to the pool as payment for it | refused | invoice service signature check (`app/lib/server/pool.ts`) |
 | Read another business's invoices | ask the pool service for a business's invoice list, signed with the attacker's key | refused | invoice service signature check (`app/lib/server/pool.ts`) |
@@ -206,7 +208,7 @@ change by anyone but the admin.
   payment to the inbox without the payee ever being credited. Fixed: the inbox
   verifies Circle's attester signatures itself and marks each message credited.
   Attacked live and recovered
-  ([`f855bf4d`](https://stellar.expert/explorer/testnet/tx/f855bf4dd19b2d86d7845b42ad17112004c60c6628baeec71727a418630b6eaa)),
+  ([`453973de`](https://stellar.expert/explorer/testnet/tx/453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61) on today's contracts),
   test `front_run_mint_through_forwarder_is_still_credited_once`.
 - **Anyone could claim another account's private invoice payment.** The pool
   service accepted any confidential transfer as payment for any invoice. Fixed:
