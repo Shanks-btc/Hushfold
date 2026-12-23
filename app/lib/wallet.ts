@@ -33,6 +33,7 @@ import {
   proverFromArtifact,
   sep53Payload,
   skSigningMessage,
+  submitDeposit,
   submitMerge,
   submitRegister,
   submitTransfer,
@@ -229,6 +230,22 @@ export class PrivateWallet {
     const r = await submitRegister(this.client, this.signer, this.address, auditorId, w, proof);
     this.log("Registered.");
     return r.hash;
+  }
+
+  /**
+   * Moves this account's own public balance into its hidden balance: a deposit
+   * into the confidential token (the amount moved is public, like a withdrawal),
+   * then a merge so it is spendable at once. Two signatures, no proof needed.
+   */
+  async deposit(amount: bigint): Promise<{ deposit: string; merge: string }> {
+    const me = await this.client.confidentialBalance(this.address);
+    if (!me) throw new Error("Register first");
+    this.log("Moving it into your hidden balance…");
+    const dep = await submitDeposit(this.client, this.signer, this.address, this.address, amount);
+    await this.engine.sync();
+    this.log("Making it spendable…");
+    const m = await submitMerge(this.client, this.signer, this.address);
+    return { deposit: dep.hash, merge: m.hash };
   }
 
   /** Moves the receiving balance into the spendable one (needed before sending or withdrawing). */

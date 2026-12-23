@@ -85,7 +85,7 @@ export function HeroWallet() {
 }
 
 /** The big number: one real private payment, as sender and as chain see it. */
-export function BigNumber() {
+export function BigNumber({ tx }: { tx: string }) {
   const [chain, setChain] = useState(false);
   return (
     <div>
@@ -102,8 +102,8 @@ export function BigNumber() {
         {chain
           ? "The same transfer, read from the ledger: sender, recipient and fee are public. The amount is an encrypted commitment, and nobody's balance appears anywhere."
           : "A private send made on testnet with fresh accounts. The sender and the recipient see this number."}{" "}
-        <a className="font-mono text-sm text-signal hover:underline" href={`${TX}c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0`} target="_blank" rel="noreferrer">
-          tx c27adefd
+        <a className="font-mono text-sm text-signal hover:underline" href={`${TX}${tx}`} target="_blank" rel="noreferrer">
+          tx {tx.slice(0, 8)}
         </a>
       </p>
     </div>

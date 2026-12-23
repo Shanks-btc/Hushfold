@@ -9,6 +9,7 @@
  *   2. pay someone not signed up yet        inbox.pay            -> HeldPending
  *   3. they sign up, anyone moves it in     register + claim     -> Claimed
  *   4. pay an invoice from a public balance pay_invoice + pool   -> business paid by confidential transfer
+ *   4b. hide your own money                deposit + merge      -> spendable hidden balance
  *   5. send privately                       confidential transfer
  *   6. pay an invoice from a hidden balance confidential transfer to the pool + signed note -> payout
  *   7. withdraw to a public balance         confidential withdraw
@@ -165,10 +166,22 @@ await ensureRegistered(d, a, biz);
 const keysP = confidentialKeys(payer, a.ctoken);
 const engP = new StateEngine({ client, store: new MemoryStore(), keys: keysP, address: payer.publicKey(), fromLedger: a.syncFromLedger });
 const signerP = signerFor(payer, d);
-await submitDeposit(client, signerP, payer.publicKey(), payer.publicKey(), U(5));
-await engP.sync();
-await submitMerge(client, signerP, payer.publicKey());
-await engP.sync();
+{
+  // Hide your own money: public balance -> hidden balance, then spendable.
+  const t = Date.now();
+  const dep = await submitDeposit(client, signerP, payer.publicKey(), payer.publicKey(), U(5));
+  await engP.sync();
+  const m = await submitMerge(client, signerP, payer.publicKey());
+  const st = await engP.sync();
+  record({
+    step: "Hide your own money",
+    what: `deposit 5 ${a.code} from the account's public balance into its hidden balance, then make it spendable`,
+    ok: st.spendable.v === U(5),
+    tx: m.hash,
+    seconds: (Date.now() - t) / 1000,
+    result: `the deposit (tx ${dep.hash}) shows the 5 ${a.code} moved in, as it must; the decrypted spendable balance is ${fmt(st.spendable.v)} ${a.code}`,
+  });
+}
 const prover = new CircuitProver(loadCircuit("transfer"));
 const startLedger = await (await fetch(d.rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLatestLedger" }) })).json().then((j) => j.result.sequence as number);
 const me = (await client.confidentialBalance(payer.publicKey()))!;

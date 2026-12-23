@@ -20,7 +20,7 @@ The amount was in **0 of 50**. The recipient decrypted the exact amount in
 **50 of 50**, the business's auditor key read **50 of 50**, and a random key
 read **0 of 50**. Every Hushfold flow, from a first payment to a receipt for
 one payment, has run on the deployed contracts:
-[10 of 10 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
+[11 of 11 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
 
 Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audited.
 
@@ -41,7 +41,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audite
 
 | Judged on | Where to see it |
 |---|---|
-| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 10 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The live site runs register, pay, private send and withdraw with proofs made in the browser ([live run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)) |
+| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 11 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The live site runs register, pay, private send and withdraw with proofs made in the browser ([live run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)) |
 | **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for). Each business picks its own auditor key, so its accountant can read its books and no one else can |
 | **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml); 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [11 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
@@ -53,20 +53,21 @@ the deployed inbox. The table below is written from its result file by
 `scripts/readme-blocks.mjs`.
 
 <!-- proof:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-Run on 2026-12-22 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-22T18-21-38-810Z.json`](bench/results/proof-XLM-2026-12-22T18-21-38-810Z.json)). **10 of 10 steps passed.**
+Run on 2026-12-23 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-23T23-11-59-598Z.json`](bench/results/proof-XLM-2026-12-23T23-11-59-598Z.json)). **11 of 11 steps passed.**
 
 | Step | What ran | Result | Transaction |
 |---|---|---|---|
-| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`a3fce13a`](https://stellar.expert/explorer/testnet/tx/a3fce13adbe55555ce7a101ec69c29808489480f1951c2b3da1ddfa1ba03d0b6) |
-| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`27334566`](https://stellar.expert/explorer/testnet/tx/27334566ae409404f0938d98a5dcbada0425db3e0e1d994dca589a36dbd0b6c4) |
-| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`5089ebfd`](https://stellar.expert/explorer/testnet/tx/5089ebfd98a0d4208ea1abae543ab639402e65e24482156316fe95bc75f7af36)); their decrypted balance is 0.49875 XLM | [`7e705b70`](https://stellar.expert/explorer/testnet/tx/7e705b70ec588c980e17226cd8860751f3161eeb781ccad6516e41ab01710c7c) |
-| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 15 s after the payment ([`c99a36ee`](https://stellar.expert/explorer/testnet/tx/c99a36ee5b5e65f647add4a087eb9cb3a1ffe69e8b9d642d3f7865aab6f0ac43)) | [`c126e092`](https://stellar.expert/explorer/testnet/tx/c126e09215017993308c019dbde4867b154e06d43ea811ad3481f9941d122ad2) |
-| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`d6318562`](https://stellar.expert/explorer/testnet/tx/d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42) |
-| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 15 s after the payment ([`1df54f45`](https://stellar.expert/explorer/testnet/tx/1df54f45607f16cc6f5b41a53f51127fdd29ffa2d0bc338bec215aabe3f54c02)) | [`3e666325`](https://stellar.expert/explorer/testnet/tx/3e6663258e618d01c8c0042ad8e4a1ce7c9c296c242e729f30f93360507947ef) |
-| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`efbddd01`](https://stellar.expert/explorer/testnet/tx/efbddd018a5014f30d6fff4d18302d95eff623bcb7ba91f22c5ab8e624d66b40) |
-| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`d6318562`](https://stellar.expert/explorer/testnet/tx/d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42) |
-| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`d6318562`](https://stellar.expert/explorer/testnet/tx/d6318562822e48cf8a8d5323fc8f6ac81c687a56ba5fb2eec51a252c33b76c42) |
-| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`5c04b221`](https://stellar.expert/explorer/testnet/tx/5c04b22117f728b58390be0a38e5403a772acb54f1ddfb85bdc98af4f3b3a749)) | [`90f7c5e7`](https://stellar.expert/explorer/testnet/tx/90f7c5e725823e301d0e45822a20e4a21dff978775d9499113c507251b25792a) |
+| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`113f2ea4`](https://stellar.expert/explorer/testnet/tx/113f2ea44d7b2cc1a6ebca526a759596c6b93f59777df00084df86dca4b21e10) |
+| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`659a22bd`](https://stellar.expert/explorer/testnet/tx/659a22bd48897a16a10eab94200312778d71c9909d1c4df7dfe277369254d358) |
+| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`244d12e1`](https://stellar.expert/explorer/testnet/tx/244d12e1102d8af6b9604ee343f01f7d4194708eb822e109461d1e6fb5820812)); their decrypted balance is 0.49875 XLM | [`09b119ff`](https://stellar.expert/explorer/testnet/tx/09b119ff56c9207343d44ba98b5da311d000bcd74382fff1317283ef9fb105e7) |
+| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 16 s after the payment ([`747fd898`](https://stellar.expert/explorer/testnet/tx/747fd898846bef34d98069cd3ad508e34e81893eef56def4380598ab2f9818f8)) | [`3578bb33`](https://stellar.expert/explorer/testnet/tx/3578bb33c82d6c50b0f49c83f822dbf604fa8516f2e9ae507ea03a1750803b00) |
+| Hide your own money | deposit 5 XLM from the account's public balance into its hidden balance, then make it spendable | the deposit ([`eaa0dedc`](https://stellar.expert/explorer/testnet/tx/eaa0dedccf056cecfe0cbbc66a1919c56361edbde466dddbc1f4b0f05d01853d)) shows the 5 XLM moved in, as it must; the decrypted spendable balance is 5 XLM | [`3e40e108`](https://stellar.expert/explorer/testnet/tx/3e40e1088122b32c1feab202ff8cf7f53425b01b35c936c28ef3a1d0a5493dea) |
+| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`cd456432`](https://stellar.expert/explorer/testnet/tx/cd456432d43aae8ed327b527be3abc91aca81ec2960eccf03dc34d7779d0617d) |
+| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 11 s after the payment ([`c56ac839`](https://stellar.expert/explorer/testnet/tx/c56ac839b5ceb828406cd6b5ef2399807036d5552f388390329b11993cce4acf)) | [`ce86f916`](https://stellar.expert/explorer/testnet/tx/ce86f916c2e921946cb4bb50b18d8dcd0feefd4a8edc9bec7118a97e8ab46e40) |
+| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`de60faf9`](https://stellar.expert/explorer/testnet/tx/de60faf971893fdcfdfc76d19f2cac087bc37145fc48bfc6841e8d6a3b1de952) |
+| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`cd456432`](https://stellar.expert/explorer/testnet/tx/cd456432d43aae8ed327b527be3abc91aca81ec2960eccf03dc34d7779d0617d) |
+| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`cd456432`](https://stellar.expert/explorer/testnet/tx/cd456432d43aae8ed327b527be3abc91aca81ec2960eccf03dc34d7779d0617d) |
+| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`7ac505ee`](https://stellar.expert/explorer/testnet/tx/7ac505ee1a43fb1d6d451233ca89bc34fd73065c67af83b14ca051ca3f6e3bdc)) | [`e0ee9ec2`](https://stellar.expert/explorer/testnet/tx/e0ee9ec2c7ccf6992f3d0efc75a333e7a09f93eb9d0f67957d7042ecd3d25c6f) |
 <!-- proof:end -->
 
 ## Who it is for
@@ -79,7 +80,12 @@ accountant or a tax office exactly what they must, and no more.
 
 ## What it does
 
-**Two ways in, one inbox per asset** (`contracts/hushfold-inbox`):
+**Hide what you already hold.** USDC, EURC or XLM in your normal Stellar
+balance moves into your hidden balance in one click (a deposit into the
+confidential token, then a merge). The amount moved in is public; the balance
+after it is not.
+
+**Or have it arrive hidden: one inbox per asset** (`contracts/hushfold-inbox`):
 
 - **From Stellar.** `pay(from, to, amount)` takes USDC, EURC or XLM and
   deposits it into the recipient's confidential balance in the same
@@ -113,6 +119,7 @@ business registers its own auditor key.
 
 | Step | Public | Hidden |
 |---|---|---|
+| Hide your own money | account and amount moved in | the balance after it |
 | Pay an account from a public balance | payer, recipient, amount of this payment | the recipient's balance and everything after |
 | Pay an invoice from a public balance | payer, amount paid in, invoice id | which business, how much the pool paid it |
 | Pay an invoice from a hidden balance | that the payer paid the pool | amount, invoice, business |

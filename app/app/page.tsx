@@ -38,6 +38,10 @@ export default function Landing() {
   const proof = measured.proof;
   const bench = measured.bench?.summary;
   const acc = proof?.accounts;
+  // Transactions and accounts come from the same proof run, so they always match.
+  const stepTx = (name: string) => proof?.steps.find((x) => x.step === name)?.tx ?? "";
+  const sendTx = stepTx("Send privately");
+  const hiddenInvoiceTx = stepTx("Pay an invoice from a hidden balance");
   const attacks = measured.attacks;
   const refused = attacks.filter((a) => a.refused).length;
 
@@ -128,7 +132,7 @@ export default function Landing() {
         lead="Hushfold keeps each asset in an OpenZeppelin Confidential Token. Your wallet decrypts the numbers; the ledger holds encrypted commitments and checks a proof for every move."
       >
         <div className="mt-12">
-          <BigNumber />
+          <BigNumber tx={sendTx} />
         </div>
         <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
           {ASSETS.map((a) => (
@@ -177,10 +181,11 @@ export default function Landing() {
       </Section>
 
       {/* 5. Receive */}
-      <Section id="receive" title="Receive from anyone, on any chain." lead="The person paying you needs nothing new. Hushfold's inbox contract takes the payment and seals it into your balance in the same transaction.">
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <Section id="receive" title="Hide what you hold, or have it arrive hidden." lead="Move your own money in with one click, or let people pay you straight into your hidden balance. The person paying needs nothing new.">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[
-            ["From any Stellar wallet", "USDC, EURC or XLM sent to your address through the inbox lands in your confidential balance. Fee 0.25%."],
+            ["Hide what you already hold", "USDC, EURC or XLM in your normal Stellar balance moves into your hidden balance in one click. The amount moved in is public; your balance after it is not."],
+            ["Paid straight into it", "A payer sends USDC, EURC or XLM to your address through Hushfold's inbox contract, and it lands in your hidden balance in the same transaction. Fee 0.25%."],
             ["From another chain", "USDC burned with Circle CCTP on another chain is minted on Stellar and sealed by the same inbox. Tested from Arc testnet."],
             ["Before you sign up", "Someone can pay you before you have used Hushfold. The inbox holds it; once you join you move it in, or take it out as plain tokens."],
             ["With an invoice", "Share an invoice id instead of your address. The payment goes to a shared pool, so the payer's transaction never names you; the pool then pays you by confidential transfer."],
@@ -205,7 +210,7 @@ export default function Landing() {
             <div className="mt-6 rounded-2xl bg-paper p-5 text-sm text-ink">
               <div className="flex justify-between">
                 <span className="font-medium">Receipt verified</span>
-                <TxLink tx="c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0" />
+                <TxLink tx={sendTx} />
               </div>
               <p className="mt-2">
                 <span className="font-mono">{acc ? short(acc.payer) : "payer"}</span> sent <span className="num font-mono font-medium">1.2345678 XLM</span> to{" "}

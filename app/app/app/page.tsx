@@ -36,6 +36,7 @@ function Dashboard() {
   const [sendTo, setSendTo] = useState("");
   const [sendAmt, setSendAmt] = useState("");
   const [wdAmt, setWdAmt] = useState("");
+  const [depAmt, setDepAmt] = useState("");
   const [last, setLast] = useState<{ label: string; hash: string } | null>(null);
   const [activity, setActivity] = useState<Activity[] | null>(null);
   const [reveal, setReveal] = useState(false);
@@ -126,7 +127,25 @@ function Dashboard() {
       )}
 
       {view.registered && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <Card title="Hide money" subtitle={`From your public ${code} balance into your hidden one.`}>
+            <div className="space-y-3">
+              <Field label={`Amount (${code})`} value={depAmt} onChange={setDepAmt} placeholder="10.00" />
+              <Button
+                disabled={busy || !depAmt || view.publicBalance === null}
+                onClick={() =>
+                  void run("Hiding…", async (w) => {
+                    const r = await w.deposit(parseUsdc(depAmt));
+                    setLast({ label: "Hidden and spendable", hash: r.merge });
+                    setDepAmt("");
+                  })
+                }
+              >
+                Hide
+              </Button>
+              <p className="text-xs text-mist">The amount you move in is public; your balance after it is not.</p>
+            </div>
+          </Card>
           <Card title="Send privately" subtitle="To another registered account. The amount is hidden on chain.">
             <div className="space-y-3">
               <Field label="To" value={sendTo} onChange={setSendTo} placeholder="G…" mono />
@@ -202,7 +221,7 @@ function Dashboard() {
             {activity.slice(0, 30).map((a) => (
               <li key={a.txHash + a.kind} className="flex items-center justify-between gap-3 py-2">
                 <span>
-                  {label(a, asset.inbox)} {a.counterparty && <AddrLink address={a.counterparty} />}
+                  {label(a, asset.inbox, view.address)} {a.counterparty && a.counterparty !== view.address && <AddrLink address={a.counterparty} />}
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="num font-mono text-sm">
@@ -219,14 +238,14 @@ function Dashboard() {
   );
 }
 
-function label(a: Activity, inbox: string): string {
+function label(a: Activity, inbox: string, me?: string): string {
   switch (a.kind) {
     case "received":
       return "Received privately from";
     case "sent":
       return "Sent privately to";
     case "deposit":
-      return a.counterparty === inbox ? "Paid in through the inbox" : "Deposit from";
+      return a.counterparty === inbox ? "Paid in through the inbox" : a.counterparty === me ? "Hidden from your public balance" : "Deposit from";
     case "withdraw":
       return "Withdrew to";
     case "register":

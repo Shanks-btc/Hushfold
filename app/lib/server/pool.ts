@@ -363,7 +363,7 @@ export async function settle(id: string, txHash?: string) {
 /** The daily backstop: every inbox's new InvoicePaid events, then every due payout. */
 export async function sweep() {
   const s = getStore();
-  const report: Record<string, { recognised: number; due: number }> = {};
+  const report: Record<string, { recognised: number; due: number; poolSynced: boolean }> = {};
   for (const asset of d.assets) {
     const since = Number((await s.get(`cursor:${asset.inbox}`)) ?? asset.deployedAtLedger);
     const { events, latest } = await invoiceEvents(asset, since);
@@ -373,8 +373,19 @@ export async function sweep() {
       if (inv && (await applyPaid(inv, ev, asset.code))) recognised++;
     }
     await s.set(`cursor:${asset.inbox}`, String(latest - 1));
+    // Keep the pool's own balance state current even when nothing is due: its
+    // saved position must stay inside the RPC's ~7-day event window.
+    let synced = true;
+    if (process.env.POOL_SECRET) {
+      try {
+        await rail(asset.code).engine.sync();
+      } catch (e) {
+        synced = false;
+        log(`${asset.code}: pool sync failed:`, e instanceof Error ? e.message : e);
+      }
+    }
     await payout(asset.code);
-    report[asset.code] = { recognised, due: (await s.smembers(`due:${asset.code}`)).length };
+    report[asset.code] = { recognised, due: (await s.smembers(`due:${asset.code}`)).length, poolSynced: synced };
   }
   return report;
 }
