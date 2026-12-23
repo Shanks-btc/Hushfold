@@ -275,7 +275,7 @@ account `GBYSX6KYXQO7HWGKJQ55G4RYHGIX5PCB27UAN6JAP7RAZM5NFVQBEAKJ`.
 
 ## Run it yourself
 
-Rust 1.97 with the `wasm32v1-none` target, the
+Rust 1.97.0 (pinned in `rust-toolchain.toml`) with the `wasm32v1-none` target, the
 [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30, Node 22.
 
 ```sh
