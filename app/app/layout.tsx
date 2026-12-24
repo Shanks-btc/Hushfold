@@ -4,7 +4,7 @@ import { WalletProvider } from "@/components/wallet-context";
 import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: "Hushfold: the confidential wallet for Stellar",
+  title: "Hushfold: private payments and balances on Stellar",
   description: "Hushfold is a confidential wallet for Stellar: it hides your balances and payment amounts from everyone except you and your accountant.",
 };
 

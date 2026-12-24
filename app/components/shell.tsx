@@ -107,7 +107,8 @@ function AppShell({ children }: { path: string; children: ReactNode }) {
       ) : (
         <section className="mt-6 rounded-3xl border border-line bg-surface p-6 text-center">
           <h1 className="text-xl font-medium text-white">Open your confidential wallet</h1>
-          <p className="mt-2 text-sm text-mist">Use Freighter, or a test account made in this browser. Testnet only, and you need no XLM: Hushfold pays the network fees.</p>
+          <p className="mt-1 font-mono text-sm text-signal">Private payments and balances on Stellar.</p>
+          <p className="mt-3 text-sm text-mist">Use Freighter, or a test account made in this browser. Testnet only, and you need no XLM: Hushfold pays the network fees.</p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button disabled={busy} onClick={() => void connect("test")}>
               Use a test account

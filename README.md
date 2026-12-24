@@ -1,5 +1,7 @@
 # Hushfold
 
+*Private payments and balances on Stellar.*
+
 [![test](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml/badge.svg)](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml)
 
 **Hushfold is a confidential wallet for Stellar: it hides your balances and payment amounts from everyone except you and your accountant.**
