@@ -15,6 +15,7 @@ const LANDING_NAV = [
   { href: "/#send", label: "Send" },
   { href: "/#prove", label: "Prove" },
   { href: "/#checked", label: "Checked" },
+  { href: "/docs", label: "Docs" },
 ];
 
 function Mark() {
@@ -41,7 +42,7 @@ function Logo() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  if (path === "/") {
+  if (path === "/" || path === "/docs") {
     return (
       <div className="grain min-h-screen">
         <header className="sticky top-0 z-20 border-b border-white/5 bg-night/80 backdrop-blur">
@@ -63,6 +64,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <footer className="mx-auto mt-16 flex max-w-7xl flex-col gap-3 border-t border-line px-5 py-8 text-sm text-mist sm:flex-row sm:justify-between">
           <span>Hushfold, the confidential wallet for Stellar. Live on testnet.</span>
           <span>
+            <a className="link-u mr-4 text-fog hover:text-white" href="/docs">
+              Docs
+            </a>
             Built for Stellar Hacks: Full Orbit.{" "}
             <a className="link-u text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">
               Source on GitHub
@@ -112,6 +116,9 @@ function AppShell({ children }: { path: string; children: ReactNode }) {
               Connect Freighter
             </Button>
           </div>
+          <a href="/docs" className="link-u mt-5 inline-block text-sm text-mist hover:text-white">
+            Read the docs
+          </a>
         </section>
       )}
       <div className="mt-5 space-y-2" aria-live="polite">
@@ -134,7 +141,7 @@ function HelpMenu() {
       </summary>
       <div className="absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-raised p-1 text-left text-sm shadow-xl">
         {[
-          ["/", "How Hushfold works"],
+          ["/docs", "How Hushfold works"],
           ["/auditor", "For businesses: your auditor key"],
           ["/prove", "Check a receipt someone sent you"],
           ["https://github.com/Shanks-btc/Hushfold#judges-start-here", "Judges start here"],

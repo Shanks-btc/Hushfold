@@ -16,7 +16,7 @@ four steps:
 | **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made in your browser, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
 | **4. Prove** | Show one payment to one person with a receipt. Your accountant reads your books with your own auditor key | Nothing more |
 
-**Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
+**Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Docs:** [hushfold.vercel.app/docs](https://hushfold.vercel.app/docs) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
 
 **What that looks like:** we made 50 confidential payments on Stellar testnet
 with random amounts and searched everything the network stores about each one.
