@@ -7,9 +7,10 @@ const TX = "https://stellar.expert/explorer/testnet/tx/";
 const REPO = "https://github.com/Shanks-btc/Hushfold";
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-function Section({ id, title, lead, children, className = "" }: { id?: string; title: string; lead?: string; children?: React.ReactNode; className?: string }) {
+function Section({ id, step, title, lead, children, className = "" }: { id?: string; step?: string; title: string; lead?: string; children?: React.ReactNode; className?: string }) {
   return (
     <section id={id} className={`scroll-mt-24 border-t border-line py-20 sm:py-28 ${className}`}>
+      {step && <p className="mb-4 font-mono text-sm text-signal">{step}</p>}
       <h2 className="max-w-3xl text-3xl font-light tracking-tight text-white sm:text-4xl">{title}</h2>
       {lead && <p className="mt-4 max-w-2xl text-lg text-fog">{lead}</p>}
       {children}
@@ -51,10 +52,10 @@ export default function Landing() {
       <section className="grid items-center gap-14 pb-24 pt-16 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
         <div>
           <h1 className="anim-rise text-[2.5rem] font-light leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
-            A confidential token wallet for Stellar.
+            The confidential wallet for Stellar.
           </h1>
           <p className="mt-7 max-w-xl text-lg text-fog">
-            Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.
+            Hushfold hides your balances and payment amounts from everyone except you and your accountant.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/app" className="press rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">
@@ -64,7 +65,23 @@ export default function Landing() {
               Judges start here
             </a>
           </div>
-          <p className="mt-6 text-sm text-mist">Live on Stellar testnet. No extension needed: the wallet can make you a funded test account.</p>
+          <ol className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+            {[
+              ["Hold", "sealed balances", "#hold"],
+              ["Receive", "straight into them", "#receive"],
+              ["Send", "amount hidden", "#send"],
+              ["Prove", "one payment", "#prove"],
+            ].map(([verb, what, href], i) => (
+              <li key={verb}>
+                <a href={href} className="group block border-t border-line pt-3 transition-colors duration-200 hover:border-signal">
+                  <span className="font-mono text-xs text-signal">0{i + 1}</span>
+                  <span className="mt-1 block font-medium text-white">{verb}</span>
+                  <span className="block text-sm text-mist group-hover:text-fog">{what}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 text-sm text-mist">Live on Stellar testnet. No extension and no XLM needed: the wallet can make you a test account, and Hushfold pays the network fees.</p>
         </div>
         <div className="flex justify-center lg:justify-end">
           <HeroWallet />
@@ -142,16 +159,26 @@ export default function Landing() {
         </div>
       </Section>
 
-      {/* 3. Sealed balance */}
+      {/* 3. Hold */}
       <Section
-        id="sealed"
+        id="hold"
+        step="01  Hold"
         title="Your balance, sealed."
-        lead="Hushfold keeps each asset in an OpenZeppelin Confidential Token. Your wallet decrypts the numbers; the ledger holds encrypted commitments and checks a proof for every move."
+        lead="Hushfold keeps USDC, EURC and XLM in confidential balances (OpenZeppelin Confidential Tokens). Your wallet decrypts the numbers; the ledger holds encrypted commitments and checks a proof for every move."
       >
         <div className="mt-12">
           <BigNumber tx={sendTx} />
         </div>
-        <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+        <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+          <div className="lift rounded-2xl border border-line bg-surface p-6">
+            <h3 className="font-medium text-white">Hide what you already hold</h3>
+            <p className="mt-2 text-sm text-fog">
+              USDC, EURC or XLM in your normal Stellar balance moves into your sealed balance in one click. The amount moved in is public; your
+              balance after it is not.
+            </p>
+          </div>
+          <div>
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
           {ASSETS.map((a) => (
             <div key={a.code} className="bg-night p-6 transition-colors duration-300 hover:bg-surface">
               <div className="flex items-baseline justify-between">
@@ -167,16 +194,44 @@ export default function Landing() {
             </div>
           ))}
         </div>
+          </div>
+        </div>
       </Section>
 
-      {/* 4. Keys */}
-      <Section id="keys" title="Your keys never leave this browser." lead="There is no Hushfold account. Only you, and the auditor you choose, can read your balance.">
+      {/* 4. Receive */}
+      <Section
+        id="receive"
+        step="02  Receive"
+        title="Get paid straight into it."
+        lead="People pay you the way they always pay on Stellar, and the money lands sealed. The person paying needs nothing new."
+      >
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          {[
+            ["To your address", "A payer sends USDC, EURC or XLM through Hushfold's inbox contract, and it lands in your sealed balance in the same transaction. Fee 0.25%."],
+            ["From another chain", "USDC burned with Circle CCTP on another chain is minted on Stellar and sealed by the same inbox, in one Stellar transaction. Tested from Arc testnet."],
+            ["Before you sign up", "Someone can pay you before you have used Hushfold. The inbox holds it; once you join you move it in, or take it out as plain tokens."],
+            ["With an invoice", "Share an invoice id instead of your address. The payer's transaction never names you; Hushfold's invoice service pays you by confidential transfer, about 15 seconds later."],
+          ].map(([t, d]) => (
+            <div key={t} className="lift rounded-2xl border border-line bg-surface p-6">
+              <h3 className="font-medium text-white">{t}</h3>
+              <p className="mt-2 text-sm text-fog">{d}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* 5. Send */}
+      <Section
+        id="send"
+        step="03  Send"
+        title="Send without showing the amount."
+        lead="Every send is proved in your browser and checked on chain. Your keys never leave this browser, and Hushfold pays the network fee."
+      >
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1.1fr]">
           <dl>
-            <Fact k="Your confidential keys" v="made from your wallet's signature" />
-            <Fact k="Every proof" v="made in your browser" />
-            <Fact k="Registering" v="4.9 s, proof included" />
-            <Fact k="Sending privately" v="8.5 s, proof included" />
+            <Fact k="Send privately" v="8.5 s, proof included" />
+            <Fact k="Pay an invoice from your sealed balance" v="names no one" />
+            <Fact k="Withdraw to your public balance" v="the amount out is public, what is left is not" />
             <Fact k="XLM needed for fees" v="none: Hushfold pays them" />
             <Fact k="Keys held by this site" v="none" />
           </dl>
@@ -184,7 +239,7 @@ export default function Landing() {
             {[
               ["Sign once", "Your wallet signs a fixed message. Your confidential keys are derived from it, so the same wallet always opens the same balance."],
               ["Prove locally", "Each send or withdrawal builds a proof in your browser that the move is valid, without revealing the amount."],
-              ["The chain checks", "The confidential token's on-chain verifier accepts the proof and updates the encrypted balances."],
+              ["The chain checks", "The confidential token's on-chain verifier accepts the proof and updates the sealed balances. Hushfold's sponsor pays the fee."],
             ].map(([t, d], i) => (
               <li key={t} className="lift flex gap-5 rounded-2xl border border-line p-5">
                 <span className="num font-mono text-sm text-signal">0{i + 1}</span>
@@ -198,26 +253,8 @@ export default function Landing() {
         </div>
       </Section>
 
-      {/* 5. Receive */}
-      <Section id="receive" title="Hide what you hold, or have it arrive hidden." lead="Move your own money in with one click, or let people pay you straight into your hidden balance. The person paying needs nothing new.">
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[
-            ["Hide what you already hold", "USDC, EURC or XLM in your normal Stellar balance moves into your hidden balance in one click. The amount moved in is public; your balance after it is not."],
-            ["Paid straight into it", "A payer sends USDC, EURC or XLM to your address through Hushfold's inbox contract, and it lands in your hidden balance in the same transaction. Fee 0.25%."],
-            ["From another chain", "USDC burned with Circle CCTP on another chain is minted on Stellar and sealed by the same inbox. Tested from Arc testnet."],
-            ["Before you sign up", "Someone can pay you before you have used Hushfold. The inbox holds it; once you join you move it in, or take it out as plain tokens."],
-            ["With an invoice", "Share an invoice id instead of your address. The payment goes to a shared pool, so the payer's transaction never names you; the pool then pays you by confidential transfer."],
-          ].map(([t, d]) => (
-            <div key={t} className="lift rounded-2xl border border-line bg-surface p-6">
-              <h3 className="font-medium text-white">{t}</h3>
-              <p className="mt-2 text-sm text-fog">{d}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
       {/* 6. Prove */}
-      <Section id="prove" title="Show one payment. Nothing else." lead="Privacy that still answers to the people who need to check.">
+      <Section id="prove" step="04  Prove" title="Show one payment. Nothing else." lead="Privacy that still answers to the people who need to check.">
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
           <div className="lift rounded-3xl border border-line p-7">
             <h3 className="text-xl font-light text-white">A receipt for one payment</h3>

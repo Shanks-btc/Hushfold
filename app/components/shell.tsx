@@ -17,9 +17,9 @@ const NAV = [
 ];
 
 const LANDING_NAV = [
-  { href: "/#sealed", label: "Balance" },
-  { href: "/#keys", label: "Keys" },
+  { href: "/#hold", label: "Hold" },
   { href: "/#receive", label: "Receive" },
+  { href: "/#send", label: "Send" },
   { href: "/#prove", label: "Prove" },
   { href: "/#checked", label: "Checked" },
 ];
@@ -68,7 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         <main className="mx-auto max-w-7xl px-5">{children}</main>
         <footer className="mx-auto mt-16 flex max-w-7xl flex-col gap-3 border-t border-line px-5 py-8 text-sm text-mist sm:flex-row sm:justify-between">
-          <span>Hushfold, a confidential token wallet on Stellar testnet.</span>
+          <span>Hushfold, the confidential wallet for Stellar. Live on testnet.</span>
           <span>
             Built for Stellar Hacks: Full Orbit.{" "}
             <a className="link-u text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">

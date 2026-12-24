@@ -135,7 +135,7 @@ function Dashboard() {
 
       {view.registered && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Card title="Hide money" subtitle={`From your public ${code} balance into your hidden one.`}>
+          <Card title="Hide money" subtitle={`From your public ${code} balance into your sealed one.`}>
             <div className="space-y-3">
               <Field label={`Amount (${code})`} value={depAmt} onChange={setDepAmt} placeholder="10.00" />
               <Button

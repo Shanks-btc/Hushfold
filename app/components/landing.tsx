@@ -10,7 +10,7 @@ function Sealed({ w = "6em", className = "" }: { w?: string; className?: string 
 
 function ViewSwitch({ chain, setChain }: { chain: boolean; setChain: (v: boolean) => void }) {
   return (
-    <div className="relative grid shrink-0 grid-cols-2 rounded-full border border-white/10 bg-black/30 p-0.5 text-xs" role="radiogroup" aria-label="Whose view">
+    <div className="relative inline-grid shrink-0 grid-cols-2 rounded-full border border-white/10 bg-black/30 p-0.5 text-xs" role="radiogroup" aria-label="Whose view">
       <span
         aria-hidden
         className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-paper transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${chain ? "translate-x-full" : ""}`}

@@ -2,15 +2,19 @@
 
 [![test](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml/badge.svg)](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml)
 
-**Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.**
+**Hushfold is a confidential wallet for Stellar: it hides your balances and payment amounts from everyone except you and your accountant.**
 
 Every Stellar balance is public: anyone who knows your address can read what
-you hold and every payment you receive. Hushfold is a wallet that keeps USDC,
-EURC and XLM in **confidential balances** (OpenZeppelin Confidential Tokens)
-that only you, and the auditor you choose, can read. You send and withdraw
-with proofs made in your browser, and prove one payment to one person without
-showing the rest. Anyone can pay into it, from Stellar or, for USDC, from
-another chain through Circle CCTP, even before you have signed up.
+you hold and every payment you receive. In Hushfold your money stays
+**sealed**, and you choose who sees what. The wallet follows your money in
+four steps:
+
+| | What you do | What the chain shows |
+|---|---|---|
+| **1. Hold** | Keep USDC, EURC and XLM in sealed balances. Hide what you already hold in one click | Encrypted commitments, never your balance |
+| **2. Receive** | Get paid to your address, from another chain (Circle CCTP), before you have signed up, or by an invoice that does not name you | The payment going in; nothing after it |
+| **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made in your browser, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
+| **4. Prove** | Show one payment to one person with a receipt. Your accountant reads your books with your own auditor key | Nothing more |
 
 **Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
 
@@ -24,7 +28,7 @@ one payment, has run on the deployed contracts:
 
 Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
 
-![Hushfold landing page: a real testnet invoice, paid from a hidden balance](docs/screenshots/landing.png)
+![Hushfold landing page: the confidential wallet for Stellar](docs/screenshots/landing.png)
 
 ## Judges: start here
 
@@ -42,7 +46,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
 
 | Judged on | Where to see it |
 |---|---|
-| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The live site runs register, pay, private send and withdraw with proofs made in the browser ([live run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)) |
+| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), and hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)) |
 | **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business picks its own auditor key, so its accountant can read its books and no one else can |
 | **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [24 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
@@ -93,16 +97,27 @@ Measured on Stellar mainnet, read-only, by `scripts/market-sample.mjs` ([`market
 Each of those payers can open the account it paid and read every other payment, payer and amount. These collecting accounts include businesses, exchanges and payment services.
 <!-- market:end -->
 
-## What it does
+## How the wallet works: Hold, Receive, Send, Prove
+
+Under the wallet: OpenZeppelin Confidential Tokens keep each asset's
+balances encrypted on chain; Hushfold's inbox contract (one per asset,
+`contracts/hushfold-inbox`) seals incoming payments; two small services on
+Vercel pay invoices and network fees.
+
+### 1. Hold: your balance, sealed
+
+Balances are encrypted commitments. Your wallet derives your confidential keys
+from your wallet's signature and decrypts the numbers in your browser; there
+is no Hushfold account and the site holds no keys.
 
 **Hide what you already hold.** USDC, EURC or XLM in your normal Stellar
-balance moves into your hidden balance in one click (a deposit into the
+balance moves into your sealed balance in one click (a deposit into the
 confidential token, then a merge). The amount moved in is public; the balance
 after it is not.
 
-**Or have it arrive hidden: one inbox per asset** (`contracts/hushfold-inbox`):
+### 2. Receive: paid straight into it
 
-- **From Stellar.** `pay(from, to, amount)` takes USDC, EURC or XLM and
+- **To your address.** `pay(from, to, amount)` takes USDC, EURC or XLM and
   deposits it into the recipient's confidential balance in the same
   transaction. Fee 0.25%, capped at 1% by the contract.
 - **From another chain (USDC).** The sender burns USDC with Circle CCTP V2,
@@ -110,24 +125,30 @@ after it is not.
   mints and deposits in one Stellar transaction. Tested from Arc testnet on
   today's USDC inbox: 0.5 USDC burned on Arc, 0.49875 USDC decrypted by the
   recipient on Stellar ([`8d3e6557`](https://stellar.expert/explorer/testnet/tx/8d3e655799fd4b1ef7f9e6994ea6edcf5a14b6ff281be491a8b992f1e11e4db8)).
+- **Before you sign up.** The inbox holds the payment. Once you register,
+  anyone can `claim` it into your confidential balance, or you can
+  `withdraw_pending` it as plain tokens.
+- **With an invoice that names no one.** `pay_invoice(from, invoice, amount)`
+  pays an opaque invoice id to a shared pool account, and the invoice service
+  pays the business by confidential transfer. The payer's transaction never
+  names the business (the payout does name it as recipient, with the amount
+  hidden).
 
-**Paying someone who has not signed up.** The inbox holds the payment. Once
-they register, anyone can `claim` it into their confidential balance, or they
-can `withdraw_pending` it as plain tokens.
-
-**Invoices that name no one.** `pay_invoice(from, invoice, amount)` pays an
-opaque invoice id to a shared pool account; the invoice service pays the
-business by confidential transfer. The payer's transaction never names the
-business (the payout does name it as recipient, with the amount hidden). Paid
-from a hidden balance, the chain shows only "this account paid the pool".
-
-**The invoice service runs as Vercel functions** (`app/lib/server/pool.ts`,
+The invoice service runs as Vercel functions (`app/lib/server/pool.ts`,
 `app/app/api/`). It does not poll: right after paying, the payer's app tells it
 which transaction paid; it checks that transaction on chain and pays the
 business at once (15 s from payment to payout in the proof run). The business's
 invoice page asks again when it opens, and a daily job sweeps anything left.
 Invoices and the pool's own confidential balance state live in a Redis store
 (Upstash); a lock lets only one payout per asset run at a time.
+
+### 3. Send: the amount stays hidden
+
+**Send privately** to another member, **pay an invoice from your sealed
+balance** (the chain shows only "this account paid the pool"), or **withdraw**
+to your public balance (the amount out is public, what is left is not). Each
+one is proved in your browser and checked by the confidential token's on-chain
+verifier.
 
 **No XLM needed: Hushfold pays the network fee** (`app/lib/server/sponsor.ts`).
 You sign your transaction as usual; the app sends it to `/api/sponsor`, which
@@ -141,17 +162,25 @@ run, such an account registered, was paid 2 XLM, and sent privately with
 0 XLM before and after. If the sponsor refuses, the wallet sends the
 transaction itself and you pay the fee as before.
 
-**Private sends, withdrawals, receipts, auditors.** Send to another member
-with the amount hidden; withdraw to a public balance; prove one payment's
-amount to one person with a receipt they check without an account; each
-business registers its own auditor key.
+### 4. Prove: one payment, nothing else
 
-| Step | Public | Hidden |
+**A receipt for one payment.** A client or tax office makes a request; you
+answer with a receipt that proves one payment's amount to them alone. They
+check it without an account (`/prove`); your balance and other payments stay
+sealed. A receipt with one character changed is refused.
+
+**Your auditor, your key.** Each business registers its own auditor key
+(`/auditor`) and picks it when it registers. Its accountant reads its books
+with that key; Hushfold, other businesses and the public cannot.
+
+### What is public and what is sealed
+
+| Step | Public | Sealed |
 |---|---|---|
 | Hide your own money | account and amount moved in | the balance after it |
 | Pay an account from a public balance | payer, recipient, amount of this payment | the recipient's balance and everything after |
 | Pay an invoice from a public balance | payer, amount paid in, invoice id | which business, how much the pool paid it |
-| Pay an invoice from a hidden balance | that the payer paid the pool | amount, invoice, business |
+| Pay an invoice from a sealed balance | that the payer paid the pool | amount, invoice, business |
 | Send privately | sender and recipient | amount, both balances |
 | Withdraw | account and amount | the balance left |
 
@@ -164,10 +193,10 @@ below was run on testnet; the full run, with transactions, is in
 ```sh
 cd operator && npm install
 npm run hushfold -- new                          # testnet account, funded, USDC/EURC trustlines
-npm run hushfold -- register --asset XLM         # open a hidden balance (proof made locally)
+npm run hushfold -- register --asset XLM         # open a sealed balance (proof made locally)
 npm run hushfold -- hide 20 --asset XLM          # public -> hidden, spendable at once
 npm run hushfold -- send G... 3.5 --asset XLM    # private send: amount hidden on chain
-npm run hushfold -- balance                      # public and hidden balances, decrypted here
+npm run hushfold -- balance                      # public and sealed balances, decrypted here
 npm run hushfold -- withdraw 1 --asset XLM       # hidden -> public
 npm run hushfold -- pay G... 2 --asset XLM       # pay anyone through the inbox
 npm run hushfold -- request                      # (verifier) ask for a receipt

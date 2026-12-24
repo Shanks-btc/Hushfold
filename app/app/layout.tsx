@@ -4,8 +4,8 @@ import { WalletProvider } from "@/components/wallet-context";
 import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: "Hushfold",
-  description: "Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.",
+  title: "Hushfold: the confidential wallet for Stellar",
+  description: "Hushfold is a confidential wallet for Stellar: it hides your balances and payment amounts from everyone except you and your accountant.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -145,7 +145,7 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
           <Note tone="warn">Your account has no {code} trustline yet. Add one on the Balance page, then get test {code} from faucet.circle.com.</Note>
         ) : hidden && parsed !== null && parsed > view.spendable ? (
           <Note tone="warn">
-            Your spendable hidden balance is {fmt(view.spendable)} {code}.{view.receiving > 0n ? " Make received funds spendable on the Balance page first." : ""}
+            Your spendable sealed balance is {fmt(view.spendable)} {code}.{view.receiving > 0n ? " Make received funds spendable on the Balance page first." : ""}
           </Note>
         ) : (
           <Button
