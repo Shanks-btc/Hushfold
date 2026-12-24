@@ -206,3 +206,19 @@ fed the cross-chain attacks in `bench/results/attacks-2026-12-23T23-37-54-609Z.j
 forged recipient (#13), made-up attestation (#13), forwarder front-run then
 honest relay (recovered, `453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61`),
 replay (#12).
+
+## Fee sponsor on the live site (2026-12-24)
+
+On https://hushfold.vercel.app, the December 22 test account `GD7BBVPP74ONCPYXCDZFII4TGVSE7K34ZBK5FNAYH3R447RYXQDJTP7E`
+hid 1 XLM from its public balance. Both transactions were signed by the account and
+fee-bumped by the Hushfold sponsor `GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7`
+(Horizon `fee_account`):
+
+| Step | Transaction | Fee paid by sponsor |
+|---|---|---|
+| Deposit 1 XLM into the hidden balance | [`9ad8b877`](https://stellar.expert/explorer/testnet/tx/9ad8b877cdd4639beb1e52d2d64b1ec9995c26a6ccf03a9e4ffc2ebfac0c93f4) | 0.0027736 XLM |
+| Make it spendable (merge) | [`996723df`](https://stellar.expert/explorer/testnet/tx/996723df8d151c0a6fddb7c4b7609628d56b95e303daf1c100324be584e4426e) | 0.0004314 XLM |
+
+The account's public XLM went from 9,979.4212807 to 9,978.4212807: exactly the
+1 XLM hidden, nothing for fees. The proof run's step 12 shows the same with an
+account that holds 0 XLM throughout.
