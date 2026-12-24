@@ -233,3 +233,25 @@ the attack scripts were pointed at the live API (`https://hushfold.vercel.app/ap
 | `POOL_URL=https://hushfold.vercel.app/api npm run proof` | 12 of 12 steps; both invoices paid out by the live invoice service 16 s after payment; the 0-XLM account's fees paid by the live sponsor | [`proof-XLM-2026-12-24T13-08-16-927Z.json`](../bench/results/proof-XLM-2026-12-24T13-08-16-927Z.json) (an earlier identical run, 13:04, was replaced so the file records the service address) |
 | `POOL_SERVICE_URL=https://hushfold.vercel.app/api npm run attack` | 9 of 9 refused (contracts and the live invoice service) | [`attacks-2026-12-24T13-05-00-199Z.json`](../bench/results/attacks-2026-12-24T13-05-00-199Z.json) |
 | `POOL_SERVICE_URL=https://hushfold.vercel.app/api npm run attack:sponsor` | 11 of 11 refused (the live fee sponsor) | [`attacks-2026-12-24T13-05-18-628Z.json`](../bench/results/attacks-2026-12-24T13-05-18-628Z.json) |
+
+## Every action through the live wallet screens (2026-12-24)
+
+A browser test (`e2e/wallet_e2e.py`, kept outside the repository) drove two fresh
+test accounts through the one-column wallet on https://hushfold.vercel.app,
+at desktop width, with proofs made in the browser. Every fee below was paid
+by the Hushfold sponsor (Horizon `fee_account`).
+
+| Who | Action | Transaction |
+|---|---|---|
+| Payer | Register (XLM) | [`849919e5`](https://stellar.expert/explorer/testnet/tx/849919e5d8e70d94caf5ed98136db5477fc9eb3af2fd7893501a9d6ddaadb627) |
+| Payer | Hide 5 XLM | [`84cb81b3`](https://stellar.expert/explorer/testnet/tx/84cb81b3ac115d357236ab26e7cf922a540e7f7a00891bca257b172c563be480) |
+| Payer | Send 1 XLM privately to the business | [`e61070c8`](https://stellar.expert/explorer/testnet/tx/e61070c87cbdab3f33c369b84dd658a950082b14a3c7a6e5faa2cbe3788bbe98) |
+| Payer | Pay the business's 1 XLM invoice from the sealed balance | [`b54cf8ff`](https://stellar.expert/explorer/testnet/tx/b54cf8ff146b6c0133b3f232214f8cf5861b4237beedd00bf5b31529912ae8ba) |
+| Payer | Withdraw 0.5 XLM | [`64693c59`](https://stellar.expert/explorer/testnet/tx/64693c594096fa0f3fed16bff5df07eb59ade703aa159fe72b37794dc9e60a89) |
+| Business | Register | [`e9e97e30`](https://stellar.expert/explorer/testnet/tx/e9e97e301fd6bc3dd027f376ed8163a31dd9c4df3beaf82b6b4337e5b86f3f8f) |
+
+The business made a receipt request, the payer answered with a receipt, and the
+business's screen showed "Verified: … sent 1 XLM in transaction b54cf8…". The
+invoice service marked the invoice paid out, and the business's sealed balance
+read 1.9975 XLM (1 from the private send, 0.9975 from the invoice after the
+0.25% fee).
