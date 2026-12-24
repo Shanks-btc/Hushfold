@@ -1,0 +1,75 @@
+{
+ "ranAt": "2026-12-24T13:05:18.628Z",
+ "network": "testnet",
+ "kind": "fee sponsor",
+ "sponsor": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+ "attacker": "GA7UIB2JZCSMESAM2EAXHX3NU3XHEY4SY5D43J3C3QQINGSPGOXJ3QHO",
+ "results": [
+  {
+   "attack": "Get a plain XLM payment sponsored",
+   "how": "a signed classic payment, not a Hushfold contract call",
+   "refused": true,
+   "evidence": "refused (400): only Hushfold contract calls are sponsored"
+  },
+  {
+   "attack": "Get another contract's call sponsored",
+   "how": "a call to the native XLM token contract",
+   "refused": true,
+   "evidence": "refused (400): contract CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC is not a Hushfold contract"
+  },
+  {
+   "attack": "Get an inbox admin call sponsored",
+   "how": "inbox.set_fee, a Hushfold contract but not a sponsored function",
+   "refused": true,
+   "evidence": "refused (400): set_fee is not a sponsored function"
+  },
+  {
+   "attack": "Make the sponsor pay a huge fee",
+   "how": "an allowed call (merge) asking for a 5 XLM fee",
+   "refused": true,
+   "evidence": "refused (400): fee 50000000 is over the sponsored limit of 2000000 stroops"
+  },
+  {
+   "attack": "Make the sponsor the transaction's source",
+   "how": "an allowed call whose transaction source is the sponsor account",
+   "refused": true,
+   "evidence": "refused (400): the sponsor cannot be the transaction source"
+  },
+  {
+   "attack": "Run the operation as the sponsor",
+   "how": "the attacker's transaction, with the operation's source set to the sponsor",
+   "refused": true,
+   "evidence": "refused (400): the operation must act for the transaction source"
+  },
+  {
+   "attack": "Sneak a second operation in",
+   "how": "two allowed calls in one transaction",
+   "refused": true,
+   "evidence": "refused (400): exactly one operation is sponsored"
+  },
+  {
+   "attack": "Get an unsigned transaction sponsored",
+   "how": "an allowed call nobody signed",
+   "refused": true,
+   "evidence": "refused (400): sign the transaction before asking for a sponsor"
+  },
+  {
+   "attack": "Send a fee bump for re-wrapping",
+   "how": "a fee-bump transaction instead of an inner one",
+   "refused": true,
+   "evidence": "refused (400): xdr is not a signed transaction (fee bumps are not accepted)"
+  },
+  {
+   "attack": "Use more than the daily sponsored allowance",
+   "how": "the same account asks again and again",
+   "refused": true,
+   "evidence": "sponsored 40 times, then refused (429): this account used its sponsored transactions for today"
+  },
+  {
+   "attack": "Open an account that already exists",
+   "how": "ask the service to open (and fund the reserve of) an existing account",
+   "refused": true,
+   "evidence": "refused (409): this account already exists"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "ranAt": "2026-12-24T13:05:00.199Z",
+ "network": "testnet",
+ "attacker": "GCZ7AHEIDOKD2GITZGVZDRX2B22EA7Y4CNWSZOOQJTR3JLRWQHQVJ7QU",
+ "victim": "GDCNHP22N3XDRECMTCJYNKIMGWOXETB2MJIFWQHZCXOLIKTBAXGIUVRZ",
+ "results": [
+  {
+   "attack": "Pay out of someone else's account",
+   "how": "attacker signs inbox.pay(from = another account, to = attacker, 1 XLM)",
+   "refused": true,
+   "evidence": "refused: failed on chain (tx a56b84abb2b9d2f45263422b03a1e33df9c96a0e968054d464ba426eb2a42e6e)",
+   "tx": "a56b84abb2b9d2f45263422b03a1e33df9c96a0e968054d464ba426eb2a42e6e"
+  },
+  {
+   "attack": "Take a payment that is waiting for someone else",
+   "how": "attacker signs inbox.withdraw_pending(recipient = victim, to = attacker)",
+   "refused": true,
+   "evidence": "refused: failed on chain (tx 1faa61ae09de26f0b000fb6e166ecc8e5f220de9f17b6f15e0a8f286a9a14043); victim's pending 4987500 -> 4987500",
+   "tx": "1faa61ae09de26f0b000fb6e166ecc8e5f220de9f17b6f15e0a8f286a9a14043"
+  },
+  {
+   "attack": "Claim someone else's waiting payment into your own balance",
+   "how": "attacker calls inbox.claim(attacker) hoping to receive the victim's credit",
+   "refused": true,
+   "evidence": "refused: Error(Contract, #2); victim's pending unchanged at 4987500"
+  },
+  {
+   "attack": "Point someone else's private payment at your own invoice",
+   "how": "attacker creates an invoice, then submits another account's confidential payment to the pool as payment for it",
+   "refused": true,
+   "evidence": "refused (400): signature is not from the account that sent this transfer"
+  },
+  {
+   "attack": "Read another business's invoices",
+   "how": "ask the pool service for a business's invoice list, signed with the attacker's key",
+   "refused": true,
+   "evidence": "refused (401): bad signature"
+  },
+  {
+   "attack": "Claim another invoice's payment as yours",
+   "how": "attacker creates an invoice, then settles it with a transaction that paid a different invoice",
+   "refused": true,
+   "evidence": "refused (400): that transaction did not pay this invoice; the attacker's invoice is still open"
+  },
+  {
+   "attack": "Get an invoice paid out twice by racing the service",
+   "how": "pay one invoice, then send four settle requests at the same moment",
+   "refused": true,
+   "evidence": "invoice paid_out; distinct payout transactions: 1 (94838f8c1502)",
+   "tx": "94838f8c1502d076ce99ce3ddf0e020e37fd7e52cc50f2cedb5f5ac2fc9126c1"
+  },
+  {
+   "attack": "Alter a payment receipt",
+   "how": "flip one bit of a genuine receipt's proof",
+   "refused": true,
+   "evidence": "genuine receipt accepted: 2992500 units; altered receipt refused at verify-proof"
+  },
+  {
+   "attack": "Reuse a receipt made for someone else",
+   "how": "a second verifier checks a receipt that was made for the first",
+   "refused": true,
+   "evidence": "second verifier: refused at verify-proof"
+  }
+ ]
+}

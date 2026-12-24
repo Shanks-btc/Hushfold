@@ -46,7 +46,7 @@ const measured = [
 const proofFile = files.filter((f) => f.startsWith("proof-")).pop();
 const p = load(proofFile);
 const proof = [
-  `Run on ${p.ranAt.slice(0, 10)} against the deployed ${p.asset} inbox [\`${p.inbox.slice(0, 8)}…\`](https://stellar.expert/explorer/testnet/contract/${p.inbox}), with fresh accounts ([\`${proofFile}\`](bench/results/${proofFile})). **${p.steps.filter((x) => x.ok).length} of ${p.steps.length} steps passed.**`,
+  `Run on ${p.ranAt.slice(0, 10)} against the deployed ${p.asset} inbox [\`${p.inbox.slice(0, 8)}…\`](https://stellar.expert/explorer/testnet/contract/${p.inbox}), with fresh accounts${p.service && p.service.startsWith("https://") ? `, through the live invoice service and fee sponsor at [${new URL(p.service).host}](${p.service.replace(/\/api$/, "")})` : ""} ([\`${proofFile}\`](bench/results/${proofFile})). **${p.steps.filter((x) => x.ok).length} of ${p.steps.length} steps passed.**`,
   "",
   "| Step | What ran | Result | Transaction |",
   "|---|---|---|---|",

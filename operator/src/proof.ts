@@ -392,7 +392,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const out = path.join(outDir, `proof-${a.code}-${ranAt.replace(/[:.]/g, "-")}.json`);
 fs.writeFileSync(
   out,
-  JSON.stringify({ ranAt, network: d.network, asset: a.code, inbox: a.inbox, accounts: { payer: payer.publicKey(), business: biz.publicKey(), newcomer: newcomer.publicKey(), leaver: leaver.publicKey() }, sponsor: (await poolJson("/sponsor")).body.sponsor, steps }, null, 1),
+  JSON.stringify({ ranAt, network: d.network, asset: a.code, inbox: a.inbox, service: POOL, accounts: { payer: payer.publicKey(), business: biz.publicKey(), newcomer: newcomer.publicKey(), leaver: leaver.publicKey() }, sponsor: (await poolJson("/sponsor")).body.sponsor, steps }, null, 1),
 );
 console.log(`\n${steps.filter((s) => s.ok).length} of ${steps.length} steps passed. Wrote ${path.relative(root, out)}`);
 process.exit(steps.every((s) => s.ok) ? 0 : 1);

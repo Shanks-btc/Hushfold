@@ -1,0 +1,109 @@
+{
+ "ranAt": "2026-12-24T13:08:16.927Z",
+ "network": "testnet",
+ "asset": "XLM",
+ "inbox": "CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B",
+ "service": "https://hushfold.vercel.app/api",
+ "accounts": {
+  "payer": "GCM5G7BAL2NHC4KOKZFR5S5J2FI5O6E5QYWFK463DCAVARCQQEJCZWMT",
+  "business": "GCFKGTOJ2L5Z4MDZKKUXVFTBV4EZSYHIADBY5O3ZHBSESNHDHO5G7NT5",
+  "newcomer": "GBVAG6WE3L2VG4UF5GIBZ73BFJLUF5YOLQ4ONTFKJWLVFEDDFEZDHYHN",
+  "leaver": "GBAC5KSM6LLBD3PJVN3ERSHRTVAGKETCYBCYKONVJ6AW5WR7S3M5O2RD"
+ },
+ "sponsor": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+ "steps": [
+  {
+   "step": "Pay a registered business",
+   "what": "inbox.pay 1 XLM",
+   "ok": true,
+   "tx": "67094f5104fca4a232cc0b3c9a4f2680b3c5e4b385df3e43802075bfc8716d07",
+   "seconds": 5.001,
+   "result": "landed in the business's confidential balance"
+  },
+  {
+   "step": "Pay someone not signed up yet",
+   "what": "inbox.pay 0.5 XLM to an unregistered account",
+   "ok": true,
+   "tx": "355c115bf8595c1fcd9da328a0e63490802ae22fd0f047c611799715f37ffb10",
+   "result": "held by the inbox for them"
+  },
+  {
+   "step": "They sign up, the held payment moves in",
+   "what": "register (proof made locally), then claim called by someone else",
+   "ok": true,
+   "tx": "95c49def233562480b5081682881b1e0079eda0bd097565ede82010da3fe852b",
+   "seconds": 11.439,
+   "result": "registered (tx 3cae30fec8c82df2ce3607c04213da500bc8750fe1bdf5c55c5b2453eb394df0); their decrypted balance is 0.49875 XLM"
+  },
+  {
+   "step": "Pay an invoice from a public balance",
+   "what": "pay_invoice 2 XLM; the pool service pays the business",
+   "ok": true,
+   "tx": "b3def6c0ba2db107b9f34a52493e9a12a06d426477aafc362b4afbde51a1923c",
+   "result": "business address in the payment: no; paid out by confidential transfer 16 s after the payment (tx 9642eee9bd2eff5c81c837c118679bef9220fde73e2597eb083d7271bab84333)"
+  },
+  {
+   "step": "Hide your own money",
+   "what": "deposit 5 XLM from the account's public balance into its hidden balance, then make it spendable",
+   "ok": true,
+   "tx": "e2b88f817c4d90933797193deba1d5bc10a1944da7e01117fc239119ce841b01",
+   "seconds": 9.581,
+   "result": "the deposit (tx f59391623a9f081943738ce72956959e3d4c488efe05e2ceccfefd0d7876f568) shows the 5 XLM moved in, as it must; the decrypted spendable balance is 5 XLM"
+  },
+  {
+   "step": "Send privately",
+   "what": "confidential transfer of 1.2345678 XLM, proof made locally",
+   "ok": true,
+   "tx": "90a3ece1520b24035008ae4716387a5a9df79d198a529b1f36ed516452997776",
+   "seconds": 4.9,
+   "amountInTx": [],
+   "result": "amount found in the transaction: no; sender's new balance found: no"
+  },
+  {
+   "step": "Pay an invoice from a hidden balance",
+   "what": "confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service",
+   "ok": true,
+   "tx": "66f5c500c49f3df3b22b8b0b0311557a72e1c842924b7201149d0ecf90a09ab4",
+   "amountInTx": [],
+   "result": "amount, invoice or business in the payment: none; business paid by confidential transfer 10 s after the payment (tx 013d79d530e3c8e8cc33e1ffed2f80cdff79d0619e73d41f8d3735173f5e0b92)"
+  },
+  {
+   "step": "Withdraw to a public balance",
+   "what": "confidential withdraw of 0.5 XLM",
+   "ok": true,
+   "tx": "9be15d8e09f39244ec94de65a107d97ca8b6b3c1ddec455a816ef519c7b14eec",
+   "seconds": 4.658,
+   "result": "the amount withdrawn is public, as it must be; the balance left found in the transaction: no"
+  },
+  {
+   "step": "Prove one payment with a receipt",
+   "what": "the business proves the private send's amount to one verifier",
+   "ok": true,
+   "tx": "90a3ece1520b24035008ae4716387a5a9df79d198a529b1f36ed516452997776",
+   "seconds": 2.532,
+   "result": "verifier with no account confirmed 1.2345678 XLM for this one payment"
+  },
+  {
+   "step": "The business's auditor reads it",
+   "what": "auditor key for auditor id 1, then a random key",
+   "ok": true,
+   "tx": "90a3ece1520b24035008ae4716387a5a9df79d198a529b1f36ed516452997776",
+   "result": "auditor key: 1.2345678 XLM; random key: cannot read"
+  },
+  {
+   "step": "Take a held payment out as plain tokens",
+   "what": "pay 0.4 to an account that never registers, which then calls withdraw_pending",
+   "ok": true,
+   "tx": "69c7a6901082829ea72281a01ee395314279e004e550eedf4f78df250545515b",
+   "result": "the transaction pays out 0.399 XLM as a plain payment (held by tx b6eb7ce2856d7e0bec6444673fd9998c4ded0b0274defc233f7bb7a9163f32d5)"
+  },
+  {
+   "step": "Use it with no XLM",
+   "what": "the service opens a new account with 0 XLM; it registers, is paid 2 XLM through the inbox, makes it spendable and sends 0.5 privately",
+   "ok": true,
+   "tx": "83aa8ff1fd661a9fb1beab35e1bc25dd4cfc48919387678d275e26687f726217",
+   "result": "XLM in the account: 0.0000000 before, 0.0000000 after; register, merge and private send fees paid by the Hushfold sponsor",
+   "amountInTx": []
+  }
+ ]
+}

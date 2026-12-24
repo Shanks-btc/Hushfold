@@ -222,3 +222,14 @@ fee-bumped by the Hushfold sponsor `GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOT
 The account's public XLM went from 9,979.4212807 to 9,978.4212807: exactly the
 1 XLM hidden, nothing for fees. The proof run's step 12 shows the same with an
 account that holds 0 XLM throughout.
+
+## Proof run and attacks against the live site (2026-12-24)
+
+With `hushfold.vercel.app` reachable from the test machine, the proof run and
+the attack scripts were pointed at the live API (`https://hushfold.vercel.app/api`):
+
+| Run | Result | File |
+|---|---|---|
+| `POOL_URL=https://hushfold.vercel.app/api npm run proof` | 12 of 12 steps; both invoices paid out by the live invoice service 16 s after payment; the 0-XLM account's fees paid by the live sponsor | [`proof-XLM-2026-12-24T13-08-16-927Z.json`](../bench/results/proof-XLM-2026-12-24T13-08-16-927Z.json) (an earlier identical run, 13:04, was replaced so the file records the service address) |
+| `POOL_SERVICE_URL=https://hushfold.vercel.app/api npm run attack` | 9 of 9 refused (contracts and the live invoice service) | [`attacks-2026-12-24T13-05-00-199Z.json`](../bench/results/attacks-2026-12-24T13-05-00-199Z.json) |
+| `POOL_SERVICE_URL=https://hushfold.vercel.app/api npm run attack:sponsor` | 11 of 11 refused (the live fee sponsor) | [`attacks-2026-12-24T13-05-18-628Z.json`](../bench/results/attacks-2026-12-24T13-05-18-628Z.json) |
