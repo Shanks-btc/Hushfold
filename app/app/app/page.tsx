@@ -9,6 +9,7 @@ import { DEPLOYMENT, ASSETS } from "@/lib/config";
 import { fmt, parseUsdc } from "@/lib/format";
 import { addTrustline } from "@/lib/signers";
 import type { Activity } from "@/lib/wallet";
+import { lastFee, sponsorInfo } from "@/lib/sponsor";
 
 export default function AppHome() {
   const { signer, view, connect, busy } = useWallet();
@@ -40,6 +41,10 @@ function Dashboard() {
   const [last, setLast] = useState<{ label: string; hash: string } | null>(null);
   const [activity, setActivity] = useState<Activity[] | null>(null);
   const [reveal, setReveal] = useState(false);
+  const [feesPaid, setFeesPaid] = useState(false);
+  useEffect(() => {
+    sponsorInfo().then((i) => setFeesPaid(!!i.sponsor));
+  }, []);
 
   useEffect(() => {
     if (!wallet) return;
@@ -73,6 +78,7 @@ function Dashboard() {
           ) : null
         }
       />
+      {feesPaid && <p className="-mt-2 text-xs text-mist">Network fees for your Hushfold actions are paid by Hushfold, so you don&apos;t need XLM for them.</p>}
       {!view.registered && (
         <Note>You have no confidential {code} account yet. Register below to receive {code} privately.</Note>
       )}
@@ -83,6 +89,7 @@ function Dashboard() {
       {last && (
         <Note tone="ok">
           {last.label}: <TxLink hash={last.hash} />
+          {lastFee.sponsored ? <span className="text-mist"> Network fee paid by Hushfold.</span> : null}
         </Note>
       )}
 

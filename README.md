@@ -20,7 +20,7 @@ The amount was in **0 of 50**. The recipient decrypted the exact amount in
 **50 of 50**, the business's auditor key read **50 of 50**, and a random key
 read **0 of 50**. Every Hushfold flow, from a first payment to a receipt for
 one payment, has run on the deployed contracts:
-[11 of 11 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
+[12 of 12 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
 
 Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
 
@@ -33,7 +33,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
 | [**hushfold.vercel.app**](https://hushfold.vercel.app): open the app, press "Use a test account", pick XLM, register, pay, send privately, withdraw | 3 minutes | Nothing. The site makes a funded testnet account in your browser |
 | [Proof table](#proof-every-flow-on-the-deployed-contracts): open any step's transaction on the explorer | 1 minute | Nothing |
 | [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
-| [We attacked it](#we-attacked-it-first): 11 real attacks, with the refused transactions | 2 minutes | Nothing |
+| [We attacked it](#we-attacked-it-first): 24 attacks on the contracts, the invoice service and the fee sponsor, with the refused transactions | 2 minutes | Nothing |
 | `git clone https://github.com/Shanks-btc/Hushfold && cd Hushfold/operator && npm install && npm run verify` | 3 minutes | Node 22. Checks that the code running at each inbox address is this repository's, re-reads every payment, proof step and attack on chain |
 | `npm run hushfold -- new`, then `register`, `hide`, `send`, `balance` (in `operator/`) | 5 minutes | Node 22. The same wallet from the command line: [commands](#use-it-from-the-command-line) |
 | `cd app && npm install && npm run dev` | 5 minutes | Node 22. The app on localhost:3000; it can make you a funded test account, no wallet needed |
@@ -42,10 +42,10 @@ Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
 
 | Judged on | Where to see it |
 |---|---|
-| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 11 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The live site runs register, pay, private send and withdraw with proofs made in the browser ([live run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)) |
-| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
+| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows on the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The live site runs register, pay, private send and withdraw with proofs made in the browser ([live run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)) |
+| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business picks its own auditor key, so its accountant can read its books and no one else can |
-| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [11 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
+| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [24 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
 
 ## Proof: every flow on the deployed contracts
 
@@ -54,21 +54,22 @@ the deployed inbox. The table below is written from its result file by
 `scripts/readme-blocks.mjs`.
 
 <!-- proof:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-Run on 2026-12-23 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-23T23-11-59-598Z.json`](bench/results/proof-XLM-2026-12-23T23-11-59-598Z.json)). **11 of 11 steps passed.**
+Run on 2026-12-24 against the deployed XLM inbox [`CAXBVB2H…`](https://stellar.expert/explorer/testnet/contract/CAXBVB2HX6PYPVB7CRYJW4GR3SQVWP3HWFLCUZ6STLRHWA4BK2NK4N7B), with fresh accounts ([`proof-XLM-2026-12-24T12-12-00-824Z.json`](bench/results/proof-XLM-2026-12-24T12-12-00-824Z.json)). **12 of 12 steps passed.**
 
 | Step | What ran | Result | Transaction |
 |---|---|---|---|
-| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`113f2ea4`](https://stellar.expert/explorer/testnet/tx/113f2ea44d7b2cc1a6ebca526a759596c6b93f59777df00084df86dca4b21e10) |
-| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`659a22bd`](https://stellar.expert/explorer/testnet/tx/659a22bd48897a16a10eab94200312778d71c9909d1c4df7dfe277369254d358) |
-| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`244d12e1`](https://stellar.expert/explorer/testnet/tx/244d12e1102d8af6b9604ee343f01f7d4194708eb822e109461d1e6fb5820812)); their decrypted balance is 0.49875 XLM | [`09b119ff`](https://stellar.expert/explorer/testnet/tx/09b119ff56c9207343d44ba98b5da311d000bcd74382fff1317283ef9fb105e7) |
-| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 16 s after the payment ([`747fd898`](https://stellar.expert/explorer/testnet/tx/747fd898846bef34d98069cd3ad508e34e81893eef56def4380598ab2f9818f8)) | [`3578bb33`](https://stellar.expert/explorer/testnet/tx/3578bb33c82d6c50b0f49c83f822dbf604fa8516f2e9ae507ea03a1750803b00) |
-| Hide your own money | deposit 5 XLM from the account's public balance into its hidden balance, then make it spendable | the deposit ([`eaa0dedc`](https://stellar.expert/explorer/testnet/tx/eaa0dedccf056cecfe0cbbc66a1919c56361edbde466dddbc1f4b0f05d01853d)) shows the 5 XLM moved in, as it must; the decrypted spendable balance is 5 XLM | [`3e40e108`](https://stellar.expert/explorer/testnet/tx/3e40e1088122b32c1feab202ff8cf7f53425b01b35c936c28ef3a1d0a5493dea) |
-| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`cd456432`](https://stellar.expert/explorer/testnet/tx/cd456432d43aae8ed327b527be3abc91aca81ec2960eccf03dc34d7779d0617d) |
-| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 11 s after the payment ([`c56ac839`](https://stellar.expert/explorer/testnet/tx/c56ac839b5ceb828406cd6b5ef2399807036d5552f388390329b11993cce4acf)) | [`ce86f916`](https://stellar.expert/explorer/testnet/tx/ce86f916c2e921946cb4bb50b18d8dcd0feefd4a8edc9bec7118a97e8ab46e40) |
-| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`de60faf9`](https://stellar.expert/explorer/testnet/tx/de60faf971893fdcfdfc76d19f2cac087bc37145fc48bfc6841e8d6a3b1de952) |
-| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`cd456432`](https://stellar.expert/explorer/testnet/tx/cd456432d43aae8ed327b527be3abc91aca81ec2960eccf03dc34d7779d0617d) |
-| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`cd456432`](https://stellar.expert/explorer/testnet/tx/cd456432d43aae8ed327b527be3abc91aca81ec2960eccf03dc34d7779d0617d) |
-| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`7ac505ee`](https://stellar.expert/explorer/testnet/tx/7ac505ee1a43fb1d6d451233ca89bc34fd73065c67af83b14ca051ca3f6e3bdc)) | [`e0ee9ec2`](https://stellar.expert/explorer/testnet/tx/e0ee9ec2c7ccf6992f3d0efc75a333e7a09f93eb9d0f67957d7042ecd3d25c6f) |
+| Pay a registered business | inbox.pay 1 XLM | landed in the business's confidential balance | [`26b62443`](https://stellar.expert/explorer/testnet/tx/26b62443858ac624732759665842f4b37c85e71d01dafb19fa4dc28cd5e5d9e1) |
+| Pay someone not signed up yet | inbox.pay 0.5 XLM to an unregistered account | held by the inbox for them | [`ce7f4470`](https://stellar.expert/explorer/testnet/tx/ce7f4470eda23910659df4d9d4a1c632adbdc7b85496a3bb30694a8983f77a7f) |
+| They sign up, the held payment moves in | register (proof made locally), then claim called by someone else | registered ([`94c75ef8`](https://stellar.expert/explorer/testnet/tx/94c75ef8a1d6dd6dd9b377c7d7476c94df891520a0ef641d6a9173022abce29b)); their decrypted balance is 0.49875 XLM | [`3c14736b`](https://stellar.expert/explorer/testnet/tx/3c14736bf2c5896935bdf1d3f6d960336f10f94bf72511091b839a58661cc1df) |
+| Pay an invoice from a public balance | pay_invoice 2 XLM; the pool service pays the business | business address in the payment: no; paid out by confidential transfer 11 s after the payment ([`6a039ba2`](https://stellar.expert/explorer/testnet/tx/6a039ba2df2e8e629a27058be3ba5a7ded7d8b7446b77690ed4f62f0c4e4dec0)) | [`4d2f2e77`](https://stellar.expert/explorer/testnet/tx/4d2f2e77773c7a84d51d350f7bd2bbfcca60a3571e15f744a9ca0e5551eae32c) |
+| Hide your own money | deposit 5 XLM from the account's public balance into its hidden balance, then make it spendable | the deposit ([`cddca2cc`](https://stellar.expert/explorer/testnet/tx/cddca2cc790f8014c538803f9c86ce28b383eebac30054a1798883ed87589043)) shows the 5 XLM moved in, as it must; the decrypted spendable balance is 5 XLM | [`0d077e82`](https://stellar.expert/explorer/testnet/tx/0d077e82aa271309a7b9851605d8690319b350abdc15f337fb7417daa5aeb4db) |
+| Send privately | confidential transfer of 1.2345678 XLM, proof made locally | amount found in the transaction: no; sender's new balance found: no | [`fced8213`](https://stellar.expert/explorer/testnet/tx/fced8213a2ac228a26aa770e94a41b0af668d0506898ad7f37bf178c0b4fa30e) |
+| Pay an invoice from a hidden balance | confidential transfer of 0.75 XLM to the pool, plus a signed note to the pool service | amount, invoice or business in the payment: none; business paid by confidential transfer 15 s after the payment ([`1c0ec05b`](https://stellar.expert/explorer/testnet/tx/1c0ec05b5a6ee23b57f954b192cb72e1941396ba9a4115c787e0b567b2b7cd29)) | [`1c696f8f`](https://stellar.expert/explorer/testnet/tx/1c696f8f553b1d70f18c646eb1bdb8146a07bb55acb14187702be28d7ed249ae) |
+| Withdraw to a public balance | confidential withdraw of 0.5 XLM | the amount withdrawn is public, as it must be; the balance left found in the transaction: no | [`b4043687`](https://stellar.expert/explorer/testnet/tx/b40436871214dc944fab9419f33160f45e8888a8bd88bf64410d6f744867de82) |
+| Prove one payment with a receipt | the business proves the private send's amount to one verifier | verifier with no account confirmed 1.2345678 XLM for this one payment | [`fced8213`](https://stellar.expert/explorer/testnet/tx/fced8213a2ac228a26aa770e94a41b0af668d0506898ad7f37bf178c0b4fa30e) |
+| The business's auditor reads it | auditor key for auditor id 1, then a random key | auditor key: 1.2345678 XLM; random key: cannot read | [`fced8213`](https://stellar.expert/explorer/testnet/tx/fced8213a2ac228a26aa770e94a41b0af668d0506898ad7f37bf178c0b4fa30e) |
+| Take a held payment out as plain tokens | pay 0.4 to an account that never registers, which then calls withdraw_pending | the transaction pays out 0.399 XLM as a plain payment (held by [`e441e2a8`](https://stellar.expert/explorer/testnet/tx/e441e2a8c4d51039f6825f524e798ab5e1f880132637ad80cd46f25feaa8faf6)) | [`f261c6a2`](https://stellar.expert/explorer/testnet/tx/f261c6a2d00bff22a234f6257c1ab840cddf131bfc7dfae682ea8a5389c841f5) |
+| Use it with no XLM | the service opens a new account with 0 XLM; it registers, is paid 2 XLM through the inbox, makes it spendable and sends 0.5 privately | XLM in the account: 0.0000000 before, 0.0000000 after; register, merge and private send fees paid by the Hushfold sponsor | [`7ea4fd53`](https://stellar.expert/explorer/testnet/tx/7ea4fd53b0a6ee9027e9f8ec3f5dbeca78e94d5ad3accdce2905de7a77a68aff) |
 <!-- proof:end -->
 
 ## Who it is for
@@ -127,6 +128,18 @@ business at once (15 s from payment to payout in the proof run). The business's
 invoice page asks again when it opens, and a daily job sweeps anything left.
 Invoices and the pool's own confidential balance state live in a Redis store
 (Upstash); a lock lets only one payout per asset run at a time.
+
+**No XLM needed: Hushfold pays the network fee** (`app/lib/server/sponsor.ts`).
+You sign your transaction as usual; the app sends it to `/api/sponsor`, which
+wraps it in a fee-bump transaction paid by Hushfold's sponsor account. A fee
+bump only adds who pays: it cannot change or authorize anything in your
+transaction. The sponsor pays only for one call to a Hushfold contract
+(register, deposit, merge, private send, withdraw, pay, pay an invoice, claim),
+caps the fee, and limits each account to 40 a day. It can also open a new
+account with its reserve sponsored, so a user starts with 0 XLM. In the proof
+run, such an account registered, was paid 2 XLM, and sent privately with
+0 XLM before and after. If the sponsor refuses, the wallet sends the
+transaction itself and you pay the fee as before.
 
 **Private sends, withdrawals, receipts, auditors.** Send to another member
 with the amount hidden; withdraw to a public balance; prove one payment's
@@ -209,7 +222,7 @@ costs tens of testnet XLM; later payments cost about 0.01 XLM.
 ## We attacked it first
 
 <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-**13 of 13 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
+**24 of 24 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
 
 | Attack | How | Result on testnet | Also attacked by |
 |---|---|---|---|
@@ -226,6 +239,17 @@ costs tens of testnet XLM; later payments cost about 0.01 XLM.
 | Reuse a receipt made for someone else | a second verifier checks a receipt that was made for the first | refused | SDK proof verification |
 | Claim another invoice's payment as yours | attacker creates an invoice, then settles it with a transaction that paid a different invoice | refused | invoice service event check (`app/lib/server/pool.ts`) |
 | Get an invoice paid out twice by racing the service | pay one invoice, then send four settle requests at the same moment | paid out exactly once ([`8e201611`](https://stellar.expert/explorer/testnet/tx/8e201611bd071b0a667ad91e23622e7cf6cf7a94d0430eda23f3379f0a35dc84)) | payout lock and status check (`app/lib/server/pool.ts`) |
+| Get a plain XLM payment sponsored | a signed classic payment, not a Hushfold contract call | refused |  |
+| Get another contract's call sponsored | a call to the native XLM token contract | refused |  |
+| Get an inbox admin call sponsored | inbox.set_fee, a Hushfold contract but not a sponsored function | refused |  |
+| Make the sponsor pay a huge fee | an allowed call (merge) asking for a 5 XLM fee | refused |  |
+| Make the sponsor the transaction's source | an allowed call whose transaction source is the sponsor account | refused |  |
+| Run the operation as the sponsor | the attacker's transaction, with the operation's source set to the sponsor | refused |  |
+| Sneak a second operation in | two allowed calls in one transaction | refused |  |
+| Get an unsigned transaction sponsored | an allowed call nobody signed | refused |  |
+| Send a fee bump for re-wrapping | a fee-bump transaction instead of an inner one | refused |  |
+| Use more than the daily sponsored allowance | the same account asks again and again | refused |  |
+| Open an account that already exists | ask the service to open (and fund the reserve of) an existing account | refused |  |
 <!-- attacks:end -->
 
 The contract's 30 tests (`cargo test`) attack it too: paying from another
@@ -272,6 +296,7 @@ invoice ──▶ pool account ──▶ invoice service (Vercel functions) ─�
 | Register, balance, bench, proof, attack and verify tools | `operator/` |
 | Web app (Next.js; proofs made in the browser) | `app/` |
 | Invoice service (Next.js API routes; payout proofs made on the server) | `app/lib/server/`, `app/app/api/` |
+| Fee sponsor (fee-bump transactions, sponsored accounts) | `app/lib/server/sponsor.ts`, `app/app/api/sponsor/` |
 | Deployed addresses | `deployments/testnet.json` |
 | Every result file | `bench/results/` |
 
@@ -302,10 +327,11 @@ SECRET=S... npm run balance                  # decrypt an account's balances
 ASSET=XLM AUDITOR_SECRET=... npm run proof   # every flow, fresh accounts
 ASSET=XLM N=50 AUDITOR_SECRET=... npm run bench
 npm run attack
+npm run attack:sponsor                       # try to make the fee sponsor pay for or sign the wrong thing
 node ../scripts/readme-blocks.mjs            # rewrite this README's tables from bench/results
 
 cd ../app && npm install
-POOL_SECRET=S... REGISTRY_MANAGER_SECRET=S... npm run dev   # app and invoice API on :3000 (local file store)
+POOL_SECRET=S... REGISTRY_MANAGER_SECRET=S... SPONSOR_SECRET=S... npm run dev   # app, invoice API and fee sponsor on :3000 (local file store)
 ```
 
 Test USDC and EURC come from [Circle's faucet](https://faucet.circle.com)

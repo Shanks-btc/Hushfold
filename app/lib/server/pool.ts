@@ -448,5 +448,5 @@ export async function registerAuditor(body: Record<string, unknown>) {
 }
 
 export function health() {
-  return { ok: true, pool: d.pool, store: getStore().kind, ready: !!process.env.POOL_SECRET, assets: d.assets.map((a) => ({ code: a.code, inbox: a.inbox })) };
+  return { ok: true, pool: d.pool, store: getStore().kind, ready: !!process.env.POOL_SECRET, feeSponsor: !!process.env.SPONSOR_SECRET, assets: d.assets.map((a) => ({ code: a.code, inbox: a.inbox })) };
 }

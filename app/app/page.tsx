@@ -177,6 +177,7 @@ export default function Landing() {
             <Fact k="Every proof" v="made in your browser" />
             <Fact k="Registering" v="4.9 s, proof included" />
             <Fact k="Sending privately" v="8.5 s, proof included" />
+            <Fact k="XLM needed for fees" v="none: Hushfold pays them" />
             <Fact k="Keys held by this site" v="none" />
           </dl>
           <ol className="space-y-4">

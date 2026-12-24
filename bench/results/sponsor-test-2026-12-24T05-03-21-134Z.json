@@ -1,0 +1,17 @@
+{
+  "kind": "sponsor-feasibility",
+  "network": "testnet",
+  "asset": "XLM",
+  "at": "2026-12-24T05:03:21.135Z",
+  "steps": {
+    "sponsor": "GDQRZI3JNMNN2RJWP3Y7Z4ED2CLOBRXXFFFNHRWPNBD5W6YQ4AHGV7QI",
+    "user": "GD6IOB6OQSTQMKNYCHOETVBWLJL4RMCH42JK2VYFRPXOCV5N2DEUUDDH",
+    "1 create": "a478586c89992f2297f216e55c8eb40c85c0f917c44f584db2af92978b35c986 | user now 0.0000000 XLM (sponsored entries: 2)",
+    "2 register": "6c621bf2c2a1d782093cd67e145acd80074bbe6e8fb408ca1d3d1370b9f753e2 | fee 0.0151699 XLM paid by SPONSOR; inner source user | user 0.0000000 XLM (sponsored entries: 2)",
+    "3 pay in": "a70a274bd806754e9b2b3d1fdf330b040a1c24626492adee124b5447cbc0d654 | user 0.0000000 XLM (sponsored entries: 2)",
+    "4a merge": "f414947f27f774647528fab48695e10dba9ad240618d59a785e8e23c7ab80690 | fee 0.0004222 XLM paid by SPONSOR; inner source user | user 0.0000000 XLM (sponsored entries: 2)",
+    "hidden spendable": "2.9925 XLM",
+    "4b send": "95589e66defbe6c818be6d47f2dee29fdebdd7644d9e2013ad3532225d58fbaf | fee 0.0284792 XLM paid by SPONSOR; inner source user | user 0.0000000 XLM (sponsored entries: 2)",
+    "4c withdraw": "5b747084bee5793fb13e9d89d92bc941b4ee779fbcf87be4e5e3465e344b4e98 | fee 0.0102244 XLM paid by SPONSOR; inner source user | user 0.5000000 XLM (sponsored entries: 2)"
+  }
+}

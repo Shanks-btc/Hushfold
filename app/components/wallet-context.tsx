@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ASSETS, assetByCode, type Asset } from "@/lib/config";
+import { withSponsor } from "@/lib/sponsor";
 import { connectFreighter, existingTestAccount, forgetTestAccount, testAccount, type AppSigner } from "@/lib/signers";
 import { errMsg } from "@/lib/format";
 import type { PrivateWallet, WalletView } from "@/lib/wallet";
@@ -70,7 +71,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const attach = useCallback(
-    async (s: AppSigner) => {
+    async (raw: AppSigner) => {
+      const s = withSponsor(raw);
       setSigner(s);
       localStorage.setItem(LAST, s.kind);
       const a = assetByCode(localStorage.getItem(ASSET_KEY));

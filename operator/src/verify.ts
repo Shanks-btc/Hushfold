@@ -69,7 +69,7 @@ async function horizonTx(hash: string): Promise<{ successful: boolean; bytes: Bu
 }
 
 console.log("\n2. Recorded confidential payments: present, successful, amount nowhere in them\n");
-for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-"))) {
+for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-") && !x.startsWith("sponsor-"))) {
   const { summary, runs } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as {
     summary: { asset: string; payments: number };
     runs: { tx: string; amount: string }[];

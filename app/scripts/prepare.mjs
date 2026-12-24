@@ -40,7 +40,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 const results = resolve(app, "..", "bench", "results");
 const files = existsSync(results) ? readdirSync(results).filter((f) => f.endsWith(".json")).sort() : [];
 let bench = null;
-for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-"))) {
+for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-") && !x.startsWith("sponsor-"))) {
   const r = JSON.parse(readFileSync(join(results, f), "utf8"));
   if (!bench || r.summary.payments > bench.summary.payments) bench = { file: f, summary: r.summary, sample: r.runs.slice(0, 3).map((x) => x.tx) };
 }

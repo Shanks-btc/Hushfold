@@ -16,6 +16,7 @@
  *   8. receipt for one payment              recipient disclosure, checked by a verifier with no account
  *   9. the business's auditor reads it      auditor key decrypts, a random key does not
  *  10. take a held payment out as plain tokens  withdraw_pending
+ *  11. use it with no XLM                  the service opens the account and pays every fee
  * Every confidential transaction is scanned for its amount the same way as
  * the bench. Needs the pool service running (POOL_URL, default
  * http://localhost:3000/api, the app's own API). Writes bench/results/proof-<asset>-<time>.json.
@@ -23,7 +24,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Address, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { Address, Keypair, Transaction, TransactionBuilder, nativeToScVal, rpc, xdr } from "@stellar/stellar-sdk";
 import {
   CircuitProver,
   DisclosureVerifyError,
@@ -40,7 +41,9 @@ import {
   randomScalar,
   sep53Payload,
   submitDeposit,
+  buildRegisterWitness,
   submitMerge,
+  submitRegister,
   submitTransfer,
   submitWithdraw,
   verifyDisclosure,
@@ -312,6 +315,76 @@ await prover.destroy();
   });
 }
 
+// 11. Use it with no XLM: the service opens the account and pays every fee.
+{
+  const HORIZON = "https://horizon-testnet.stellar.org";
+  const xlmOf = async (g: string) => {
+    const r = await fetch(`${HORIZON}/accounts/${g}`);
+    return r.ok ? ((await r.json()) as { balances: { asset_type: string; balance: string }[] }).balances.find((b) => b.asset_type === "native")!.balance : "no account";
+  };
+  const feeBy = async (hash: string) => {
+    for (let i = 0; i < 10; i++) {
+      const r = await fetch(`${HORIZON}/transactions/${hash}`);
+      if (r.ok) return ((await r.json()) as { fee_account: string }).fee_account;
+      await sleep(1500);
+    }
+    return "unknown";
+  };
+  const info = (await poolJson("/sponsor")).body as { sponsor: string | null };
+  const zero = Keypair.random();
+  const sponsored = {
+    publicKey: zero.publicKey(),
+    async sign(x: string) {
+      const inner = TransactionBuilder.fromXDR(x, d.networkPassphrase) as Transaction;
+      inner.sign(zero);
+      const r = await poolJson("/sponsor", { method: "POST", body: JSON.stringify({ xdr: inner.toXDR() }) });
+      if (r.status !== 200) throw new Error(`sponsor refused: ${String(r.body.error)}`);
+      return String(r.body.xdr);
+    },
+  };
+  try {
+    if (!info.sponsor) throw new Error("the service has no fee sponsor (SPONSOR_SECRET)");
+    const open = await poolJson("/sponsor/account", { method: "POST", body: JSON.stringify({ address: zero.publicKey() }) });
+    if (open.status !== 200) throw new Error(`open account: ${String(open.body.error)}`);
+    const opened = TransactionBuilder.fromXDR(String(open.body.xdr), d.networkPassphrase) as Transaction;
+    opened.sign(zero);
+    const server = new rpc.Server(d.rpcUrl);
+    const sent = await server.sendTransaction(opened);
+    for (let i = 0; i < 30 && (await server.getTransaction(sent.hash)).status === "NOT_FOUND"; i++) await sleep(1000);
+    const startXlm = await xlmOf(zero.publicKey());
+    const keys = confidentialKeys(zero, a.ctoken);
+    const rw = buildRegisterWitness(keys, zero.publicKey());
+    const rp = new CircuitProver(loadCircuit("register"));
+    const reg = await submitRegister(client, sponsored, zero.publicKey(), d.defaultAuditorId, rw, (await rp.prove(rw.inputs)).proof);
+    await rp.destroy();
+    const paid = await call(d, payer, a.inbox, "pay", [addr(payer.publicKey()), addr(zero.publicKey()), i128(U(2))]);
+    const merged = await submitMerge(client, sponsored, zero.publicKey());
+    const engine = new StateEngine({ client, store: new MemoryStore(), keys, address: zero.publicKey(), fromLedger: a.syncFromLedger });
+    await engine.sync();
+    const me = await client.confidentialBalance(zero.publicKey());
+    const rec = await client.confidentialBalance(payer.publicKey());
+    const [kAudR, kAudS] = await Promise.all([client.auditorKey(rec!.auditorId), client.auditorKey(me!.auditorId)]);
+    const { v, r } = await engine.spendableForProof();
+    const tw = buildTransferWitness({ keys, v, r, amount: U(0.5), pvkB: rec!.viewingPublicKey, kAudR, kAudS });
+    const tp = new CircuitProver(loadCircuit("transfer"));
+    const send = await submitTransfer(client, sponsored, zero.publicKey(), payer.publicKey(), tw, (await tp.prove(tw.inputs)).proof);
+    await tp.destroy();
+    const payers = await Promise.all([reg.hash, merged.hash, send.hash].map(feeBy));
+    const allBySponsor = payers.every((p) => p === info.sponsor);
+    const endXlm = await xlmOf(zero.publicKey());
+    record({
+      step: "Use it with no XLM",
+      what: "the service opens a new account with 0 XLM; it registers, is paid 2 XLM through the inbox, makes it spendable and sends 0.5 privately",
+      ok: paid.ok && allBySponsor && Number(startXlm) === 0 && Number(endXlm) === 0,
+      tx: send.hash,
+      result: `XLM in the account: ${startXlm} before, ${endXlm} after; register, merge and private send fees paid by ${allBySponsor ? "the Hushfold sponsor" : payers.join(", ")}`,
+      amountInTx: await scan(send.hash, U(0.5)),
+    });
+  } catch (e) {
+    record({ step: "Use it with no XLM", what: "sponsored account and fees", ok: false, result: e instanceof Error ? e.message : String(e) });
+  }
+}
+
 // -------------------------------------------------------------- report ---
 const ranAt = new Date().toISOString();
 const outDir = path.join(root, "bench", "results");
@@ -319,7 +392,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const out = path.join(outDir, `proof-${a.code}-${ranAt.replace(/[:.]/g, "-")}.json`);
 fs.writeFileSync(
   out,
-  JSON.stringify({ ranAt, network: d.network, asset: a.code, inbox: a.inbox, accounts: { payer: payer.publicKey(), business: biz.publicKey(), newcomer: newcomer.publicKey(), leaver: leaver.publicKey() }, steps }, null, 1),
+  JSON.stringify({ ranAt, network: d.network, asset: a.code, inbox: a.inbox, accounts: { payer: payer.publicKey(), business: biz.publicKey(), newcomer: newcomer.publicKey(), leaver: leaver.publicKey() }, sponsor: (await poolJson("/sponsor")).body.sponsor, steps }, null, 1),
 );
 console.log(`\n${steps.filter((s) => s.ok).length} of ${steps.length} steps passed. Wrote ${path.relative(root, out)}`);
 process.exit(steps.every((s) => s.ok) ? 0 : 1);

@@ -15,9 +15,9 @@ export function options() {
   return new NextResponse(null, { status: 204, headers: cors });
 }
 
-export async function body(req: Request): Promise<Record<string, unknown>> {
+export async function body(req: Request, max = 10_000): Promise<Record<string, unknown>> {
   const raw = await req.text();
-  if (raw.length > 10_000) throw new HttpError(413, "body too large");
+  if (raw.length > max) throw new HttpError(413, "body too large");
   try {
     return raw ? JSON.parse(raw) : {};
   } catch {

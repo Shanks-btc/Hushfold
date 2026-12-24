@@ -23,7 +23,7 @@ const link = (h) => `[\`${h.slice(0, 8)}\`](${TX}${h})`;
 
 // Largest bench run.
 const bench = files
-  .filter((f) => !f.startsWith("attacks-") && !f.startsWith("proof-") && !f.startsWith("market-"))
+  .filter((f) => !f.startsWith("attacks-") && !f.startsWith("proof-") && !f.startsWith("market-") && !f.startsWith("sponsor-"))
   .map((f) => ({ f, ...load(f) }))
   .sort((a, b) => b.summary.payments - a.summary.payments)[0];
 const s = bench.summary;
