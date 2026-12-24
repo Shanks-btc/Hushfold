@@ -370,19 +370,20 @@ published), then
 `ADMIN=… POOL=… CODE=USDC ISSUER=G… CTOKEN=C… ./scripts/deploy-testnet.sh`.
 The fee treasury needs a trustline to each issued asset.
 
-## What was built during the hackathon
+## Repository
 
-All of Hushfold was written during Stellar Hacks: Full Orbit: the inbox
-contract and its tests, the cross-chain message and attestation checks, the
-invoice service, the register, balance, bench, proof, attack and verify tools,
-the deploy scripts and the web app.
-
-Taken from others, unchanged: OpenZeppelin's confidential token, verifier and
-auditor registry contracts (stellar-confidential v0.9.0-rc.1); the
-[stellar-confidential-token-sdk](https://github.com/brozorec/stellar-confidential-token-sdk)
-v0.4.0 (MIT), vendored in `vendor/`; Circle CCTP V2 on Stellar. The browser
-proving setup (serving bb.js as native ESM, cross-origin isolation) follows
-the MIT-licensed OpenZeppelin confidential token demo; the files that do say so.
+| Path | What is there |
+|---|---|
+| `contracts/hushfold-inbox/` | the inbox contract (Rust, Soroban): pay, pay an invoice, hold, claim, the cross-chain relay with its message and attestation checks; `src/test.rs` and `src/test_cctp.rs` its 30 tests |
+| `app/app/` | the website: the landing page, `/docs`, and the wallet screens (`/app`, `/hide`, `/receive`, `/pay`, `/prove`, `/auditor`) |
+| `app/app/api/` | the invoice service and fee sponsor routes, run as Vercel functions |
+| `app/lib/` | the wallet (`wallet.ts`), signers, cross-chain and fee sponsor clients; `server/` the invoice service (`pool.ts`), the fee sponsor (`sponsor.ts`) and the store |
+| `operator/src/` | the command-line wallet (`cli.ts`) and the tools behind every number in this README: bench, proof run, attacks, fee sponsor attacks, verify |
+| `scripts/` | the testnet deploy, the README block generator, the mainnet market sample and the fee comparison |
+| `bench/results/` | their output: measured runs, proof runs, attacks, the market sample |
+| `deployments/` | every deployed contract and account on testnet, with the inbox Wasm fingerprint |
+| `docs/` | testnet evidence (every live run with its transactions), the command-line transcript, screenshots |
+| `vendor/` | the confidential token SDK v0.4.0 by brozorec (MIT), packed unchanged, with its checksum |
 
 ## License
 
