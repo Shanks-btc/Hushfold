@@ -121,7 +121,7 @@ export default function AuditorPage() {
           {rows.length === 0 ? (
             <p className="text-sm text-mist">None. This key audits none of the recent transfers.</p>
           ) : (
-            <ul className="divide-y divide-line text-sm">
+            <ul className="rows divide-y divide-line text-sm">
               {rows.map((r) => (
                 <li key={r.ev.txHash} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>

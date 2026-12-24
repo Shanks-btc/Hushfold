@@ -6,7 +6,7 @@ import { short } from "@/lib/format";
 
 export function Card({ title, subtitle, children, right }: { title?: string; subtitle?: ReactNode; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section className="rounded-2xl border border-line bg-surface p-5 transition-colors duration-300 hover:border-[#3a3c43] sm:p-6">
       {(title || right) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-prose">
@@ -44,7 +44,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${styles}`}
+      className={`press rounded-md px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40 ${styles}`}
     >
       {children}
     </button>
@@ -134,7 +134,7 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded px-3 py-1.5 text-sm ${value === o.value ? "bg-raised font-medium text-white" : "text-mist hover:text-white"}`}
+          className={`rounded px-3 py-1.5 text-sm transition-colors duration-200 ${value === o.value ? "bg-raised font-medium text-white" : "text-mist hover:text-white"}`}
         >
           {o.label}
         </button>
@@ -147,11 +147,11 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
 export function Amount({ units, code, reveal, size = "base" }: { units: string; code: string; reveal: boolean; size?: "base" | "big" }) {
   const big = size === "big";
   return reveal ? (
-    <span className={`num font-mono ${big ? "text-4xl font-light tracking-tight text-signal sm:text-5xl" : "text-white"}`}>
+    <span key="shown" className={`anim-unseal inline-block num font-mono ${big ? "text-4xl font-light tracking-tight text-signal sm:text-5xl" : "text-white"}`}>
       {units} <span className={big ? "text-base text-mist" : "text-mist"}>{code}</span>
     </span>
   ) : (
-    <span className={big ? "text-3xl sm:text-4xl" : ""} aria-label={`${code} amount hidden`}>
+    <span key="sealed" className={`anim-unseal inline-block ${big ? "text-3xl sm:text-4xl" : ""}`} aria-label={`${code} amount hidden`}>
       <span className="seal-bar" style={big ? { width: "4.6em", height: "0.62em" } : { width: "4em" }} /> <span className={`font-mono ${big ? "text-base text-mist" : "text-mist"}`}>{code}</span>
     </span>
   );

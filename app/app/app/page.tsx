@@ -217,7 +217,7 @@ function Dashboard() {
         ) : activity.length === 0 ? (
           <p className="text-sm text-mist">Nothing yet.</p>
         ) : (
-          <ul className="divide-y divide-line text-sm">
+          <ul className="rows divide-y divide-line text-sm">
             {activity.slice(0, 30).map((a) => (
               <li key={a.txHash + a.kind} className="flex items-center justify-between gap-3 py-2">
                 <span>
@@ -225,7 +225,7 @@ function Dashboard() {
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="num font-mono text-sm">
-                    {a.amount === null ? "" : reveal ? `${fmt(a.amount)} ${code}` : <span className="seal-bar w-[4em]" aria-label="amount hidden" />}
+                    {a.amount === null ? "" : reveal ? <span key="r" className="anim-unseal inline-block">{`${fmt(a.amount)} ${code}`}</span> : <span key="s" className="anim-unseal seal-bar w-[4em]" aria-label="amount hidden" />}
                   </span>
                   <TxLink hash={a.txHash} />
                 </span>

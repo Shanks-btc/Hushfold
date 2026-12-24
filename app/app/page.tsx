@@ -50,17 +50,17 @@ export default function Landing() {
       {/* 1. Hero */}
       <section className="grid items-center gap-14 pb-24 pt-16 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
         <div>
-          <h1 className="text-4xl font-light leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
+          <h1 className="anim-rise text-[2.5rem] font-light leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
             A confidential token wallet for Stellar.
           </h1>
           <p className="mt-7 max-w-xl text-lg text-fog">
             Hushfold is a Stellar wallet that hides your balances and payment amounts from everyone except you and your accountant.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/app" className="rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">
+            <Link href="/app" className="press rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">
               Open Hushfold
             </Link>
-            <a href="#judges" className="rounded-full border border-line px-6 py-3 font-medium text-fog hover:border-fog hover:text-white">
+            <a href="#judges" className="press rounded-full border border-line px-6 py-3 font-medium text-fog hover:border-fog hover:text-white">
               Judges start here
             </a>
           </div>
@@ -78,8 +78,8 @@ export default function Landing() {
         lead="Anyone with your address can open it on an explorer, with no account and no permission, and read what you hold and every payment you receive."
       >
         {measured.market && (
-          <div className="mt-12 grid gap-8 rounded-3xl border border-line bg-surface p-7 md:grid-cols-[auto_1fr] md:items-center">
-            <div className="num font-mono text-6xl font-light text-signal">{Math.round(measured.market.shareOfPaymentsTo2PlusPayerRecipients)}%</div>
+          <div className="lift mt-12 grid gap-6 rounded-3xl border border-line bg-surface p-6 sm:p-7 md:grid-cols-[auto_1fr] md:items-center md:gap-8">
+            <div className="num font-mono text-5xl font-light text-signal sm:text-6xl">{Math.round(measured.market.shareOfPaymentsTo2PlusPayerRecipients)}%</div>
             <div>
               <p className="text-lg text-white">
                 of USDC payments on Stellar went to just {measured.market.recipientsWith2PlusPayers} accounts that are each paid by several different
@@ -108,7 +108,7 @@ export default function Landing() {
                 ["Payroll, supplier payment, and internal treasury finance all demand confidential financial transactions.", "Stellar Development Foundation", "https://stellar.org/blog/developers/financial-privacy"],
                 ["I'd love to see more projects emerge in this lane.", "Stellar developer meeting, 23 July 2026, on private payments for businesses", "https://developers.stellar.org/meetings/2026/07/23"],
               ].map(([q, who, href]) => (
-                <figure key={href} className="border-l border-signal/60 pl-5">
+                <figure key={href} className="border-l border-signal/60 pl-5 transition-colors duration-300 hover:border-signal">
                   <blockquote className="text-lg font-light text-white">&ldquo;{q}&rdquo;</blockquote>
                   <figcaption className="mt-1 text-sm">
                     <a className="text-mist hover:text-white" href={href} target="_blank" rel="noreferrer">
@@ -119,7 +119,7 @@ export default function Landing() {
               ))}
             </div>
           </div>
-          <div className="rounded-3xl border border-line bg-surface p-7">
+          <div className="lift seal-hover rounded-3xl border border-line bg-surface p-7">
             <div className="flex items-baseline justify-between">
               <h3 className="font-medium text-white">An ordinary account, on StellarExpert</h3>
               <a
@@ -153,7 +153,7 @@ export default function Landing() {
         </div>
         <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
           {ASSETS.map((a) => (
-            <div key={a.code} className="bg-night p-6">
+            <div key={a.code} className="bg-night p-6 transition-colors duration-300 hover:bg-surface">
               <div className="flex items-baseline justify-between">
                 <span className="text-xl font-light text-white">{a.code}</span>
                 <span className="text-xs text-mist">{a.code === "XLM" ? "native" : "Circle, testnet"}</span>
@@ -185,7 +185,7 @@ export default function Landing() {
               ["Prove locally", "Each send or withdrawal builds a proof in your browser that the move is valid, without revealing the amount."],
               ["The chain checks", "The confidential token's on-chain verifier accepts the proof and updates the encrypted balances."],
             ].map(([t, d], i) => (
-              <li key={t} className="flex gap-5 rounded-2xl border border-line p-5">
+              <li key={t} className="lift flex gap-5 rounded-2xl border border-line p-5">
                 <span className="num font-mono text-sm text-signal">0{i + 1}</span>
                 <span>
                   <span className="block font-medium text-white">{t}</span>
@@ -207,7 +207,7 @@ export default function Landing() {
             ["Before you sign up", "Someone can pay you before you have used Hushfold. The inbox holds it; once you join you move it in, or take it out as plain tokens."],
             ["With an invoice", "Share an invoice id instead of your address. The payment goes to a shared pool, so the payer's transaction never names you; the pool then pays you by confidential transfer."],
           ].map(([t, d]) => (
-            <div key={t} className="rounded-2xl border border-line bg-surface p-6">
+            <div key={t} className="lift rounded-2xl border border-line bg-surface p-6">
               <h3 className="font-medium text-white">{t}</h3>
               <p className="mt-2 text-sm text-fog">{d}</p>
             </div>
@@ -218,7 +218,7 @@ export default function Landing() {
       {/* 6. Prove */}
       <Section id="prove" title="Show one payment. Nothing else." lead="Privacy that still answers to the people who need to check.">
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
-          <div className="rounded-3xl border border-line p-7">
+          <div className="lift rounded-3xl border border-line p-7">
             <h3 className="text-xl font-light text-white">A receipt for one payment</h3>
             <p className="mt-2 text-fog">
               A client or a tax office sends you a request. You answer with a receipt that proves one payment&apos;s amount to them alone. They check
@@ -241,7 +241,7 @@ export default function Landing() {
               <p className="mt-2 text-xs text-ink/60">One payment shown. Every other one stays sealed.</p>
             </div>
           </div>
-          <div className="rounded-3xl border border-line p-7">
+          <div className="lift rounded-3xl border border-line p-7">
             <h3 className="text-xl font-light text-white">Your auditor, your key</h3>
             <p className="mt-2 text-fog">
               A business registers its own auditor key and picks it when it opens its wallet. Its accountant reads its books with that key. Hushfold,
@@ -291,7 +291,7 @@ export default function Landing() {
               },
               {
                 label: "Measured",
-                badge: bench ? `${bench.amountFoundInTx} of ${bench.payments}` : "",
+                badge: bench ? `${bench.payments - bench.amountFoundInTx}/${bench.payments}` : "",
                 body: bench ? (
                   <div>
                     <p className="max-w-2xl text-fog">
@@ -377,11 +377,11 @@ export default function Landing() {
             ["3 minutes", "Use the wallet", 'Open Hushfold, press "Use a test account", pick XLM, register, send privately.', "/app", "Open Hushfold"],
             ["3 minutes", "Check every claim", "One command checks the deployed code and every result against the chain.", `${REPO}#judges-start-here`, "Read the guide"],
           ].map(([n, t, d, href, link]) => (
-            <div key={t} className="rounded-2xl border border-line p-6">
+            <div key={t} className="lift rounded-2xl border border-line p-6">
               <div className="text-xs text-mist">{n}</div>
               <h3 className="mt-1 text-lg font-light text-white">{t}</h3>
               <p className="mt-2 text-sm text-fog">{d}</p>
-              <a href={href} className="mt-4 inline-block text-sm text-signal hover:underline">
+              <a href={href} className="link-u mt-4 inline-block text-sm text-signal">
                 {link}
               </a>
             </div>
@@ -396,7 +396,7 @@ export default function Landing() {
       {/* 10. Close */}
       <section className="border-t border-line py-24 text-center sm:py-32">
         <h2 className="text-4xl font-light tracking-tight text-white sm:text-5xl">Your balance is your business.</h2>
-        <Link href="/app" className="mt-10 inline-block rounded-full bg-signal px-7 py-3.5 font-medium text-night hover:bg-[#F2B657]">
+        <Link href="/app" className="press mt-10 inline-block rounded-full bg-signal px-7 py-3.5 font-medium text-night hover:bg-[#F2B657]">
           Open Hushfold
         </Link>
       </section>

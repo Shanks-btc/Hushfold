@@ -130,7 +130,7 @@ export default function ReceivePage() {
           }
         >
           {mine.length === 0 && <p className="text-sm text-mist">None in this browser yet.</p>}
-          <ul className="divide-y divide-line text-sm">
+          <ul className="rows divide-y divide-line text-sm">
             {mine.map((i) => {
               const url = `${origin}/pay?invoice=${i.id}`;
               return (

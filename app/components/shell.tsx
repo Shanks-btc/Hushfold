@@ -56,12 +56,12 @@ export function Shell({ children }: { children: ReactNode }) {
             <Logo />
             <nav className="hidden items-center gap-7 text-sm text-mist md:flex">
               {LANDING_NAV.map((n) => (
-                <a key={n.href} href={n.href} className="hover:text-white">
+                <a key={n.href} href={n.href} className="link-u pb-0.5 hover:text-white">
                   {n.label}
                 </a>
               ))}
             </nav>
-            <Link href="/app" className="whitespace-nowrap rounded-full border border-signal/60 px-4 py-1.5 text-sm font-medium text-white hover:bg-signal hover:text-night">
+            <Link href="/app" className="press whitespace-nowrap rounded-full border border-signal/60 px-4 py-1.5 text-sm font-medium text-white hover:bg-signal hover:text-night">
               Open Hushfold
             </Link>
           </div>
@@ -71,7 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span>Hushfold, a confidential token wallet on Stellar testnet.</span>
           <span>
             Built for Stellar Hacks: Full Orbit.{" "}
-            <a className="text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">
+            <a className="link-u text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">
               Source on GitHub
             </a>
           </span>
@@ -117,7 +117,7 @@ function AppShell({ path, children }: { path: string; children: ReactNode }) {
             <Link
               key={n.href}
               href={n.href}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm ${path === n.href ? "border-signal font-medium text-white" : "border-transparent text-mist hover:text-white"}`}
+              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors duration-200 ${path === n.href ? "border-signal font-medium text-white" : "border-transparent text-mist hover:text-white"}`}
             >
               {n.label}
             </Link>
@@ -132,7 +132,7 @@ function AppShell({ path, children }: { path: string; children: ReactNode }) {
               aria-checked={asset.code === a.code}
               disabled={busy}
               onClick={() => setAsset(a.code)}
-              className={`rounded px-2.5 py-1 text-sm ${asset.code === a.code ? "bg-raised font-medium text-white" : "text-mist hover:text-white"}`}
+              className={`rounded px-2.5 py-1 text-sm transition-colors duration-200 ${asset.code === a.code ? "bg-raised font-medium text-white" : "text-mist hover:text-white"}`}
             >
               {a.code}
             </button>

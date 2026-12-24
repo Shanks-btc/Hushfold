@@ -10,7 +10,11 @@ function Sealed({ w = "6em", className = "" }: { w?: string; className?: string 
 
 function ViewSwitch({ chain, setChain }: { chain: boolean; setChain: (v: boolean) => void }) {
   return (
-    <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-0.5 text-xs" role="radiogroup" aria-label="Whose view">
+    <div className="relative grid shrink-0 grid-cols-2 rounded-full border border-white/10 bg-black/30 p-0.5 text-xs" role="radiogroup" aria-label="Whose view">
+      <span
+        aria-hidden
+        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-paper transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${chain ? "translate-x-full" : ""}`}
+      />
       {[
         ["You", false],
         ["The chain", true],
@@ -21,7 +25,7 @@ function ViewSwitch({ chain, setChain }: { chain: boolean; setChain: (v: boolean
           role="radio"
           aria-checked={chain === v}
           onClick={() => setChain(v as boolean)}
-          className={`rounded-full px-3 py-1 transition-colors ${chain === v ? "bg-paper text-ink" : "text-mist hover:text-white"}`}
+          className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1 transition-colors duration-300 ${chain === v ? "text-ink" : "text-mist hover:text-white"}`}
         >
           {label as string}
         </button>
@@ -39,7 +43,7 @@ export function HeroWallet() {
     ["Withdrawn", "−0.5000", "ee234fadec2527738fe5d02d1f4e941fc6d270cfa3dab8ea74ca55e6949dc93f", "ee234fad"],
   ];
   return (
-    <div className="glass relative w-full max-w-md rounded-[28px] p-6">
+    <div className="glass anim-rise-late seal-hover relative w-full max-w-md rounded-[28px] p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-white">Hushfold</span>
         <a
@@ -51,31 +55,39 @@ export function HeroWallet() {
           GD7B…TP7E
         </a>
       </div>
-      <div className="mt-5 flex items-center justify-between">
-        <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-fog">XLM, confidential</span>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+        <span className="whitespace-nowrap rounded-full border border-white/10 px-3 py-1 text-xs text-fog">XLM, confidential</span>
         <ViewSwitch chain={chain} setChain={setChain} />
       </div>
       <div className="mt-6 h-16" aria-live="polite">
         {chain ? (
-          <div className="flex h-full items-center gap-3">
+          <div key="chain" className="anim-unseal flex h-full items-center gap-3">
             <Sealed w="9.5rem" className="!h-10" />
             <span className="font-mono text-sm text-mist">a commitment</span>
           </div>
         ) : (
-          <div className="num font-mono text-5xl font-light tracking-tight text-signal">1.4925</div>
+          <div key="you" className="anim-unseal num font-mono text-5xl font-light tracking-tight text-signal">1.4925</div>
         )}
       </div>
       <p className="mt-2 text-xs text-mist">{chain ? "What anyone reading the ledger gets for this balance." : "Decrypted in the owner's browser on hushfold.vercel.app."}</p>
       <ul className="mt-6 divide-y divide-white/5 border-t border-white/5 text-sm">
         {rows.map(([label, amt, tx, s]) => (
-          <li key={tx} className="flex items-center justify-between gap-4 py-3">
+          <li key={tx} className="-mx-2 flex items-center justify-between gap-4 rounded-lg px-2 py-3 transition-colors duration-200 hover:bg-white/[0.03]">
             <span>
               <span className="block text-white">{label}</span>
               <a className="font-mono text-xs text-mist hover:text-white" href={`${TX}${tx}`} target="_blank" rel="noreferrer">
                 tx {s}
               </a>
             </span>
-            {chain && label === "Sent privately" ? <Sealed w="4.5em" /> : <span className="num font-mono text-fog">{amt}</span>}
+            {chain && label === "Sent privately" ? (
+              <span key="s" className="anim-unseal">
+                <Sealed w="4.5em" />
+              </span>
+            ) : (
+              <span key="a" className="anim-unseal num font-mono text-fog">
+                {amt}
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -90,11 +102,15 @@ export function BigNumber({ tx }: { tx: string }) {
   return (
     <div>
       <ViewSwitch chain={chain} setChain={setChain} />
-      <div className="mt-8 flex min-h-[7rem] items-end gap-4 sm:min-h-[9rem]" aria-live="polite">
+      <div className="seal-hover mt-8 flex min-h-[6rem] flex-wrap items-end gap-x-4 gap-y-1 sm:min-h-[9rem]" aria-live="polite">
         {chain ? (
-          <Sealed w="min(70vw, 34rem)" className="!h-20 sm:!h-28" />
+          <span key="chain" className="anim-unseal">
+            <Sealed w="min(72vw, 34rem)" className="!h-16 sm:!h-28" />
+          </span>
         ) : (
-          <span className="num font-mono text-5xl font-light leading-none tracking-tighter text-signal sm:text-7xl">1.2345678</span>
+          <span key="you" className="anim-unseal num font-mono font-light leading-none tracking-tighter text-signal" style={{ fontSize: "clamp(2.6rem, 13vw, 8.5rem)" }}>
+            1.2345678
+          </span>
         )}
         <span className="pb-2 font-mono text-sm text-mist">XLM</span>
       </div>
@@ -122,14 +138,14 @@ export function Tabs({ tabs }: { tabs: { label: string; badge: string; body: Rea
             role="tab"
             aria-selected={i === k}
             onClick={() => setI(k)}
-            className={`flex items-center gap-3 rounded-full border px-4 py-2 text-sm transition-colors ${i === k ? "border-signal bg-signal/10 text-white" : "border-line text-mist hover:text-white"}`}
+            className={`press flex items-center gap-3 rounded-full border px-4 py-2 text-sm ${i === k ? "border-signal bg-signal/10 text-white" : "border-line text-mist hover:text-white"}`}
           >
             {t.label}
             <span className={`num font-mono text-xs ${i === k ? "text-signal" : "text-mist"}`}>{t.badge}</span>
           </button>
         ))}
       </div>
-      <div className="mt-8" role="tabpanel">
+      <div key={i} className="anim-fade mt-8" role="tabpanel">
         {tabs[i]!.body}
       </div>
     </div>

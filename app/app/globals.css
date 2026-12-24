@@ -91,3 +91,45 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
+
+/* ---------------------------------------------------------------- motion ---
+ * Motion answers what the person does: switching a view, revealing amounts,
+ * changing tabs, pressing, hovering. One entrance for the hero. All of it is
+ * switched off for people who ask their device for reduced motion.
+ */
+html { scroll-behavior: smooth; }
+
+@keyframes hf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hf-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes hf-unseal { from { opacity: 0; filter: blur(8px); transform: scale(0.97); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes hf-stripes { from { background-position: 0 0; } to { background-position: 22.6px 0; } }
+
+.anim-rise { animation: hf-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.anim-rise-late { animation: hf-rise 0.8s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.anim-fade { animation: hf-fade 0.35s ease-out both; }
+.anim-unseal { animation: hf-unseal 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Sealed amounts: the stripes drift while you hover, like a seal you cannot open. */
+.seal-bar:hover,
+.seal-hover:hover .seal-bar { animation: hf-stripes 0.9s linear infinite; }
+
+/* Cards that lift a little under the pointer. */
+.lift { transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease; }
+.lift:hover { transform: translateY(-3px); border-color: rgba(203, 199, 190, 0.32); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9); }
+
+/* Text links: an underline that draws in. */
+.link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.25s ease, color 0.2s ease; }
+.link-u:hover { background-size: 100% 1px; }
+
+/* Buttons press in. */
+.press { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease; }
+.press:active:not(:disabled) { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* List rows in the wallet: a soft highlight under the pointer. */
+.rows > li { transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.rows > li:hover { background-color: rgba(255, 255, 255, 0.025); box-shadow: -0.5rem 0 0 rgba(255, 255, 255, 0.025), 0.5rem 0 0 rgba(255, 255, 255, 0.025); }

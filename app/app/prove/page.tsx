@@ -108,7 +108,7 @@ function Give() {
         ) : items.length === 0 ? (
           <p className="text-sm text-mist">No private transfers yet. (Payments into the inbox are public already and need no receipt.)</p>
         ) : (
-          <ul className="divide-y divide-line text-sm">
+          <ul className="rows divide-y divide-line text-sm">
             {items.map((i) => (
               <li key={i.event.txHash}>
                 <label className="flex cursor-pointer items-center justify-between gap-3 py-2">
