@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { StrKey } from "@stellar/stellar-sdk";
 import { Button, Card, Copy, Field, Note, Tabs, TxLink } from "@/components/ui";
+import { PanelHead } from "@/components/wallet-top";
 import { useWallet } from "@/components/wallet-context";
 import { DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
 import { errMsg, fmt, parseUsdc, short } from "@/lib/format";
@@ -33,7 +34,7 @@ function Pay() {
     if (a && a.toUpperCase() !== asset.code) setAsset(a);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [tab, setTab] = useState<"stellar" | "chain">("stellar");
+  const [tab, setTab] = useState<"stellar" | "withdraw" | "chain">("stellar");
   const [to, setTo] = useState(params.get("to") ?? "");
   const [invoiceId, setInvoiceId] = useState(params.get("invoice") ?? "");
   const [amount, setAmount] = useState(params.get("amount") ?? "");
@@ -61,20 +62,25 @@ function Pay() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-white">Pay</h1>
-        {asset.crossChain && (
+      <Card>
+        <PanelHead title="Send" subtitle="Pay a member, anyone's Stellar address or an invoice, or move money back to your public balance." />
+        <div className="mt-4">
           <Tabs
             value={tab}
             onChange={setTab}
             options={[
-              { value: "stellar", label: "From Stellar" },
-              { value: "chain", label: "From another chain" },
+              { value: "stellar", label: "Pay" },
+              { value: "withdraw", label: "Withdraw" },
+              ...(asset.crossChain ? [{ value: "chain" as const, label: "From another chain" }] : []),
             ]}
           />
-        )}
-      </div>
+        </div>
+      </Card>
 
+      {tab === "withdraw" ? (
+        <Withdraw />
+      ) : (
+        <>
       <Card title="Who are you paying?">
         <div className="space-y-3">
           {invoice ? (
@@ -97,6 +103,8 @@ function Pay() {
       </Card>
 
       {tab === "stellar" || !asset.crossChain ? <FromStellar mode={mode} to={to.trim()} invoiceId={invoiceId} amount={amount} setAmount={setAmount} /> : <FromChain mode={mode} to={to.trim()} invoiceId={invoiceId} />}
+        </>
+      )}
     </>
   );
 }
@@ -104,7 +112,7 @@ function Pay() {
 function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "account" | "invoice" | null; to: string; invoiceId: string; amount: string; setAmount: (s: string) => void }) {
   const { view, asset, run, busy, setStatus } = useWallet();
   const code = asset.code;
-  const [source, setSource] = useState<"public" | "hidden">("public");
+  const [source, setSource] = useState<"public" | "hidden">("hidden");
   const [done, setDone] = useState<{ hash: string; net: bigint | null; held: boolean; hidden: boolean } | null>(null);
   const parsed = useMemo(() => {
     try {
@@ -120,15 +128,15 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
   const charged = hidden && mode === "account" ? 0n : fee;
 
   return (
-    <Card title="Pay from your Stellar account" subtitle={hidden ? `${code} from your confidential balance, with a proof generated in your browser.` : `${code} from your public balance. The inbox fee is ${asset.feeBps / 100}%.`}>
+    <Card title={hidden ? "From your sealed balance" : "From your public balance"} subtitle={hidden ? "The amount stays hidden on chain. The proof is made in this browser, about 8 seconds." : `${code} from your public balance, sealed on arrival. The inbox fee is ${asset.feeBps / 100}%.`}>
       <div className="space-y-3">
         {view?.registered && (
           <Tabs
             value={source}
             onChange={setSource}
             options={[
+              { value: "hidden", label: `Sealed balance` },
               { value: "public", label: `Public ${code}${view.publicBalance !== null ? ` (${Number(view.publicBalance).toLocaleString("en-US", { maximumFractionDigits: 2 })})` : ""}` },
-              { value: "hidden", label: `Hidden balance (${fmt(view.spendable)})` },
             ]}
           />
         )}
@@ -140,12 +148,12 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
           </p>
         )}
         {!view ? (
-          <Note>Connect Freighter or use a test account (top right) to pay.</Note>
+          <Note>Open your wallet above to pay.</Note>
         ) : !hidden && view.publicBalance === null ? (
-          <Note tone="warn">Your account has no {code} trustline yet. Add one on the Balance page, then get test {code} from faucet.circle.com.</Note>
+          <Note tone="warn">Your account has no {code} trustline yet. Add one under Public balances on the wallet home, then get test {code} from faucet.circle.com.</Note>
         ) : hidden && parsed !== null && parsed > view.spendable ? (
           <Note tone="warn">
-            Your spendable sealed balance is {fmt(view.spendable)} {code}.{view.receiving > 0n ? " Make received funds spendable on the Balance page first." : ""}
+            Your spendable sealed balance is {fmt(view.spendable)} {code}.{view.receiving > 0n ? " Make received funds spendable first (above)." : ""}
           </Note>
         ) : (
           <Button
@@ -272,5 +280,44 @@ function Row({ k, v, note }: { k: string; v: string; note: string }) {
       </dd>
       <Copy text={v} />
     </div>
+  );
+}
+
+/** Withdraw: from your sealed balance back to your public one. The amount out is public. */
+function Withdraw() {
+  const { view, asset, run, busy, setStatus } = useWallet();
+  const [amount, setAmount] = useState("");
+  const [done, setDone] = useState<string | null>(null);
+  const code = asset.code;
+  if (!view) return null;
+  return (
+    <Card title="To your public balance" subtitle={`The amount you take out is public; what is left stays sealed.`}>
+      <div className="space-y-3">
+        {view.publicBalance === null ? (
+          <Note tone="warn">Your account has no {code} trustline yet. Add one under Public balances on the wallet home.</Note>
+        ) : (
+          <>
+            <Field label={`Amount (${code})`} value={amount} onChange={setAmount} placeholder="10.00" />
+            <Button
+              disabled={busy || !amount}
+              onClick={() =>
+                void run("Withdrawing…", async (w) => {
+                  const phase = (p: "proving" | "submitting") => setStatus(p === "proving" ? "Generating the proof in your browser…" : "Withdrawing…");
+                  setDone(await w.withdraw(parseUsdc(amount), phase));
+                  setAmount("");
+                })
+              }
+            >
+              Withdraw {amount ? `${amount} ${code}` : ""}
+            </Button>
+          </>
+        )}
+        {done && (
+          <Note tone="ok">
+            Withdrawn: <TxLink hash={done} />
+          </Note>
+        )}
+      </div>
+    </Card>
   );
 }

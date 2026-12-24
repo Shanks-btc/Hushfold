@@ -23,6 +23,7 @@ import discloseSenderCircuit from "stellar-confidential-token-sdk/circuits/discl
 import discloseSenderVk from "stellar-confidential-token-sdk/circuits/disclosure/disclose_sender.vk.json";
 import { AddrLink, Button, Card, Copy, Note, Tabs, TxLink } from "@/components/ui";
 import { useWallet } from "@/components/wallet-context";
+import { PanelHead } from "@/components/wallet-top";
 import { ensureBrowserBackend } from "@/lib/bb-loader";
 import { ASSETS } from "@/lib/config";
 import { errMsg, fmt, short } from "@/lib/format";
@@ -47,21 +48,19 @@ export default function ProvePage() {
   const [side, setSide] = useState<"give" | "check">("give");
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-white">Prove a payment</h1>
+      <Card>
+        <PanelHead title="Prove one payment" subtitle="A receipt proves the amount of one payment to one person, and nothing else: not your balance, not your other payments. The person checking it needs no account." />
+        <div className="mt-4">
         <Tabs
           value={side}
           onChange={setSide}
           options={[
             { value: "give", label: "Give a receipt" },
-            { value: "check", label: "Ask for and check a receipt" },
+            { value: "check", label: "Check a receipt" },
           ]}
         />
-      </div>
-      <Note>
-        A receipt proves the amount of one payment to one person, and nothing else: not your balance, not your other payments. The person checking
-        it needs no account.
-      </Note>
+        </div>
+      </Card>
       {side === "give" ? <Give /> : <Check />}
     </>
   );

@@ -3,18 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ASSETS, DEPLOYMENT } from "@/lib/config";
+import { DEPLOYMENT } from "@/lib/config";
 import { short } from "@/lib/format";
 import { Button, Note } from "./ui";
 import { useWallet } from "./wallet-context";
-
-const NAV = [
-  { href: "/app", label: "Balance" },
-  { href: "/pay", label: "Pay" },
-  { href: "/receive", label: "Receive" },
-  { href: "/prove", label: "Prove" },
-  { href: "/auditor", label: "Auditor" },
-];
+import { WalletTop } from "./wallet-top";
 
 const LANDING_NAV = [
   { href: "/#hold", label: "Hold" },
@@ -82,68 +75,75 @@ export function Shell({ children }: { children: ReactNode }) {
   return <AppShell path={path}>{children}</AppShell>;
 }
 
-function AppShell({ path, children }: { path: string; children: ReactNode }) {
-  const { signer, asset, setAsset, status, error, busy, connect, disconnect } = useWallet();
+function AppShell({ children }: { path: string; children: ReactNode }) {
+  const { signer, status, error, busy, connect, disconnect } = useWallet();
   return (
-    <div className="mx-auto max-w-3xl px-5 pb-24">
-      <header className="flex flex-wrap items-center justify-between gap-3 py-6">
+    <div className="mx-auto max-w-[30rem] px-4 pb-24">
+      <header className="flex items-center justify-between gap-3 py-5">
         <Logo />
-        <div className="flex items-center gap-2">
-          {signer ? (
-            <>
-              <span className="font-mono text-xs text-mist" title={signer.publicKey}>
-                {signer.kind === "test" ? "test account " : ""}
-                {short(signer.publicKey, 5)}
-              </span>
-              <Button kind="ghost" onClick={disconnect}>
-                Disconnect
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button kind="secondary" disabled={busy} onClick={() => void connect("test")}>
-                Use a test account
-              </Button>
-              <Button disabled={busy} onClick={() => void connect("freighter")}>
-                Connect Freighter
-              </Button>
-            </>
+        <div className="flex items-center gap-1.5">
+          {signer && (
+            <span className="max-w-[9rem] truncate rounded-full border border-line px-2.5 py-1 font-mono text-xs text-mist" title={signer.publicKey}>
+              {signer.kind === "test" ? "test " : ""}
+              {short(signer.publicKey, 4)}
+            </span>
+          )}
+          <HelpMenu />
+          {signer && (
+            <button type="button" onClick={disconnect} aria-label="Disconnect" title="Disconnect" className="press rounded-full p-1.5 text-mist hover:bg-white/5 hover:text-white">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+                <path d="M12 3v8M7.5 6.3a7 7 0 1 0 9 0" />
+              </svg>
+            </button>
           )}
         </div>
       </header>
-      <div className="flex flex-col gap-3 border-b border-line sm:flex-row sm:items-end sm:justify-between">
-        <nav className="-mb-px flex max-w-full items-end gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors duration-200 ${path === n.href ? "border-signal font-medium text-white" : "border-transparent text-mist hover:text-white"}`}
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="order-first inline-flex self-start rounded-md border border-line bg-night p-0.5 sm:order-none sm:mb-2 sm:self-auto" role="radiogroup" aria-label="Asset">
-          {ASSETS.map((a) => (
-            <button
-              key={a.code}
-              type="button"
-              role="radio"
-              aria-checked={asset.code === a.code}
-              disabled={busy}
-              onClick={() => setAsset(a.code)}
-              className={`rounded px-2.5 py-1 text-sm transition-colors duration-200 ${asset.code === a.code ? "bg-raised font-medium text-white" : "text-mist hover:text-white"}`}
-            >
-              {a.code}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="mt-4 space-y-2" aria-live="polite">
+      {signer ? (
+        <WalletTop />
+      ) : (
+        <section className="mt-6 rounded-3xl border border-line bg-surface p-6 text-center">
+          <h1 className="text-xl font-medium text-white">Open your confidential wallet</h1>
+          <p className="mt-2 text-sm text-mist">Use Freighter, or a test account made in this browser. Testnet only, and you need no XLM: Hushfold pays the network fees.</p>
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <Button disabled={busy} onClick={() => void connect("test")}>
+              Use a test account
+            </Button>
+            <Button kind="secondary" disabled={busy} onClick={() => void connect("freighter")}>
+              Connect Freighter
+            </Button>
+          </div>
+        </section>
+      )}
+      <div className="mt-5 space-y-2" aria-live="polite">
         {status && <Note>{status}</Note>}
         {error && <Note tone="warn">{error}</Note>}
       </div>
       <main className="mt-4 space-y-4">{children}</main>
     </div>
+  );
+}
+
+function HelpMenu() {
+  return (
+    <details className="relative">
+      <summary
+        aria-label="Help and more"
+        className="press flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-full border border-line text-sm text-mist hover:border-fog hover:text-white [&::-webkit-details-marker]:hidden"
+      >
+        ?
+      </summary>
+      <div className="absolute right-0 z-30 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-raised p-1 text-left text-sm shadow-xl">
+        {[
+          ["/", "How Hushfold works"],
+          ["/auditor", "For businesses: your auditor key"],
+          ["/prove", "Check a receipt someone sent you"],
+          ["https://github.com/Shanks-btc/Hushfold#judges-start-here", "Judges start here"],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="block rounded-xl px-3 py-2 text-fog hover:bg-white/5 hover:text-white">
+            {label}
+          </a>
+        ))}
+      </div>
+    </details>
   );
 }

@@ -25,6 +25,9 @@ interface Ctx {
   /** Runs an action with busy/status/error handling, then refreshes. */
   run: (label: string, fn: (w: PrivateWallet) => Promise<unknown>) => Promise<boolean>;
   setStatus: (s: string) => void;
+  /** Show decrypted amounts (true) or the seal (false). Remembered in this browser. */
+  reveal: boolean;
+  setReveal: (r: boolean) => void;
 }
 
 const WalletCtx = createContext<Ctx | null>(null);
@@ -39,6 +42,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reveal, setRevealState] = useState(false);
+  useEffect(() => {
+    try {
+      setRevealState(localStorage.getItem("pi:reveal") === "1");
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+  const setReveal = useCallback((r: boolean) => {
+    setRevealState(r);
+    try {
+      localStorage.setItem("pi:reveal", r ? "1" : "0");
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
   const wallets = useRef(new Map<string, PrivateWallet>());
   const current = useRef<PrivateWallet | null>(null);
 
@@ -159,7 +178,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <WalletCtx.Provider value={{ signer, asset, setAsset, wallet, view, status, error, busy, connect, disconnect, refresh, run, setStatus }}>
+    <WalletCtx.Provider value={{ signer, asset, setAsset, wallet, view, status, error, busy, connect, disconnect, refresh, run, setStatus, reveal, setReveal }}>
       {children}
     </WalletCtx.Provider>
   );

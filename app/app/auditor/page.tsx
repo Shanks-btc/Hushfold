@@ -12,6 +12,7 @@ import {
   type TransferEvent,
 } from "stellar-confidential-token-sdk";
 import { AddrLink, Button, Card, Copy, Field, Note, TxLink } from "@/components/ui";
+import { PanelHead } from "@/components/wallet-top";
 import { ASSETS, DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
 import { errMsg, fmt } from "@/lib/format";
 
@@ -103,7 +104,9 @@ export default function AuditorPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-white">Auditor</h1>
+      <Card>
+        <PanelHead title="For businesses: your auditor key" subtitle="Register your own auditor key, pick it when you register, and let your accountant read your books with it. Hushfold, other businesses and the public cannot." />
+      </Card>
       <Card
         title="Read the payments you audit"
         subtitle="Paste an auditor secret to read the transfers it audits."
@@ -169,7 +172,7 @@ export default function AuditorPage() {
             </div>
             {regId !== null && (
               <Note tone="ok">
-                Registered as auditor id <b>{regId}</b>. Your accounts choose it when they register (Balance page, &quot;Auditor id&quot;).
+                Registered as auditor id <b>{regId}</b>. Your accounts choose it when they register (on the wallet home, &quot;Auditor id&quot;).
               </Note>
             )}
             {regErr && <Note tone="warn">{regErr}</Note>}

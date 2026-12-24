@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Copy, Field, Note } from "@/components/ui";
 import { useWallet } from "@/components/wallet-context";
+import { PanelHead } from "@/components/wallet-top";
 import { POOL_SERVICE_URL } from "@/lib/config";
 import { errMsg, short } from "@/lib/format";
 
@@ -67,7 +68,7 @@ export default function ReceivePage() {
     ).then(setMine);
   }, [view]);
 
-  if (!view) return <Note>Connect an account to get your payment link and create invoices.</Note>;
+  if (!view) return null;
   const link = `${origin}/pay?to=${view.address}&asset=${asset.code}`;
 
   async function create() {
@@ -95,8 +96,10 @@ export default function ReceivePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-white">Receive</h1>
-      {!view.registered && <Note tone="warn">You have not registered for {asset.code} yet. Payments will wait in the inbox until you do (Balance page).</Note>}
+      <Card>
+        <PanelHead title={`Receive ${asset.code}`} subtitle="Share your link or an invoice. Payments land in your sealed balance; the person paying needs nothing new." />
+      </Card>
+      {!view.registered && <Note tone="warn">You have not registered for {asset.code} yet. Payments will wait in the inbox until you do (register on the wallet home).</Note>}
       <Card title={`Your ${asset.code} payment link`} subtitle={`Anyone can pay you ${asset.code} with it${asset.crossChain ? ", from Stellar or another chain" : ""}. Your balance stays hidden.`}>
         <div className="flex items-center gap-2">
           <code className="flex-1 truncate rounded-md bg-night px-3 py-2 text-xs">{link}</code>
@@ -104,7 +107,7 @@ export default function ReceivePage() {
         </div>
       </Card>
       <Card title={`Create ${asset.code === "XLM" ? "an" : "a"} ${asset.code} invoice`} subtitle="The payer pays a shared pool; it pays you by confidential transfer.">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <Field label="What is it for?" value={label} onChange={setLabel} placeholder="Logo design, invoice 0042" />
           <Field label={`Amount (${asset.code}, optional)`} value={amount} onChange={setAmount} placeholder="150.00" />
         </div>
