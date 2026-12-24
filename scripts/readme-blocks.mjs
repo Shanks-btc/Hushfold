@@ -23,7 +23,7 @@ const link = (h) => `[\`${h.slice(0, 8)}\`](${TX}${h})`;
 
 // Largest bench run.
 const bench = files
-  .filter((f) => !f.startsWith("attacks-") && !f.startsWith("proof-"))
+  .filter((f) => !f.startsWith("attacks-") && !f.startsWith("proof-") && !f.startsWith("market-"))
   .map((f) => ({ f, ...load(f) }))
   .sort((a, b) => b.summary.payments - a.summary.payments)[0];
 const s = bench.summary;
@@ -89,14 +89,35 @@ const attacks = [
   }),
 ].join("\n");
 
+// Who has the problem: the largest mainnet sample.
+const mk = files
+  .filter((f) => f.startsWith("market-"))
+  .map((f) => ({ f, ...load(f) }))
+  .sort((a, b) => b.summary.usdcPayments - a.summary.usdcPayments)[0];
+const m = mk?.summary;
+const market = m
+  ? [
+      `Measured on Stellar mainnet, read-only, by \`scripts/market-sample.mjs\` ([\`${mk.f}\`](bench/results/${mk.f})): the ${m.usdcPayments.toLocaleString("en-US")} most recent USDC payments ($${m.usdcVolume.toLocaleString("en-US")}, ${m.window.from.replace("T", " ").slice(0, 16)} to ${m.window.to.replace("T", " ").slice(0, 16)} UTC).`,
+      "",
+      "| Measure | Result |",
+      "|---|---|",
+      `| Payments that went to accounts paid by 2 or more different payers | **${m.shareOfPaymentsTo2PlusPayerRecipients}%** (to ${m.recipientsWith2PlusPayers} accounts) |`,
+      `| Share of the money | ${m.shareOfVolumeTo2PlusPayerRecipients}% |`,
+      `| Payments to accounts paid by 5 or more payers | ${m.shareOfPaymentsTo5PlusPayerRecipients}% (to ${m.recipientsWith5PlusPayers} accounts) |`,
+      `| Middle payment size | $${m.medianUsdcPayment} |`,
+      "",
+      "Each of those payers can open the account it paid and read every other payment, payer and amount. These collecting accounts include exchanges and payment services as well as businesses; public data cannot tell them apart.",
+    ].join("\n")
+  : "";
+
 // Write.
 const readmePath = path.join(root, "README.md");
 const before = readFileSync(readmePath, "utf8");
 let after = before;
-for (const [name, body] of [["measured", measured], ["proof", proof], ["attacks", attacks]]) {
+for (const [name, body] of [["measured", measured], ["proof", proof], ["attacks", attacks], ["market", market]]) {
   const re = new RegExp(`(<!-- ${name}:start[^>]*-->)[\\s\\S]*?(<!-- ${name}:end -->)`);
   if (!re.test(after)) throw new Error(`README.md has no ${name} block`);
-  after = after.replace(re, `$1\n${body}\n$2`);
+  after = after.replace(re, (_all, start, end) => `${start}\n${body}\n${end}`);
 }
 if (process.argv.includes("--check")) {
   if (after !== before) {

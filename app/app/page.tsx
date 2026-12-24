@@ -77,6 +77,25 @@ export default function Landing() {
         title="On Stellar, every balance is public."
         lead="Anyone with your address can open it on an explorer, with no account and no permission, and read what you hold and every payment you receive."
       >
+        {measured.market && (
+          <div className="mt-12 grid gap-8 rounded-3xl border border-line bg-surface p-7 md:grid-cols-[auto_1fr] md:items-center">
+            <div className="num font-mono text-6xl font-light text-signal">{Math.round(measured.market.shareOfPaymentsTo2PlusPayerRecipients)}%</div>
+            <div>
+              <p className="text-lg text-white">
+                of USDC payments on Stellar went to just {measured.market.recipientsWith2PlusPayers} accounts that are each paid by several different
+                payers. Every one of those payers can open the account and see the others, with amounts.
+              </p>
+              <p className="mt-2 text-sm text-mist">
+                Measured on mainnet: {measured.market.usdcPayments.toLocaleString("en-US")} payments, ${measured.market.usdcVolume.toLocaleString("en-US")}, {measured.market.window.from.slice(0, 16).replace("T", " ")} to {measured.market.window.to.slice(0, 16).replace("T", " ")} UTC, read
+                from Horizon. They include exchanges and payment services as well as businesses; public data
+                cannot tell them apart.{" "}
+                <a className="text-signal hover:underline" href={`https://github.com/Shanks-btc/Hushfold/blob/main/bench/results/${measured.market.file}`} target="_blank" rel="noreferrer">
+                  Data
+                </a>
+              </p>
+            </div>
+          </div>
+        )}
         <div className="mt-12 grid gap-12 lg:grid-cols-2">
           <div>
             <p className="text-fog">

@@ -40,7 +40,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 const results = resolve(app, "..", "bench", "results");
 const files = existsSync(results) ? readdirSync(results).filter((f) => f.endsWith(".json")).sort() : [];
 let bench = null;
-for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-"))) {
+for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-"))) {
   const r = JSON.parse(readFileSync(join(results, f), "utf8"));
   if (!bench || r.summary.payments > bench.summary.payments) bench = { file: f, summary: r.summary, sample: r.runs.slice(0, 3).map((x) => x.tx) };
 }
@@ -52,6 +52,11 @@ for (const f of files.filter((x) => x.startsWith("attacks-"))) {
   }
 }
 const proofFile = files.filter((x) => x.startsWith("proof-")).pop();
+const marketFile = files
+  .filter((x) => x.startsWith("market-"))
+  .map((f) => ({ f, ...JSON.parse(readFileSync(join(results, f), "utf8")) }))
+  .sort((a, b) => b.summary.usdcPayments - a.summary.usdcPayments)[0];
+const market = marketFile ? { file: marketFile.f, ...marketFile.summary } : null;
 const proof = proofFile ? { file: proofFile, ...JSON.parse(readFileSync(join(results, proofFile), "utf8")) } : null;
-writeFileSync(join(app, "lib", "measured.json"), JSON.stringify({ bench, attacks: [...attacks.values()], proof }, null, 1));
-console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${bench.file}` : "no benchmark"}, ${attacks.size} attacks, proof ${proof ? `${proof.steps.filter((x) => x.ok).length}/${proof.steps.length} from ${proofFile}` : "none"}`);
+writeFileSync(join(app, "lib", "measured.json"), JSON.stringify({ bench, attacks: [...attacks.values()], proof, market }, null, 1));
+console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${bench.file}` : "no benchmark"}, ${attacks.size} attacks, market ${market ? market.usdcPayments + " payments" : "none"}, proof ${proof ? `${proof.steps.filter((x) => x.ok).length}/${proof.steps.length} from ${proofFile}` : "none"}`);

@@ -1,0 +1,22 @@
+{
+ "ranAt": "2026-12-24T00:22:47.931Z",
+ "method": "see scripts/market-sample.mjs",
+ "summary": {
+  "network": "mainnet",
+  "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "window": {
+   "from": "2026-12-23T23:26:13Z",
+   "to": "2026-12-24T00:22:23Z"
+  },
+  "paymentsScanned": 37800,
+  "usdcPayments": 5014,
+  "usdcVolume": 1731747,
+  "medianUsdcPayment": 15.88,
+  "recipients": 1157,
+  "recipientsWith2PlusPayers": 44,
+  "recipientsWith5PlusPayers": 17,
+  "shareOfPaymentsTo2PlusPayerRecipients": 63.6,
+  "shareOfVolumeTo2PlusPayerRecipients": 51.9,
+  "shareOfPaymentsTo5PlusPayerRecipients": 56.3
+ }
+}
