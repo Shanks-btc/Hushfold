@@ -254,7 +254,7 @@ function label(a: Activity, inbox: string, me?: string): string {
     case "deposit":
       return a.counterparty === inbox ? "Paid in through the inbox" : a.counterparty === me ? "Hidden from your public balance" : "Deposit from";
     case "withdraw":
-      return "Withdrew to";
+      return a.counterparty && a.counterparty !== me ? "Withdrew to" : "Withdrew to your public balance";
     case "register":
       return "Registered";
     case "merge":
