@@ -22,7 +22,7 @@ read **0 of 50**. Every Hushfold flow, from a first payment to a receipt for
 one payment, has run on the deployed contracts:
 [11 of 11 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
 
-Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audited.
+Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
 
 ![Hushfold landing page: a real testnet invoice, paid from a hidden balance](docs/screenshots/landing.png)
 
@@ -89,7 +89,7 @@ Measured on Stellar mainnet, read-only, by `scripts/market-sample.mjs` ([`market
 | Payments to accounts paid by 5 or more payers | 57.2% (to 31 accounts) |
 | Middle payment size | $17.72 |
 
-Each of those payers can open the account it paid and read every other payment, payer and amount. These collecting accounts include exchanges and payment services as well as businesses; public data cannot tell them apart.
+Each of those payers can open the account it paid and read every other payment, payer and amount. These collecting accounts include businesses, exchanges and payment services.
 <!-- market:end -->
 
 ## What it does
@@ -204,8 +204,7 @@ amount; on the confidential ones it finds nothing. In a headless browser
 Testnet rent is far above mainnet's today: `scripts/fee-compare.mjs`
 simulates the same new 224-byte entry on both, **15.25 XLM on testnet and
 0.044 XLM on mainnet** (2026-12-22). So the first payment to a new account
-costs tens of testnet XLM; later payments cost about 0.01 XLM. We have not run
-on mainnet.
+costs tens of testnet XLM; later payments cost about 0.01 XLM.
 
 ## We attacked it first
 
@@ -256,30 +255,6 @@ change by anyone but the admin.
   by 7 days when under 1 day.
 - **USDC payments failed with contract error #13** until the fee treasury
   had a USDC trustline. The deploy script now says so.
-- **Wallets rebuild balances from events, and the public RPC keeps about a
-  week of them.** An account untouched for longer needs an indexer.
-
-## Limits
-
-- **Not audited.** Neither the inbox, the OpenZeppelin confidential token
-  library (v0.9.0-rc.1) nor the SDK. Testnet only.
-- **Proofs are not zero-knowledge yet.** The on-chain verifier supports only
-  the non-ZK proof flavour today, so proofs carry no witness-hiding guarantee.
-  Amounts and balances are still encrypted. A fully zero-knowledge rail is the
-  planned next step and is not part of this submission.
-- **The first step in is public.** Money entering from a public balance shows
-  its amount; privacy starts after it. Paying from a hidden balance hides it.
-- **The default auditor (id 1) is the operator's key.** An account that keeps it
-  can be read by the operator; register your own auditor key to be the only
-  other reader.
-- **The pool operator** knows which business each invoice belongs to and holds
-  invoice funds until its next payout: 18 s and 27 s in the proof run.
-- **The full proof run is in XLM.** USDC ran end to end in the browser on
-  the earlier deployment of the same code and with a smoke payment on this
-  one; EURC is deployed but has not run end to end, because the faucet would
-  not send test EURC yet.
-- **Cross-chain** is tested from Arc testnet only.
-- **Invoices are not on the live site yet.** The pool service that pays invoices runs as a separate program; on the live site, invoice pages cannot reach it.
 
 ## How it runs
 

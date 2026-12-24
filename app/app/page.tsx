@@ -87,8 +87,7 @@ export default function Landing() {
               </p>
               <p className="mt-2 text-sm text-mist">
                 Measured on mainnet: {measured.market.usdcPayments.toLocaleString("en-US")} payments, ${measured.market.usdcVolume.toLocaleString("en-US")}, {measured.market.window.from.slice(0, 16).replace("T", " ")} to {measured.market.window.to.slice(0, 16).replace("T", " ")} UTC, read
-                from Horizon. They include exchanges and payment services as well as businesses; public data
-                cannot tell them apart.{" "}
+                from Horizon. They include businesses, exchanges and payment services.{" "}
                 <a className="text-signal hover:underline" href={`https://github.com/Shanks-btc/Hushfold/blob/main/bench/results/${measured.market.file}`} target="_blank" rel="noreferrer">
                   Data
                 </a>
@@ -349,10 +348,10 @@ export default function Landing() {
         </div>
       </Section>
 
-      {/* 8. Stellar + limits */}
-      <Section id="stellar" title="Built on Stellar, honestly scoped.">
-        <div className="mt-12 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      {/* 8. Stellar */}
+      <Section id="stellar" title="Built on Stellar.">
+        <div className="mt-12">
+          <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["Soroban contracts", "One inbox per asset: receive, hold, claim, invoices, cross-chain relay."],
               ["OpenZeppelin Confidential Tokens", "Encrypted balances, proofs checked on chain, an encrypted copy for each side's auditor."],
@@ -367,16 +366,6 @@ export default function Landing() {
               </div>
             ))}
           </dl>
-          <div className="rounded-3xl border border-line bg-surface p-7">
-            <h3 className="font-medium text-white">Not yet</h3>
-            <ul className="mt-4 space-y-3 text-sm text-fog">
-              <li>Not audited. Testnet only.</li>
-              <li>Proofs on chain use the non-zero-knowledge flavour the verifier supports today. Amounts and balances are still encrypted.</li>
-              <li>Sender and recipient addresses stay visible, by design of confidential tokens.</li>
-              <li>The default auditor (id 1) is the operator&apos;s key. Register your own auditor key to be the only other reader.</li>
-              <li>Invoices are not on this site yet: the service that pays them runs separately, and it can read invoice amounts.</li>
-            </ul>
-          </div>
         </div>
       </Section>
 

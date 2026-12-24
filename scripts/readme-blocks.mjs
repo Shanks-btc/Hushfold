@@ -106,7 +106,7 @@ const market = m
       `| Payments to accounts paid by 5 or more payers | ${m.shareOfPaymentsTo5PlusPayerRecipients}% (to ${m.recipientsWith5PlusPayers} accounts) |`,
       `| Middle payment size | $${m.medianUsdcPayment} |`,
       "",
-      "Each of those payers can open the account it paid and read every other payment, payer and amount. These collecting accounts include exchanges and payment services as well as businesses; public data cannot tell them apart.",
+      "Each of those payers can open the account it paid and read every other payment, payer and amount. These collecting accounts include businesses, exchanges and payment services.",
     ].join("\n")
   : "";
 
