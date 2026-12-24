@@ -11,7 +11,8 @@
     "bench": "tsx src/bench.ts",
     "attack": "tsx src/attack.ts",
     "verify": "tsx src/verify.ts",
-    "proof": "tsx src/proof.ts"
+    "proof": "tsx src/proof.ts",
+    "hushfold": "tsx src/cli.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^14.2.0",

@@ -35,6 +35,7 @@ Built during Stellar Hacks: Full Orbit (December 2026). Testnet only, not audite
 | [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
 | [We attacked it](#we-attacked-it-first): 11 real attacks, with the refused transactions | 2 minutes | Nothing |
 | `git clone https://github.com/Shanks-btc/Hushfold && cd Hushfold/operator && npm install && npm run verify` | 3 minutes | Node 22. Checks that the code running at each inbox address is this repository's, re-reads every payment, proof step and attack on chain |
+| `npm run hushfold -- new`, then `register`, `hide`, `send`, `balance` (in `operator/`) | 5 minutes | Node 22. The same wallet from the command line: [commands](#use-it-from-the-command-line) |
 | `cd app && npm install && npm run dev` | 5 minutes | Node 22. The app on localhost:3000; it can make you a funded test account, no wallet needed |
 
 ### For the judges
@@ -127,6 +128,29 @@ business registers its own auditor key.
 | Pay an invoice from a hidden balance | that the payer paid the pool | amount, invoice, business |
 | Send privately | sender and recipient | amount, both balances |
 | Withdraw | account and amount | the balance left |
+
+## Use it from the command line
+
+The same wallet, without a browser (`operator/src/cli.ts`). Every command
+below was run on testnet; the full run, with transactions, is in
+[`docs/cli-run.md`](docs/cli-run.md).
+
+```sh
+cd operator && npm install
+npm run hushfold -- new                          # testnet account, funded, USDC/EURC trustlines
+npm run hushfold -- register --asset XLM         # open a hidden balance (proof made locally)
+npm run hushfold -- hide 20 --asset XLM          # public -> hidden, spendable at once
+npm run hushfold -- send G... 3.5 --asset XLM    # private send: amount hidden on chain
+npm run hushfold -- balance                      # public and hidden balances, decrypted here
+npm run hushfold -- withdraw 1 --asset XLM       # hidden -> public
+npm run hushfold -- pay G... 2 --asset XLM       # pay anyone through the inbox
+npm run hushfold -- request                      # (verifier) ask for a receipt
+npm run hushfold -- receipt <tx> <request>       # prove one payment you received
+npm run hushfold -- check <receipt>              # (verifier) check it against the chain
+```
+
+Add `--wallet name` to keep several wallets. Request and receipt codes use the
+same format as the web app's Prove page.
 
 ## What it uses from Stellar
 

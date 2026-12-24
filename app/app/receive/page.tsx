@@ -37,7 +37,7 @@ export default function ReceivePage() {
       localStorage.setItem(KEY(wallet.address), JSON.stringify(list));
       setMine(list);
     } catch (e) {
-      setErr(`Could not load your invoices from the pool service: ${errMsg(e)}`);
+      setErr(`Could not load your invoices from the invoice service: ${errMsg(e)}`);
     } finally {
       setLoadingAll(false);
     }
@@ -87,7 +87,7 @@ export default function ReceivePage() {
       setLabel("");
       setAmount("");
     } catch (e) {
-      setErr(`The pool service did not answer at ${POOL_SERVICE_URL}: ${errMsg(e)}`);
+      setErr(`The invoice service did not answer at ${POOL_SERVICE_URL}: ${errMsg(e)}`);
     } finally {
       setCreating(false);
     }
@@ -103,7 +103,7 @@ export default function ReceivePage() {
           <Copy text={link} />
         </div>
       </Card>
-      <Card title={`Create a ${asset.code} invoice`} subtitle="The payer pays a shared pool; it pays you by confidential transfer.">
+      <Card title={`Create ${asset.code === "XLM" ? "an" : "a"} ${asset.code} invoice`} subtitle="The payer pays a shared pool; it pays you by confidential transfer.">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="What is it for?" value={label} onChange={setLabel} placeholder="Logo design, invoice 0042" />
           <Field label={`Amount (${asset.code}, optional)`} value={amount} onChange={setAmount} placeholder="150.00" />
@@ -122,10 +122,10 @@ export default function ReceivePage() {
       {(
         <Card
           title="Your invoices"
-          subtitle="Kept by the pool service. Signing in with your wallet loads them on any device."
+          subtitle="Kept by the invoice service. Sign with your wallet to load them on any device."
           right={
             <Button kind="secondary" disabled={loadingAll} onClick={() => void loadAll()}>
-              {loadingAll ? "Loading…" : "Load from the pool service"}
+              {loadingAll ? "Loading…" : "Load my invoices"}
             </Button>
           }
         >

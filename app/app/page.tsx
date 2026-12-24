@@ -303,7 +303,7 @@ export default function Landing() {
                 badge: `${refused}/${attacks.length}`,
                 body: (
                   <div>
-                    <p className="max-w-2xl text-fog">Run for real against the testnet contracts and the pool service before anyone else could.</p>
+                    <p className="max-w-2xl text-fog">Run for real against the testnet contracts and the invoice service before anyone else could.</p>
                     <ul className="mt-6 divide-y divide-line border-y border-line">
                       {attacks.map((a) => (
                         <li key={a.attack} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">

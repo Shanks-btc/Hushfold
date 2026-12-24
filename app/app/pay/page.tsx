@@ -53,7 +53,7 @@ function Pay() {
         if (j.asset && j.asset !== asset.code) setAsset(j.asset);
         if (j.amount && !amount) setAmount(j.amount);
       })
-      .catch((e) => setInvoiceErr(`Could not load the invoice from the pool service: ${errMsg(e)}`));
+      .catch((e) => setInvoiceErr(`Could not load the invoice from the invoice service: ${errMsg(e)}`));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invoiceId]);
 
@@ -182,7 +182,7 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
         {done && (
           <Note tone="ok">
             Paid{done.net !== null ? ` ${fmt(done.net)} ${code}${done.hidden ? "" : " after fee"}` : ""}. <TxLink hash={done.hash} />
-            {mode === "invoice" ? " The pool service pays the business confidentially within a minute." : ""}
+            {mode === "invoice" ? " The invoice service pays the business by confidential transfer, about 15 seconds after payment." : ""}
             {done.held ? " They have not registered yet, so the inbox is holding it for them. Point them to this app: once they register, they can move it into their confidential balance." : ""}
             {done.hidden ? " The amount is hidden on chain." : ""}
           </Note>
