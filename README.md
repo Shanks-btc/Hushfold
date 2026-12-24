@@ -28,8 +28,6 @@ read **0 of 50**. Every Hushfold flow, from a first payment to a receipt for
 one payment, has run on the deployed contracts:
 [12 of 12 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
 
-Built during Stellar Hacks: Full Orbit (December 2026). Live on Stellar testnet.
-
 ![Hushfold landing page: the confidential wallet for Stellar](docs/screenshots/landing.png)
 
 ## Judges: start here
