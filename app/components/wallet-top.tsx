@@ -7,7 +7,9 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { lastFee } from "@/lib/sponsor";
+import { TxLink } from "./ui";
 import { ASSETS } from "@/lib/config";
 import { fmt } from "@/lib/format";
 import { useWallet } from "./wallet-context";
@@ -40,6 +42,7 @@ function Icon({ children }: { children: ReactNode }) {
 export function WalletTop() {
   const path = usePathname();
   const { view, asset, setAsset, busy, run, reveal, setReveal } = useWallet();
+  const [merged, setMerged] = useState<{ hash: string; sponsored: boolean } | null>(null);
   const code = asset.code;
 
   return (
@@ -85,11 +88,18 @@ export function WalletTop() {
           <button
             type="button"
             disabled={busy}
-            onClick={() => void run("Making received funds spendable…", (w) => w.merge())}
+            onClick={() => void run("Making received funds spendable…", async (w) => { const hash = await w.merge(); setMerged({ hash, sponsored: lastFee.sponsored }); })}
             className="press rounded-full bg-signal px-3 py-1 text-xs font-medium text-night hover:bg-[#F2B657] disabled:opacity-40"
           >
             Make it spendable
           </button>
+        </p>
+      )}
+
+      {merged && !(view && view.receiving > 0n) && (
+        <p className="mt-3 text-sm text-fog">
+          Now spendable: <TxLink hash={merged.hash} />
+          {merged.sponsored ? <span className="text-mist"> Network fee paid by Hushfold.</span> : null}
         </p>
       )}
 
