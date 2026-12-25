@@ -100,6 +100,12 @@ export default function ReceivePage() {
         <PanelHead title={`Receive ${asset.code}`} subtitle="Share your link or an invoice. Payments land in your sealed balance; the person paying needs nothing new." />
       </Card>
       {!view.registered && <Note tone="warn">You have not registered for {asset.code} yet. Payments will wait in the inbox until you do (register on the wallet home).</Note>}
+      <Card title="Your address" subtitle="Your Stellar account. Paste it into Send on another wallet to pay you privately.">
+        <div className="flex items-center gap-2">
+          <code className="flex-1 break-all rounded-md bg-night px-3 py-2 text-xs">{view.address}</code>
+          <Copy text={view.address} />
+        </div>
+      </Card>
       <Card title={`Your ${asset.code} payment link`} subtitle={`Anyone can pay you ${asset.code} with it${asset.crossChain ? ", from Stellar or another chain" : ""}. Your balance stays hidden.`}>
         <div className="flex items-center gap-2">
           <code className="flex-1 truncate rounded-md bg-night px-3 py-2 text-xs">{link}</code>

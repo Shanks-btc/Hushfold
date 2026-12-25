@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { DEPLOYMENT } from "@/lib/config";
 import { short } from "@/lib/format";
 import { Button, Note } from "./ui";
@@ -87,10 +87,7 @@ function AppShell({ children }: { path: string; children: ReactNode }) {
         <Logo />
         <div className="flex items-center gap-1.5">
           {signer && (
-            <span className="max-w-[9rem] truncate rounded-full border border-line px-2.5 py-1 font-mono text-xs text-mist" title={signer.publicKey}>
-              {signer.kind === "test" ? "test " : ""}
-              {short(signer.publicKey, 4)}
-            </span>
+            <AddressChip address={signer.publicKey} test={signer.kind === "test"} />
           )}
           <HelpMenu />
           {signer && (
@@ -153,5 +150,24 @@ function HelpMenu() {
         ))}
       </div>
     </details>
+  );
+}
+
+function AddressChip({ address, test }: { address: string; test: boolean }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard.writeText(address);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1400);
+      }}
+      title={`${address} (tap to copy)`}
+      aria-label="Copy your address"
+      className="press max-w-[10rem] truncate rounded-full border border-line px-2.5 py-1 font-mono text-xs text-mist hover:border-signal hover:text-white"
+    >
+      {copied ? "Address copied" : `${test ? "test " : ""}${short(address, 4)}`}
+    </button>
   );
 }
