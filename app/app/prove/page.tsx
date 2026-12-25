@@ -110,9 +110,9 @@ function Give() {
           <ul className="rows divide-y divide-line text-sm">
             {items.map((i) => (
               <li key={i.event.txHash}>
-                <label className="flex cursor-pointer items-center justify-between gap-3 py-2">
+                <label className={`flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-2 ${pick === i.event.txHash ? "bg-signal/10 ring-1 ring-signal" : ""}`}>
                   <span className="flex items-center gap-2">
-                    <input type="radio" name="pay" checked={pick === i.event.txHash} onChange={() => setPick(i.event.txHash)} />
+                    <input type="radio" name="pay" className="h-4 w-4 accent-[#E8A53F]" checked={pick === i.event.txHash} onChange={() => setPick(i.event.txHash)} />
                     {i.role === "received" ? "Received from" : "Sent to"} <AddrLink address={i.role === "received" ? i.event.from : i.event.to} />
                   </span>
                   <span className="flex items-center gap-3">
@@ -137,6 +137,15 @@ function Give() {
         >
           Create receipt
         </Button>
+        {!receipt && (!request || !chosen) && (
+          <p className="mt-2 text-sm text-mist">
+            {!request && !chosen
+              ? "To turn this on: paste their request code in step 1 and pick a payment in step 2."
+              : !request
+                ? "To turn this on: paste their request code in step 1."
+                : "To turn this on: pick the payment in step 2."}
+          </p>
+        )}
         {receipt && (
           <div className="mt-3 space-y-2">
             <Note tone="ok">Receipt ready. Send this code back to them.</Note>
@@ -246,6 +255,11 @@ function Check() {
           <Button disabled={busy || !request || !receipt.trim()} onClick={() => void check()}>
             {busy ? "Checking…" : "Check receipt"}
           </Button>
+          {!busy && (!request || !receipt.trim()) && (
+            <p className="mt-2 text-sm text-mist">
+              {!request ? "To turn this on: create a request code in step 1 on this device, send it to the payer, then paste their receipt here." : "To turn this on: paste the receipt they sent you."}
+            </p>
+          )}
         </div>
         {err && (
           <div className="mt-3">
