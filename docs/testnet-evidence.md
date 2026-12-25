@@ -274,8 +274,8 @@ Every Hushfold transaction below had its fee paid by the sponsor `GDWJ4Y…PFG7`
 | 2 | Make the payout spendable; the wallet then read 8.99 XLM | [`f225b101`](https://stellar.expert/explorer/testnet/tx/f225b10170e50bbd2dcc85a2a7d0042079a2e7a62ea64561e3be95b68af78b7a) |
 | 1 | Withdraw 1 XLM to the public balance | [`3f64423e`](https://stellar.expert/explorer/testnet/tx/3f64423eaf77e6149acffa4f44924e86ee2c893df201c31c3037aa8fcdb1fec6) |
 
-Computer 2 made a receipt request on the Prove page, and computer 1 answered it
-with a receipt for the 5 XLM payment.
+Computer 2 made a receipt request on the Prove page, computer 1 answered it
+with a receipt for the 5 XLM payment, and computer 2's screen showed it verified.
 
 A double click on computer 1 paid the invoice a second time, after it was paid out
 ([`4f15aa3d`](https://stellar.expert/explorer/testnet/tx/4f15aa3db791bc7ef18a414bb96020a15a0292289f9d67607794203dd5bf3d98), 1 XLM). The invoice service refused to pay the business
