@@ -30,6 +30,11 @@ one payment, has run on the deployed contracts:
 
 ![Hushfold landing page: the confidential wallet for Stellar](docs/screenshots/landing.png)
 
+| Hold | Receive | Send | Prove |
+|---|---|---|---|
+| ![Hold: 10 XLM hidden, Network fee paid by Hushfold](docs/screenshots/wallet-1-hold.jpg) | ![Receive: payment link, invoice created and paid out](docs/screenshots/wallet-2-receive.jpg) | ![Send: 1 XLM paid privately, the amount is hidden on chain](docs/screenshots/wallet-3-send.jpg) | ![Prove: a receipt checked, Verified](docs/screenshots/wallet-4-prove.jpg) |
+| 10 XLM sealed; Hushfold paid the fee | An invoice, paid out to the business | 1 XLM sent; no amount on chain | A receipt for one payment, verified |
+
 ## Judges: start here
 
 | Path | Time | You need |
@@ -286,6 +291,9 @@ costs tens of testnet XLM; later payments cost about 0.01 XLM.
 | Use more than the daily sponsored allowance | the same account asks again and again | refused |  |
 | Open an account that already exists | ask the service to open (and fund the reserve of) an existing account | refused |  |
 <!-- attacks:end -->
+
+Who can see what, and what each part of Hushfold is trusted to do:
+[`docs/security.md`](docs/security.md).
 
 The contract's 30 tests (`cargo test`) attack it too: paying from another
 account, redirecting a held payment, forged and replayed cross-chain messages,
