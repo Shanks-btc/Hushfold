@@ -102,14 +102,14 @@ function Pay() {
         </div>
       </Card>
 
-      {tab === "stellar" || !asset.crossChain ? <FromStellar mode={mode} to={to.trim()} invoiceId={invoiceId} amount={amount} setAmount={setAmount} /> : <FromChain mode={mode} to={to.trim()} invoiceId={invoiceId} />}
+      {tab === "stellar" || !asset.crossChain ? <FromStellar mode={mode} to={to.trim()} invoiceId={invoiceId} invoiceStatus={invoice?.status ?? null} amount={amount} setAmount={setAmount} /> : <FromChain mode={mode} to={to.trim()} invoiceId={invoiceId} />}
         </>
       )}
     </>
   );
 }
 
-function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "account" | "invoice" | null; to: string; invoiceId: string; amount: string; setAmount: (s: string) => void }) {
+function FromStellar({ mode, to, invoiceId, invoiceStatus, amount, setAmount }: { mode: "account" | "invoice" | null; to: string; invoiceId: string; invoiceStatus: string | null; amount: string; setAmount: (s: string) => void }) {
   const { view, asset, run, busy, setStatus } = useWallet();
   const code = asset.code;
   const [source, setSource] = useState<"public" | "hidden">("hidden");
@@ -149,6 +149,8 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
         )}
         {!view ? (
           <Note>Open your wallet above to pay.</Note>
+        ) : mode === "invoice" && done ? null : mode === "invoice" && invoiceStatus && invoiceStatus !== "open" ? (
+          <Note>This invoice is already {invoiceStatus.replace("_", " ")}. There is nothing to pay.</Note>
         ) : !hidden && view.publicBalance === null ? (
           <Note tone="warn">Your account has no {code} trustline yet. Add one under Public balances on the wallet home, then get test {code} from faucet.circle.com.</Note>
         ) : hidden && parsed !== null && parsed > view.spendable ? (
@@ -161,6 +163,12 @@ function FromStellar({ mode, to, invoiceId, amount, setAmount }: { mode: "accoun
             onClick={() =>
               void run("Paying…", async (w) => {
                 const phase = (p: "proving" | "submitting") => setStatus(p === "proving" ? "Generating the proof in your browser…" : "Submitting…");
+                if (mode === "invoice") {
+                  // Check the invoice is still open right before paying, so a second click or a stale page pays nothing.
+                  const r = await fetch(`${POOL_SERVICE_URL}/invoices/${invoiceId}`);
+                  const j = (await r.json().catch(() => ({}))) as { status?: string };
+                  if (!r.ok || j.status !== "open") throw new Error(`This invoice is ${j.status ? `already ${j.status.replace("_", " ")}` : "not available"}. Nothing was sent.`);
+                }
                 if (hidden) {
                   const hash =
                     mode === "invoice" ? await w.payInvoicePrivately(invoiceId, parsed!, POOL_SERVICE_URL, phase) : await w.send(to, parsed!, phase);

@@ -35,7 +35,7 @@ const measured = [
   `| Payments where the amount appears anywhere in the transaction | **${s.amountFoundInTx} of ${s.payments}** |`,
   `| Payments where the sender's new balance appears | **${s.senderBalanceFoundInTx} of ${s.payments}** |`,
   `| Decrypted to the exact amount by the recipient | **${s.recipientDecryptsExactly} of ${s.payments}** |`,
-  `| Readable with the business's own auditor key | **${s.auditorKeyDecrypts} of ${s.payments}** |`,
+  `| Readable with the auditor key (id 1, the default) | **${s.auditorKeyDecrypts} of ${s.payments}** |`,
   `| Readable with a random key | **${s.randomKeyDecrypts} of ${s.payments}** |`,
   `| Proof time, middle value (Node, 2 CPU cores) | ${s.medianProveSeconds} s |`,
   `| Submit time, middle value | ${s.medianSubmitSeconds} s |`,

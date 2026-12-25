@@ -18,12 +18,12 @@ four steps:
 | **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made in your browser, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
 | **4. Prove** | Show one payment to one person with a receipt. Your accountant reads your books with your own auditor key | Nothing more |
 
-**Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Docs:** [hushfold.vercel.app/docs](https://hushfold.vercel.app/docs) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
+**Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Demo:** [2-minute video](https://www.youtube.com/watch?v=ZJg7Tup8cKA) · **Docs:** [hushfold.vercel.app/docs](https://hushfold.vercel.app/docs) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
 
 **What that looks like:** we made 50 confidential payments on Stellar testnet
 with random amounts and searched everything the network stores about each one.
 The amount was in **0 of 50**. The recipient decrypted the exact amount in
-**50 of 50**, the business's auditor key read **50 of 50**, and a random key
+**50 of 50**, the auditor key the accounts registered with (id 1, the default) read **50 of 50**, and a random key
 read **0 of 50**. Every Hushfold flow, from a first payment to a receipt for
 one payment, has run on the deployed contracts:
 [12 of 12 steps, each with its transaction](#proof-every-flow-on-the-deployed-contracts).
@@ -34,7 +34,8 @@ one payment, has run on the deployed contracts:
 
 | Path | Time | You need |
 |---|---|---|
-| [**hushfold.vercel.app**](https://hushfold.vercel.app): open the app, press "Use a test account", pick XLM, register, pay, send privately, withdraw | 3 minutes | Nothing. The site makes a funded testnet account in your browser |
+| [**Watch the 2-minute demo**](https://www.youtube.com/watch?v=ZJg7Tup8cKA): Hold, Receive, Send, Prove on the live site, then the checks | 2 minutes | Nothing |
+| [**hushfold.vercel.app**](https://hushfold.vercel.app): open the app, press "Use a test account", pick XLM, register, hide, send privately, pay an invoice, prove one payment with a receipt, withdraw | 3 minutes | Nothing. The site makes a funded testnet account in your browser |
 | [Proof table](#proof-every-flow-on-the-deployed-contracts): open any step's transaction on the explorer | 1 minute | Nothing |
 | [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
 | [We attacked it](#we-attacked-it-first): 24 attacks on the contracts, the invoice service and the fee sponsor, with the refused transactions | 2 minutes | Nothing |
@@ -46,9 +47,9 @@ one payment, has run on the deployed contracts:
 
 | Judged on | Where to see it |
 |---|---|
-| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows run against the live site (its invoice service and fee sponsor) and the deployed inboxes, each with its transaction, re-checked by `npm run verify`. The 20 attacks on the live invoice service, fee sponsor and contracts were all refused. On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), and hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)) |
+| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows run against the live site (its invoice service and fee sponsor) and the deployed inboxes, each with its transaction, re-checked by `npm run verify`. 24 attacks, 20 of them against the live invoice service, fee sponsor and contracts, all refused. On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)), and every step between two computers ([25 Dec run](docs/testnet-evidence.md#two-computers-on-the-live-site-2026-12-25)) |
 | **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
-| **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business picks its own auditor key, so its accountant can read its books and no one else can |
+| **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business can register its own auditor key, so only its accountant can read its books |
 | **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [24 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
 
 ## Proof: every flow on the deployed contracts
@@ -169,9 +170,11 @@ answer with a receipt that proves one payment's amount to them alone. They
 check it without an account (`/prove`); your balance and other payments stay
 sealed. A receipt with one character changed is refused.
 
-**Your auditor, your key.** Each business registers its own auditor key
-(`/auditor`) and picks it when it registers. Its accountant reads its books
-with that key; Hushfold, other businesses and the public cannot.
+**Your auditor, your key.** A business can register its own auditor key
+(`/auditor`) and pick it when it registers. Then its accountant reads its books
+with that key, and Hushfold, other businesses and the public cannot. An account
+that keeps the default auditor (id 1) can be read by Hushfold's operator key;
+that default is the key used in the measurements and the proof run on this page.
 
 ### What is public and what is sealed
 
@@ -231,12 +234,15 @@ same format as the web app's Prove page.
 | Payments where the amount appears anywhere in the transaction | **0 of 50** |
 | Payments where the sender's new balance appears | **0 of 50** |
 | Decrypted to the exact amount by the recipient | **50 of 50** |
-| Readable with the business's own auditor key | **50 of 50** |
+| Readable with the auditor key (id 1, the default) | **50 of 50** |
 | Readable with a random key | **0 of 50** |
 | Proof time, middle value (Node, 2 CPU cores) | 2.57 s |
 | Submit time, middle value | 2.21 s |
 | Network fee, middle value | 0.0102 XLM |
 <!-- measured:end -->
+
+This measures what the chain stores. OpenZeppelin is moving its verifier to
+full zero-knowledge proofs.
 
 The leak scanner is checked both ways: on a public payment it finds the
 amount; on the confidential ones it finds nothing. In a headless browser

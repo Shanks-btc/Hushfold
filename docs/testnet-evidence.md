@@ -255,3 +255,29 @@ business's screen showed "Verified: … sent 1 XLM in transaction b54cf8…". Th
 invoice service marked the invoice paid out, and the business's sealed balance
 read 1.9975 XLM (1 from the private send, 0.9975 from the invoice after the
 0.25% fee).
+
+## Two computers on the live site (2026-12-25)
+
+The builder tested https://hushfold.vercel.app by hand on two computers, each with its own
+test account: computer 1 `GD7BBVPP…TP7E` and computer 2 `GCRRLH3Q…TTHS`, both in XLM.
+Every Hushfold transaction below had its fee paid by the sponsor `GDWJ4Y…PFG7`
+(Horizon `fee_account`).
+
+| Computer | Action | Transaction |
+|---|---|---|
+| 1 | Hide XLM: deposit, then make it spendable | [`c034b397`](https://stellar.expert/explorer/testnet/tx/c034b3977be8238ee7da77ba25fb120e39bb922c9b5dfe0f0c88db42e3732d8e) then [`21dd77ad`](https://stellar.expert/explorer/testnet/tx/21dd77ad6469456225c91ea26546f2a95164fba97f4c310f1acefb923f7f0406) |
+| 2 | Register (XLM) | [`5afe1d5e`](https://stellar.expert/explorer/testnet/tx/5afe1d5e8ca03b9695b8d40db174cd3750df1cabbd683d300bda6c687d19ff8e) |
+| 1 | Send 5 XLM privately to computer 2 (the explorer shows `confidential_transfer(sender, receiver, bytes)` and no amount) | [`6001b79b`](https://stellar.expert/explorer/testnet/tx/6001b79b583e99a3f01dd9ab30609d742e1bf267321d1b2578935361fe6abfd5) |
+| 2 | Make the 5 XLM spendable; the wallet then read 5 XLM | [`8002908d`](https://stellar.expert/explorer/testnet/tx/8002908dc4ec459a0c1f182576622ab3fcf765c4e1d958006ff453a551f87924) |
+| 1 | Pay computer 2's 4 XLM invoice from the sealed balance (3.99 XLM after the 0.25% fee) | [`b5d25556`](https://stellar.expert/explorer/testnet/tx/b5d255562295c94e6ae391e2197f5141a074a791b934a4b40708c7509deb1ff1) |
+| Invoice service | Pay computer 2 by confidential transfer, 20 s after the payment | [`44acb1dd`](https://stellar.expert/explorer/testnet/tx/44acb1dd849ab9381d7236ae5c95bc74c59e0bf19f8f1e2ecb01bffa72f29834) |
+| 2 | Make the payout spendable; the wallet then read 8.99 XLM | [`f225b101`](https://stellar.expert/explorer/testnet/tx/f225b10170e50bbd2dcc85a2a7d0042079a2e7a62ea64561e3be95b68af78b7a) |
+| 1 | Withdraw 1 XLM to the public balance | [`3f64423e`](https://stellar.expert/explorer/testnet/tx/3f64423eaf77e6149acffa4f44924e86ee2c893df201c31c3037aa8fcdb1fec6) |
+
+Computer 2 made a receipt request on the Prove page, and computer 1 answered it
+with a receipt for the 5 XLM payment.
+
+A double click on computer 1 paid the invoice a second time, after it was paid out
+([`4f15aa3d`](https://stellar.expert/explorer/testnet/tx/4f15aa3db791bc7ef18a414bb96020a15a0292289f9d67607794203dd5bf3d98), 1 XLM). The invoice service refused to pay the business
+twice. The wallet now checks that an invoice is still open before paying it and
+hides the Pay button once it is paid.
