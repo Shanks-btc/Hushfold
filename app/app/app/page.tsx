@@ -6,7 +6,7 @@ import { useWallet } from "@/components/wallet-context";
 import { DEPLOYMENT, ASSETS } from "@/lib/config";
 import { fmt } from "@/lib/format";
 import { addTrustline } from "@/lib/signers";
-import type { Activity } from "@/lib/wallet";
+import { historyTotal, type Activity } from "@/lib/wallet";
 import { lastFee, sponsorInfo } from "@/lib/sponsor";
 
 export default function AppHome() {
@@ -113,14 +113,25 @@ function Dashboard() {
         </a>
       </Card>
 
-      <Card title={`${code} activity`} subtitle="Everything since you registered.">
+      <Card
+        title={`${code} activity`}
+        subtitle="Everything since you registered, decrypted in this browser."
+        right={activity && activity.length > 0 ? <StatementButton activity={activity} address={view.address} code={code} /> : undefined}
+      >
+        {activity && activity.length > 0 && view.health === "ok" && (
+          historyTotal(activity) === view.spendable + view.receiving ? (
+            <p className="mb-2 text-xs text-signal">These payments add up exactly to your hidden balance of {reveal ? `${fmt(view.spendable + view.receiving)} ${code}` : "…"}.</p>
+          ) : (
+            <p className="mb-2 text-xs text-mist">Refreshing: the newest payment may not be listed yet.</p>
+          )
+        )}
         {activity === null ? (
           <p className="text-sm text-mist">Loading…</p>
         ) : activity.length === 0 ? (
           <p className="text-sm text-mist">Nothing yet.</p>
         ) : (
           <ul className="rows divide-y divide-line text-sm">
-            {activity.slice(0, 30).map((a) => (
+            {activity.slice(0, 50).map((a) => (
               <li key={a.txHash + a.kind} className="flex items-center justify-between gap-3 py-2">
                 <span>
                   {label(a, asset.inbox, view.address)} {a.counterparty && a.counterparty !== view.address && a.counterparty !== DEPLOYMENT.pool && <AddrLink address={a.counterparty} />}
@@ -138,6 +149,27 @@ function Dashboard() {
       </Card>
       {feesPaid && <p className="text-center text-xs text-mist">Network fees for your Hushfold actions are paid by Hushfold, so you don&apos;t need XLM for them.</p>}
     </>
+  );
+}
+
+function StatementButton({ activity, address, code }: { activity: Activity[]; address: string; code: string }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      kind="secondary"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const { statementCsv, download } = await import("@/lib/statement");
+          download(`hushfold-${code}-${address.slice(0, 6)}.csv`, await statementCsv(activity, address, code));
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? "Preparing…" : "Statement (CSV)"}
+    </Button>
   );
 }
 

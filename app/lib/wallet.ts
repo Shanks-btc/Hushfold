@@ -47,6 +47,7 @@ import {
   type DisclosureRequest,
 } from "stellar-confidential-token-sdk";
 import { archive } from "@/lib/archive";
+import { encodeViewKey } from "@/lib/viewkey";
 import discloseRecipientCircuit from "stellar-confidential-token-sdk/circuits/disclosure/disclose_recipient.json";
 import discloseSenderCircuit from "stellar-confidential-token-sdk/circuits/disclosure/disclose_sender.json";
 import registerCircuit from "stellar-confidential-token-sdk/circuits/register.json";
@@ -183,7 +184,7 @@ export class PrivateWallet {
     if (!p) {
       // Disclosure proofs are verified off chain in the ZK flavour their pinned
       // keys record; token proofs must not be, or the on-chain verifier rejects.
-      p = proverFromArtifact(CIRCUITS[name] as never, { zk: name.startsWith("disclose_") });
+      p = timed(name, proverFromArtifact(CIRCUITS[name] as never, { zk: name.startsWith("disclose_") }));
       this.provers.set(name, p);
     }
     return p;
@@ -345,33 +346,7 @@ export class PrivateWallet {
 
   /** This account's confidential-token history since the token was deployed (older events from the archive), newest first. */
   async activity(): Promise<Activity[]> {
-    const { events } = await hybridFetchEvents(this.client, archive, { fromLedger: this.asset.syncFromLedger });
-    const me = this.address;
-    const out: Activity[] = [];
-    const pvks = new Map<string, unknown>();
-    for (const ev of events as ConfidentialEvent[]) {
-      const base = { ledger: ev.ledger, txHash: ev.txHash };
-      if (ev.type === "transfer" && ev.to === me) {
-        let amount: bigint | null = null;
-        try {
-          amount = this.engine.decryptIncoming(ev.rE, ev.vTilde, disclosureNonce(ev)).vTransfer;
-        } catch {
-          amount = null;
-        }
-        out.push({ ...base, kind: "received", counterparty: ev.from, amount });
-      } else if (ev.type === "transfer" && ev.from === me) {
-        out.push({ ...base, kind: "sent", counterparty: ev.to, amount: await this.sentAmount(ev, pvks) });
-      } else if (ev.type === "deposit" && ev.to === me) {
-        out.push({ ...base, kind: "deposit", counterparty: ev.from, amount: ev.amount });
-      } else if (ev.type === "withdraw" && ev.from === me) {
-        out.push({ ...base, kind: "withdraw", counterparty: ev.to, amount: ev.amount });
-      } else if (ev.type === "register" && ev.account === me) {
-        out.push({ ...base, kind: "register", amount: null });
-      } else if (ev.type === "merge" && ev.account === me) {
-        out.push({ ...base, kind: "merge", amount: null });
-      }
-    }
-    return out.reverse();
+    return accountActivity(this.client, this.engine, this.keys, this.address, this.asset);
   }
 
   /** Confidential transfers this account sent or received (full history), for receipts. */
@@ -388,7 +363,7 @@ export class PrivateWallet {
         } catch {}
         out.push({ event: ev, role: "received", amount });
       } else if (disclosureOriginator(ev).account === this.address) {
-        out.push({ event: ev, role: "sent", amount: await this.sentAmount(ev, cache) });
+        out.push({ event: ev, role: "sent", amount: await sentAmount(this.client, this.keys, ev, cache) });
       }
     }
     return out.reverse();
@@ -407,24 +382,9 @@ export class PrivateWallet {
     return o.bundle;
   }
 
-  /**
-   * Amount of a transfer this wallet sent: re-derive the ephemeral scalar from
-   * this wallet's keys and the event's public nonce, then decrypt with the
-   * recipient's viewing key (the sender side of OpenZeppelin's scheme).
-   */
-  private async sentAmount(ev: Extract<ConfidentialEvent, { type: "transfer" }>, cache: Map<string, unknown>): Promise<bigint | null> {
-    try {
-      const sigma = disclosureNonce(ev);
-      const rE = senderEphemeralScalar(this.keys, { rE: ev.rE, sigma });
-      if (rE === null) return null;
-      if (!cache.has(ev.to)) cache.set(ev.to, await this.client.confidentialBalance(ev.to));
-      const rec = cache.get(ev.to) as Awaited<ReturnType<ChainClient["confidentialBalance"]>>;
-      if (!rec) return null;
-      const v = decryptWithDomain(ev.vTilde, DOMAIN.TRANSFER_AMOUNT, ecdh(rE, rec.viewingPublicKey), sigma);
-      return v < 1n << 127n ? v : null;
-    } catch {
-      return null;
-    }
+  /** A view key for this account and asset: reads the balance and history, cannot spend. */
+  viewKey(): string {
+    return encodeViewKey({ address: this.address, asset: this.asset.code, token: this.asset.ctoken, vk: this.keys.vk });
   }
 
   async destroy(): Promise<void> {
@@ -434,3 +394,117 @@ export class PrivateWallet {
 }
 
 
+
+/**
+ * Amount of a transfer `keys` sent: re-derive the ephemeral scalar from the
+ * viewing key and the event's public nonce, then decrypt with the recipient's
+ * public viewing key (the sender side of OpenZeppelin's scheme). Needs only the
+ * viewing key, so a view key reads it too.
+ */
+export async function sentAmount(client: ChainClient, keys: KeyPair, ev: Extract<ConfidentialEvent, { type: "transfer" }>, cache: Map<string, unknown>): Promise<bigint | null> {
+  try {
+    const sigma = disclosureNonce(ev);
+    const rE = senderEphemeralScalar(keys, { rE: ev.rE, sigma });
+    if (rE === null) return null;
+    if (!cache.has(ev.to)) cache.set(ev.to, await client.confidentialBalance(ev.to));
+    const rec = cache.get(ev.to) as Awaited<ReturnType<ChainClient["confidentialBalance"]>>;
+    if (!rec) return null;
+    const v = decryptWithDomain(ev.vTilde, DOMAIN.TRANSFER_AMOUNT, ecdh(rE, rec.viewingPublicKey), sigma);
+    return v < 1n << 127n ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One account's history for one asset, decrypted with its keys (the full set,
+ * or a view key alone), newest first. Events older than the RPC keeps come from
+ * Hushfold's archive.
+ */
+export async function accountActivity(client: ChainClient, engine: StateEngine, keys: KeyPair, me: string, asset: Asset): Promise<Activity[]> {
+  const { events } = await hybridFetchEvents(client, archive, { fromLedger: asset.syncFromLedger });
+  const out: Activity[] = [];
+  const pvks = new Map<string, unknown>();
+  for (const ev of events as ConfidentialEvent[]) {
+    const base = { ledger: ev.ledger, txHash: ev.txHash };
+    if (ev.type === "transfer" && ev.to === me) {
+      let amount: bigint | null = null;
+      try {
+        amount = engine.decryptIncoming(ev.rE, ev.vTilde, disclosureNonce(ev)).vTransfer;
+      } catch {
+        amount = null;
+      }
+      out.push({ ...base, kind: "received", counterparty: ev.from, amount });
+    } else if (ev.type === "transfer" && ev.from === me) {
+      out.push({ ...base, kind: "sent", counterparty: ev.to, amount: await sentAmount(client, keys, ev, pvks) });
+    } else if (ev.type === "deposit" && ev.to === me) {
+      out.push({ ...base, kind: "deposit", counterparty: ev.from, amount: ev.amount });
+    } else if (ev.type === "withdraw" && ev.from === me) {
+      out.push({ ...base, kind: "withdraw", counterparty: ev.to, amount: ev.amount });
+    } else if (ev.type === "register" && ev.account === me) {
+      out.push({ ...base, kind: "register", amount: null });
+    } else if (ev.type === "merge" && ev.account === me) {
+      out.push({ ...base, kind: "merge", amount: null });
+    }
+  }
+  return out.reverse();
+}
+
+/** What the history says the hidden balance should be: money in minus money out. null if any amount is unreadable. */
+export function historyTotal(activity: Activity[]): bigint | null {
+  let t = 0n;
+  for (const a of activity) {
+    if (a.kind === "register" || a.kind === "merge") continue;
+    if (a.amount === null) return null;
+    t += a.kind === "received" || a.kind === "deposit" ? a.amount : -a.amount;
+  }
+  return t;
+}
+
+/** The viewing key of this wallet for its asset, as a code to hand to an accountant. */
+export function viewKeyOf(w: PrivateWallet): string {
+  return w.viewKey();
+}
+
+// ------------------------------------------------------------ proof receipts ---
+export interface ProofRecord {
+  circuit: Circuit;
+  /** What the proof is for, in words. */
+  what: string;
+  provingMs: number;
+  proofBytes: number;
+  publicInputs: number;
+  /** The proof was checked in this browser with the circuit's verification key before anything was sent. */
+  verifiedHere: boolean;
+  verifyMs: number;
+  at: number;
+}
+const WHAT: Record<Circuit, string> = {
+  register: "Registration: your keys are well formed",
+  transfer: "Private send: the amount is positive, you have it, and both sides' encrypted amounts match",
+  withdraw: "Withdrawal: you have the amount, and your new hidden balance is right",
+  disclose_recipient: "Receipt: the amount of one payment you received",
+  disclose_sender: "Receipt: the amount of one payment you sent",
+};
+export const PROOF_EVENT = "hushfold:proof";
+/**
+ * Wraps a prover: times each proof made in the browser, checks it locally
+ * before it is used, refuses to hand back a proof that fails that check, and
+ * announces a ProofRecord for the proof receipt.
+ */
+function timed(name: Circuit, p: CircuitProver): CircuitProver {
+  const prove = p.prove.bind(p);
+  const verify = p.verify.bind(p);
+  p.prove = async (inputs) => {
+    const t0 = performance.now();
+    const r = await prove(inputs);
+    const t1 = performance.now();
+    const ok = await verify(r);
+    const t2 = performance.now();
+    if (!ok) throw new Error(`The ${name} proof made in your browser did not verify, so nothing was sent`);
+    const rec: ProofRecord = { circuit: name, what: WHAT[name], provingMs: t1 - t0, proofBytes: r.proof.length, publicInputs: r.publicInputs.length, verifiedHere: ok, verifyMs: t2 - t1, at: Date.now() };
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(PROOF_EVENT, { detail: rec }));
+    return r;
+  };
+  return p;
+}

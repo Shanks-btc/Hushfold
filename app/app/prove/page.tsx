@@ -45,11 +45,14 @@ const ARTIFACTS = {
 } as const;
 
 export default function ProvePage() {
-  const [side, setSide] = useState<"give" | "check">("give");
+  const [side, setSide] = useState<"give" | "check" | "view">("give");
+  useEffect(() => {
+    if (location.hash === "#view-key") setSide("view");
+  }, []);
   return (
     <>
       <Card>
-        <PanelHead title="Prove one payment" subtitle="A receipt proves the amount of one payment to one person, and nothing else: not your balance, not your other payments. The person checking it needs no account." />
+        <PanelHead title="Prove" subtitle="A receipt proves the amount of one payment to one person, and nothing else. A view key lets one person, such as your accountant, read this whole account: its balance and every payment, but never spend." />
         <div className="mt-4">
         <Tabs
           value={side}
@@ -57,11 +60,12 @@ export default function ProvePage() {
           options={[
             { value: "give", label: "Give a receipt" },
             { value: "check", label: "Check a receipt" },
+            { value: "view", label: "Share a view key" },
           ]}
         />
         </div>
       </Card>
-      {side === "give" ? <Give /> : <Check />}
+      {side === "give" ? <Give /> : side === "check" ? <Check /> : <ShareViewKey />}
     </>
   );
 }
@@ -282,6 +286,47 @@ function Check() {
                 ))}
               </ul>
             </details>
+          </div>
+        )}
+      </Card>
+    </>
+  );
+}
+
+function ShareViewKey() {
+  const { wallet, view } = useWallet();
+  const [shown, setShown] = useState(false);
+  const [ok, setOk] = useState(false);
+  if (!view || !wallet) return <Note>Connect the account you want to share.</Note>;
+  if (!view.registered) return <Note>Register for {wallet.asset.code} first: a view key reads a hidden balance, and this account has none yet.</Note>;
+  const code = wallet.viewKey();
+  const link = `${location.origin}/view#${code}`;
+  return (
+    <>
+      <Card title={`Your ${wallet.asset.code} view key`} subtitle="Whoever holds it can see this account's hidden balance and the amount of every payment in and out, from the start. It cannot send, withdraw or make any proof.">
+        <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-fog">
+          <li>One account, one asset: this key reads {short(view.address)}&apos;s {wallet.asset.code} only. Switch asset at the top for another key.</li>
+          <li>It can&apos;t be taken back. It keeps reading new payments too, so give it only to someone you&apos;d show your books to.</li>
+          <li>They open it on the View page, which checks it against the viewing key your account registered on chain.</li>
+        </ul>
+        {!shown ? (
+          <>
+            <label className="flex items-start gap-2 text-sm text-fog">
+              <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1" />
+              I understand it can read this account&apos;s {wallet.asset.code} activity for good.
+            </label>
+            <div className="mt-3">
+              <Button disabled={!ok} onClick={() => setShown(true)}>Show my view key</Button>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-3">
+            <textarea readOnly value={code} rows={3} aria-label="View key" className="w-full rounded-md border border-line bg-night p-3 font-mono text-xs outline-none" />
+            <div className="flex flex-wrap gap-2">
+              <Copy text={code} label="Copy the key" />
+              <Copy text={link} label="Copy a link to open it" />
+            </div>
+            <p className="text-xs text-mist">The link keeps the key after the #, which browsers don&apos;t send to any server.</p>
           </div>
         )}
       </Card>

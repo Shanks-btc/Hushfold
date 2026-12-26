@@ -12,7 +12,8 @@ import { assetOf, chainClient, confidentialKeys, loadDeployment } from "./lib.js
 
 const d = loadDeployment();
 let ok = true;
-const check = (label: string, pass: boolean, extra = "") => { ok &&= pass; console.log(`${pass ? "ok  " : "FAIL"}  ${label}${extra ? `  (${extra})` : ""}`); };
+const results: { check: string; ok: boolean; detail: string }[] = [];
+const check = (label: string, pass: boolean, extra = "") => { ok &&= pass; results.push({ check: label, ok: pass, detail: extra }); console.log(`${pass ? "ok  " : "FAIL"}  ${label}${extra ? `  (${extra})` : ""}`); };
 const ser = (x: unknown) => JSON.stringify(x, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
 
 for (const code of ["XLM", "USDC"]) {
@@ -48,4 +49,5 @@ for (const s of secrets) {
   try { await mk(short).sync(); } catch (e) { err = (e as Error).constructor.name; }
   check(`${kp.publicKey().slice(0, 6)}: without the archive, the same wallet fails the on-chain check`, err !== "", err || "no error");
 }
+fs.writeFileSync(new URL("../../docs/archive-check.json", import.meta.url), JSON.stringify({ ranAt: new Date().toISOString(), archive: process.env.ARCHIVE_URL ?? "https://hushfold.vercel.app/api/archive", passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results }, null, 2));
 process.exit(ok ? 0 : 1);

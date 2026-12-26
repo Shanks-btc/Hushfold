@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProofReceipt } from "@/components/proof-receipt";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { DEPLOYMENT } from "@/lib/config";
@@ -79,8 +80,10 @@ export function Shell({ children }: { children: ReactNode }) {
   return <AppShell path={path}>{children}</AppShell>;
 }
 
-function AppShell({ children }: { path: string; children: ReactNode }) {
+function AppShell({ children, path }: { path: string; children: ReactNode }) {
   const { signer, status, error, busy, connect, disconnect } = useWallet();
+  // The view-key page is for someone given read access: no wallet needed.
+  const readOnly = path === "/view";
   return (
     <div className="mx-auto max-w-[30rem] px-4 pb-24">
       <header className="flex items-center justify-between gap-3 py-5">
@@ -99,7 +102,7 @@ function AppShell({ children }: { path: string; children: ReactNode }) {
           )}
         </div>
       </header>
-      {signer ? (
+      {readOnly ? null : signer ? (
         <WalletTop />
       ) : (
         <section className="mt-6 rounded-3xl border border-line bg-surface p-6 text-center">
@@ -122,6 +125,7 @@ function AppShell({ children }: { path: string; children: ReactNode }) {
       <div className="mt-5 space-y-2" aria-live="polite">
         {status && <Note>{status}</Note>}
         {error && <Note tone="warn">{error}</Note>}
+        {!readOnly && <ProofReceipt />}
       </div>
       <main className="mt-4 space-y-4">{children}</main>
     </div>
@@ -142,6 +146,8 @@ function HelpMenu() {
           ["/docs", "How Hushfold works"],
           ["/auditor", "For businesses: your auditor key"],
           ["/prove", "Check a receipt someone sent you"],
+          ["/view", "Open a view key someone gave you"],
+          ["/prove#view-key", "Share a view key with your accountant"],
           ["https://github.com/Shanks-btc/Hushfold#judges-start-here", "Judges start here"],
         ].map(([href, label]) => (
           <a key={href} href={href} className="block rounded-xl px-3 py-2 text-fog hover:bg-white/5 hover:text-white">

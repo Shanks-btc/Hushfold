@@ -14,7 +14,11 @@
     "proof": "tsx src/proof.ts",
     "hushfold": "tsx src/cli.ts",
     "attack:sponsor": "tsx src/sponsor-attack.ts",
-    "sponsor:test": "tsx src/sponsor-test.ts"
+    "sponsor:test": "tsx src/sponsor-test.ts",
+    "viewkey": "tsx src/viewkey-test.ts",
+    "archive:check": "tsx src/archive-test.ts",
+    "browser": "tsx src/browser-check.ts",
+    "attack:viewkey": "tsx src/viewkey-attack.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^14.2.0",
@@ -22,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }
