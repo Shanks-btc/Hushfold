@@ -1,0 +1,48 @@
+{
+  "ranAt": "2026-12-26T23:57:01.365Z",
+  "base": "https://hushfold.vercel.app",
+  "passed": 5,
+  "total": 8,
+  "results": [
+    {
+      "check": "P moves 5 XLM into the pool",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "K, with no wallet, asks for proof of at least 3 XLM",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "P proves it in the browser with Hushfold's circuit; the contract verifies it on chain",
+      "ok": false,
+      "detail": "6 s in all; ? of proving"
+    },
+    {
+      "check": "the proof card names Hushfold's own circuit",
+      "ok": true,
+      "detail": "Proof made in your browser Proof of funds: at least 3 XLM, for Lagos Rentals Ltd only. Hushfold's own circuit."
+    },
+    {
+      "check": "K reads the attestation from the contract: at least 3 XLM, still unspent",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "check": "refused: proving the same request again (the contract records each request once)",
+      "ok": true,
+      "detail": "The relay refused: fee 30583073 is over the relay's limit of 20000000 stroops"
+    },
+    {
+      "check": "refused: a request for 8 XLM, more than P holds, never reaches the chain",
+      "ok": true,
+      "detail": "Your XLM notes can't cover that: Hushfold's circuit adds up to your two largest notes"
+    },
+    {
+      "check": "after P spends the note, K's check says some notes were spent since",
+      "ok": false,
+      "detail": ""
+    }
+  ]
+}

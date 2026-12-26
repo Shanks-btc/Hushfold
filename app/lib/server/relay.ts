@@ -27,6 +27,8 @@ import { getStore } from "./store";
 import { MAX_XDR_CHARS } from "./sponsor";
 
 export const RELAY_MAX_FEE = 20_000_000; // 2 XLM; a private transfer costs about 0.4
+// A proof of funds pays for an on-chain Groth16 pairing check and a 90-day attestation entry: about 3 XLM at testnet rent.
+export const RELAY_MAX_FEE_ATTEST = 50_000_000;
 export const RELAY_PER_IP_PER_DAY = 40;
 export const RELAY_PER_HOUR = 300;
 const POOL_IDS = new Set(POOLS.pools.filter((p) => p.enabled).map((p) => p.poolContractId));
@@ -46,7 +48,6 @@ export function relayAddress(): string | null {
 export function checkRelayed(tx: Transaction, relay: string): { pool: string; extAmount: bigint; attest?: true } {
   if (tx.source !== relay) throw new HttpError(400, "the relay must be the transaction source");
   if (tx.operations.length !== 1) throw new HttpError(400, "exactly one operation is relayed");
-  if (Number(tx.fee) > RELAY_MAX_FEE) throw new HttpError(400, `fee ${tx.fee} is over the relay's limit of ${RELAY_MAX_FEE} stroops`);
   const op = tx.operations[0]!;
   if (op.type !== "invokeHostFunction") throw new HttpError(400, "only private-pool calls are relayed");
   if (op.source && op.source !== relay) throw new HttpError(400, "the operation must act for the relay");
@@ -58,6 +59,8 @@ export function checkRelayed(tx: Transaction, relay: string): { pool: string; ex
       throw new HttpError(400, "the relayed call may not ask any address for authorization");
     }
   };
+  const feeCap = pool === FUNDS_ID ? RELAY_MAX_FEE_ATTEST : RELAY_MAX_FEE;
+  if (Number(tx.fee) > feeCap) throw new HttpError(400, `fee ${tx.fee} is over the relay's limit of ${feeCap} stroops`);
   if (pool === FUNDS_ID) {
     if (call.functionName().toString() !== "attest") throw new HttpError(400, "only attest is relayed on the proof-of-funds contract");
     if (call.args().length !== 7) throw new HttpError(400, "attest takes seven arguments");

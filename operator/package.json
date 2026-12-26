@@ -24,7 +24,8 @@
     "pool:bench": "tsx src/pool-bench.ts",
     "links": "tsx src/link-check.ts",
     "receipts": "tsx src/receipt-check.ts",
-    "donate": "tsx src/donate-check.ts"
+    "donate": "tsx src/donate-check.ts",
+    "funds": "tsx src/funds-check.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^14.2.0",
