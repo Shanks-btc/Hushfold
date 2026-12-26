@@ -46,6 +46,7 @@ import {
   type DisclosureBundle,
   type DisclosureRequest,
 } from "stellar-confidential-token-sdk";
+import { archive } from "@/lib/archive";
 import discloseRecipientCircuit from "stellar-confidential-token-sdk/circuits/disclosure/disclose_recipient.json";
 import discloseSenderCircuit from "stellar-confidential-token-sdk/circuits/disclosure/disclose_sender.json";
 import registerCircuit from "stellar-confidential-token-sdk/circuits/register.json";
@@ -173,7 +174,7 @@ export class PrivateWallet {
       localStorage.setItem(skKey, toHex32(keys.sk));
     }
     const store = new LocalStorageStore(`pi:state:${asset.ctoken}:`);
-    const engine = new StateEngine({ client, store, keys, address: signer.publicKey, fromLedger: asset.syncFromLedger });
+    const engine = new StateEngine({ client, store, keys, address: signer.publicKey, fromLedger: asset.syncFromLedger, indexer: archive });
     return new PrivateWallet(signer, asset, client, keys, engine, store, log);
   }
 
@@ -342,9 +343,9 @@ export class PrivateWallet {
     return this.engine.spendableForProof();
   }
 
-  /** This account's confidential-token history (about a week, the RPC's retention), newest first. */
+  /** This account's confidential-token history since the token was deployed (older events from the archive), newest first. */
   async activity(): Promise<Activity[]> {
-    const { events } = await hybridFetchEvents(this.client, undefined, { fromLedger: this.asset.syncFromLedger });
+    const { events } = await hybridFetchEvents(this.client, archive, { fromLedger: this.asset.syncFromLedger });
     const me = this.address;
     const out: Activity[] = [];
     const pvks = new Map<string, unknown>();
@@ -373,9 +374,9 @@ export class PrivateWallet {
     return out.reverse();
   }
 
-  /** Confidential transfers this account sent or received (recent week), for receipts. */
+  /** Confidential transfers this account sent or received (full history), for receipts. */
   async disclosableTransfers(): Promise<{ event: DisclosableEvent; role: "sent" | "received"; amount: bigint | null }[]> {
-    const { events } = await hybridFetchEvents(this.client, undefined, { fromLedger: this.asset.syncFromLedger });
+    const { events } = await hybridFetchEvents(this.client, archive, { fromLedger: this.asset.syncFromLedger });
     const cache = new Map<string, unknown>();
     const out: { event: DisclosableEvent; role: "sent" | "received"; amount: bigint | null }[] = [];
     for (const ev of events as ConfidentialEvent[]) {

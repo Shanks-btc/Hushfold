@@ -14,6 +14,7 @@ import {
 import { AddrLink, Button, Card, Copy, Field, Note, TxLink } from "@/components/ui";
 import { PanelHead } from "@/components/wallet-top";
 import { ASSETS, DEPLOYMENT, POOL_SERVICE_URL } from "@/lib/config";
+import { archive } from "@/lib/archive";
 import { errMsg, fmt } from "@/lib/format";
 
 interface Row {
@@ -72,7 +73,7 @@ export default function AuditorPage() {
       const out: Row[] = [];
       let total = 0;
       for (const a of ASSETS) {
-        const { events } = await hybridFetchEvents(clientFor(a), undefined, { fromLedger: a.syncFromLedger });
+        const { events } = await hybridFetchEvents(clientFor(a), archive, { fromLedger: a.syncFromLedger });
         const transfers = (events as ConfidentialEvent[]).filter((e): e is TransferEvent => e.type === "transfer");
         total += transfers.length;
         for (const ev of transfers) {
@@ -120,7 +121,7 @@ export default function AuditorPage() {
         </div>
       </Card>
       {rows && (
-        <Card title={`${rows.length} of ${scanned} transfers decrypt under this key`} subtitle="USDC, EURC and XLM, about the last week of history. Transfers audited by someone else stay unreadable.">
+        <Card title={`${rows.length} of ${scanned} transfers decrypt under this key`} subtitle="USDC, EURC and XLM, every transfer since the tokens were deployed. Transfers audited by someone else stay unreadable.">
           {rows.length === 0 ? (
             <p className="text-sm text-mist">None. This key audits none of the recent transfers.</p>
           ) : (

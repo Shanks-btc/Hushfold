@@ -101,7 +101,7 @@ function Give() {
         />
         {reqErr && <Note tone="warn">{reqErr}</Note>}
       </Card>
-      <Card title="2. Pick the payment" subtitle={`Private ${wallet.asset.code} transfers you sent or received in about the last week (switch asset at the top for others).`}>
+      <Card title="2. Pick the payment" subtitle={`Private ${wallet.asset.code} transfers you sent or received since you registered (switch asset at the top for others).`}>
         {items === null ? (
           <p className="text-sm text-mist">Loading…</p>
         ) : items.length === 0 ? (
@@ -204,7 +204,8 @@ function Check() {
       let last: unknown = null;
       for (const a of [asset, ...ASSETS.filter((x) => x.code !== asset.code)]) {
         try {
-          const v = await verifyDisclosure({ client: clientFor(a), bundle, request, keys, prover: p, pinnedVk });
+          const c = clientFor(a);
+          const v = await verifyDisclosure({ client: c, bundle, request, keys, prover: p, pinnedVk, indexer: (await import("@/lib/archive")).receiptIndexer(c) });
           setResult(v);
           setResultAsset(a.code);
           return;

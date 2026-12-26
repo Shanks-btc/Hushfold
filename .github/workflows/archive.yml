@@ -1,0 +1,15 @@
+name: Event archive
+# Hourly, no secrets: asks the live site to append the newest confidential-token
+# events to its archive, so balances can be rebuilt after the RPC's 7-day window.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl -fsS --max-time 240 https://hushfold.vercel.app/api/archive

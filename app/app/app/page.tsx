@@ -113,7 +113,7 @@ function Dashboard() {
         </a>
       </Card>
 
-      <Card title={`${code} activity`} subtitle="Last 7 days.">
+      <Card title={`${code} activity`} subtitle="Everything since you registered.">
         {activity === null ? (
           <p className="text-sm text-mist">Loading…</p>
         ) : activity.length === 0 ? (
