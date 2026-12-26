@@ -427,3 +427,117 @@ export async function claimIntoPool(l: LinkSession, s: PoolSession): Promise<{ h
   const hash = hashOf(await timed("Claim link into your pool: the link's keys own this note, and it goes to your keys privately", "policy_tx_2_2_B", () => l.pool.transferToKeys(String(k.notePublicKey), String(k.encryptionPublicKey), st.claimable)));
   return { hash, amount: st.claimable };
 }
+
+/* ------------------------------------------------------------------ */
+/* Pool receipts: prove one note you hold to one person.               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Stellar Private Payments' selective disclosure: a Groth16 proof that you own
+ * a chosen unspent note in the pool, with its amount, bound to a context (who
+ * it is for, why, and a nonce). The person checking makes a request code (their
+ * name and a fresh nonce); the receipt only passes for that exact request.
+ * Checks, as the protocol defines them: the proof verifies against the
+ * canonical disclosure key (pinned here, never taken from the receipt), the
+ * context re-derives to what the proof committed to, the root is in the pool's
+ * on-chain history, and whether the note has been spent since.
+ */
+export const DISCLOSURE_VK: Record<string, string> = {
+  // Canonical verifying-key hashes published by Stellar Private Payments (docs/src/disclosure.md).
+  selectiveDisclosure_1: "0x2a42364021aec5cf50ad9e4208ab46e030e291265034858db1b1b5722595a3f6",
+};
+export const POOL_REQ_PREFIX = "hf-poolreq:";
+export const POOL_RECEIPT_PREFIX = "hf-poolproof:";
+
+export interface PoolRequest {
+  /** Who the receipt is for, as the checker wrote it. */
+  label: string;
+  /** Fresh random nonce, 0x hex. */
+  nonce: string;
+  purpose: string;
+}
+
+const hex = (u: Uint8Array) => "0x" + Array.from(u, (b) => b.toString(16).padStart(2, "0")).join("");
+
+export function newPoolRequest(label: string, purpose = "proof of a pool payment"): PoolRequest {
+  const l = label.trim().slice(0, 64);
+  if (!l) throw new Error("Write who the receipt is for (your name or company)");
+  return { label: l, nonce: hex(crypto.getRandomValues(new Uint8Array(16))), purpose };
+}
+
+export const encodePoolRequest = (r: PoolRequest) => POOL_REQ_PREFIX + b64u(unescape(encodeURIComponent(JSON.stringify({ v: 1, ...r }))));
+
+export function decodePoolRequest(text: string): PoolRequest {
+  const t = text.trim();
+  const at = t.indexOf(POOL_REQ_PREFIX);
+  try {
+    if (at < 0) throw 0;
+    const j = JSON.parse(decodeURIComponent(escape(unb64u(t.slice(at + POOL_REQ_PREFIX.length))))) as { v?: number } & PoolRequest;
+    if (j.v !== 1 || !j.label || !/^0x[0-9a-f]{32}$/.test(j.nonce) || !j.purpose) throw 0;
+    return { label: j.label, nonce: j.nonce, purpose: j.purpose };
+  } catch {
+    throw new Error("That isn't a whole pool request code: ask them for it again");
+  }
+}
+
+/** Makes a receipt for one unspent note, answering the checker's request. */
+export async function proveNote(s: PoolSession, code: string, noteId: string, req: PoolRequest): Promise<string> {
+  const m = await sdk();
+  const p = await pools(s, code);
+  const identity = hex(new TextEncoder().encode(req.label));
+  const receipt: any = await timed("Pool receipt: you own this unspent note and its amount, for this request only", "selectiveDisclosure_1", () =>
+    p.own.disclose(new m.DisclosureRequest([noteId], req.label, identity, req.purpose, req.nonce)),
+  );
+  if (receipt == null) throw new Error("The pool asked for this account to register first: register your pool keys, then try again");
+  return POOL_RECEIPT_PREFIX + b64u(JSON.stringify(receipt.toJSON()));
+}
+
+export interface PoolReceiptCheck {
+  ok: boolean;
+  proof: boolean;
+  context: boolean;
+  root: boolean;
+  unspent: boolean;
+  forYou: boolean;
+  code: string;
+  amount: bigint;
+  label: string;
+  purpose: string;
+  issuedAt: string;
+}
+
+/** Checks a pool receipt against the checker's own request. Needs no wallet and no pool session. */
+export async function checkPoolReceipt(text: string, req: PoolRequest): Promise<PoolReceiptCheck> {
+  const t = text.trim();
+  const at = t.indexOf(POOL_RECEIPT_PREFIX);
+  let json: string;
+  let r: any;
+  try {
+    if (at < 0) throw 0;
+    json = unb64u(t.slice(at + POOL_RECEIPT_PREFIX.length));
+    r = JSON.parse(json);
+  } catch {
+    throw new Error("That isn't a whole pool receipt: ask them to copy it again");
+  }
+  const vk = DISCLOSURE_VK[r?.circuit?.name];
+  if (!vk) throw new Error("This receipt uses a disclosure circuit Hushfold doesn't check");
+  const pool = POOL_ASSETS.find((a) => a.pool === r?.context?.poolAddress);
+  if (!pool) throw new Error("This receipt is for a pool that isn't Hushfold's");
+  const m = await sdk();
+  const circuitLock = await (await fetch(`${BASE}dist/circuits/circuits.json`)).json();
+  const report = await m.verifySelectiveDisclosure(POOLS.rpcUrl, json, vk, {
+    contractConfig: POOLS,
+    circuitsBaseUrl: new URL(`${BASE}dist/circuits/`, location.href).href,
+    circuitLock,
+  });
+  const identity = hex(new TextEncoder().encode(req.label));
+  const c = r.context ?? {};
+  const forYou = c.authorityLabel === req.label && String(c.authorityIdentityPayloadHex).toLowerCase() === identity && String(c.contextNonce).toLowerCase() === req.nonce && c.purpose === req.purpose && c.network === POOLS.network;
+  const res = {
+    proof: Boolean(report.proofVerified),
+    context: Boolean(report.contextVerified),
+    root: Boolean(report.knownRootStatus),
+    unspent: Boolean(report.nullifiersUnspent),
+  };
+  return { ...res, forYou, ok: res.proof && res.context && res.root && forYou, code: pool.code, amount: BigInt(r.publicInputs?.amounts?.[0] ?? 0), label: String(c.authorityLabel ?? ""), purpose: String(c.purpose ?? ""), issuedAt: String(r.issuedAt ?? "") };
+}

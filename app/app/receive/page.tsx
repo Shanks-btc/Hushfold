@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button, Card, Copy, Field, Note } from "@/components/ui";
+import { QR } from "@/components/qr";
 import { useWallet } from "@/components/wallet-context";
 import { PanelHead } from "@/components/wallet-top";
 import { POOL_SERVICE_URL } from "@/lib/config";
@@ -110,6 +111,9 @@ export default function ReceivePage() {
         <div className="flex items-center gap-2">
           <code className="flex-1 truncate rounded-md bg-night px-3 py-2 text-xs">{link}</code>
           <Copy text={link} />
+        </div>
+        <div className="mt-3 flex justify-center">
+          <QR text={link} label={`QR code for your ${asset.code} payment link`} />
         </div>
       </Card>
       <Card title={`Create ${asset.code === "XLM" ? "an" : "a"} ${asset.code} invoice`} subtitle="The payer pays a shared pool; it pays you by confidential transfer.">

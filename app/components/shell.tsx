@@ -84,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
 function AppShell({ children, path }: { path: string; children: ReactNode }) {
   const { signer, status, error, busy, connect, disconnect } = useWallet();
   // The view-key and claim pages are for someone given a key or a link: no wallet needed.
-  const readOnly = path === "/view" || path === "/claim";
+  const readOnly = path === "/view" || path === "/claim" || path === "/verify";
   return (
     <div className="mx-auto max-w-[30rem] px-4 pb-24">
       <header className="flex items-center justify-between gap-3 py-5">
@@ -186,6 +186,8 @@ function HelpMenu() {
           ["/auditor", "For businesses: your auditor key"],
           ["/prove", "Check a receipt someone sent you"],
           ["/view", "Open a view key someone gave you"],
+          ["/verify", "Check a private-pool receipt"],
+          ["/claim", "Claim a payment link"],
           ["/device", "Open this wallet on another device"],
           ["/prove#view-key", "Share a view key"],
           ["https://github.com/Shanks-btc/Hushfold#judges-start-here", "Judges start here"],

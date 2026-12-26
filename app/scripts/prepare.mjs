@@ -74,7 +74,7 @@ console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${benc
   for (const f of ["stellar_private_payments_web.js", "stellar_private_payments_web_bg.wasm", "prover-threads.js", "LICENSE.txt"]) await copyFile(join(spp, "dist", f), join(out, "dist", f));
   await cp(join(spp, "dist", "workers"), join(out, "dist", "workers"), { recursive: true });
   await cp(join(spp, "dist", "licenses"), join(out, "dist", "licenses"), { recursive: true });
-  const used = ["policy_tx_2_2_B", "keyOwnership"];
+  const used = ["policy_tx_2_2_B", "keyOwnership", "selectiveDisclosure_1"];
   for (const stem of used) for (const ext of [".graph.bin", ".r1cs", "_proving_key.bin"]) await copyFile(join(spp, "dist", "circuits", stem + ext), join(out, "dist", "circuits", stem + ext));
   for (const f of ["circuits.json", "NOTICE.txt", "source-bundle.tar.gz"]) await copyFile(join(spp, "dist", "circuits", f), join(out, "dist", "circuits", f));
   await copyFile(resolve(app, "..", "deployments", `pools-${network}.json`), join(app, "lib", "pool-deployment.json"));

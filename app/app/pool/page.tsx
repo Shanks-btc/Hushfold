@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AddrLink, Button, Card, Copy, Field, Note, Tabs, TxLink } from "@/components/ui";
+import { QR } from "@/components/qr";
 import { useWallet } from "@/components/wallet-context";
 import { PanelHead } from "@/components/wallet-top";
 import { DEPLOYMENT } from "@/lib/config";
@@ -55,6 +56,9 @@ export default function PoolPage() {
   const [done, setDone] = useState<Done | null>(null);
   const [mode, setMode] = useState<"address" | "link">("address");
   const [links, setLinks] = useState<(ClaimLink & { status: LinkStatus })[]>([]);
+  const [proving, setProving] = useState<string | null>(null);
+  const [reqText, setReqText] = useState("");
+  const [proofOut, setProofOut] = useState<{ note: string; text: string } | null>(null);
   const code = asset.code;
   const supported = code === "XLM" || code === "USDC";
 
@@ -259,7 +263,10 @@ export default function PoolPage() {
                     <div className="rounded-xl border border-signal/60 p-3">
                       <p className="text-sm text-white">The link</p>
                       <p className="mt-1 break-all font-mono text-xs text-fog">{done.link}</p>
-                      <div className="mt-2"><Copy text={done.link} label="Copy link" /></div>
+                      <div className="mt-2 flex items-end justify-between gap-3">
+                        <Copy text={done.link} label="Copy link" />
+                        <QR text={done.link} label="QR code for the claim link" size={150} />
+                      </div>
                       <p className="mt-2 text-xs text-mist">Anyone with it can claim the money once, so send it privately. Until it&apos;s claimed you can take it back below.</p>
                     </div>
                   )}
@@ -306,12 +313,40 @@ export default function PoolPage() {
           )}
 
           {view && view.notes.some((n) => n.amount > 0n) && (
-            <Card title={`Notes (${view.notes.filter((n) => n.amount > 0n).length})`} subtitle="Each note is an encrypted amount in the pool that only your keys open. Spending one publishes only its nullifier, which can't be linked back to it.">
+            <Card title={`Notes (${view.notes.filter((n) => n.amount > 0n).length})`} subtitle="Each note is an encrypted amount in the pool that only your keys open. Spending one publishes only its nullifier, which can't be linked back to it. Prove an unspent note to one person with a receipt.">
               <ul className="rows divide-y divide-line text-sm">
                 {view.notes.filter((n) => n.amount > 0n).map((n) => (
-                  <li key={n.id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-fog">{n.spent ? "Spent" : n.pending ? "Arriving" : "Unspent"} <span className="text-xs text-mist">ledger {n.ledger}</span></span>
-                    <span className={`num font-mono ${n.spent ? "text-mist line-through" : "text-white"}`}>{fmt(n.amount)} {code}</span>
+                  <li key={n.id} className="py-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-fog">{n.spent ? "Spent" : n.pending ? "Arriving" : "Unspent"} <span className="text-xs text-mist">ledger {n.ledger}</span></span>
+                      <span className="flex items-center gap-3">
+                        <span className={`num font-mono ${n.spent ? "text-mist line-through" : "text-white"}`}>{fmt(n.amount)} {code}</span>
+                        {!n.spent && !n.pending && (
+                          <button type="button" className="link-u text-xs text-signal" onClick={() => { setProving(proving === n.id ? null : n.id); setProofOut(null); setReqText(""); }}>
+                            {proving === n.id ? "Close" : "Prove"}
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                    {proving === n.id && (
+                      <div className="mt-2 space-y-2 rounded-xl border border-line p-3">
+                        <p className="text-xs text-mist">Ask the person for a request code (they make one at hushfold.vercel.app/verify). Your receipt proves you own this note and its amount, for them only; your other notes, your address and who paid you stay private.</p>
+                        <textarea value={reqText} onChange={(e) => setReqText(e.target.value)} rows={2} aria-label="Their request code" placeholder="hf-poolreq:…" className="w-full rounded-md border border-line bg-night p-2 font-mono text-xs outline-none focus:border-signal" />
+                        <Button disabled={busy || !reqText.includes("hf-poolreq:")} onClick={() => void act("Making a receipt", async (s, lib) => {
+                          const req = lib.decodePoolRequest(reqText);
+                          setProofOut({ note: n.id, text: await lib.proveNote(s, code, n.id, req) });
+                          return null;
+                        })}>
+                          Make receipt
+                        </Button>
+                        {proofOut?.note === n.id && (
+                          <div className="flex items-start gap-2">
+                            <code className="max-h-24 flex-1 overflow-hidden break-all rounded-md bg-night p-2 text-[10px]">{proofOut.text}</code>
+                            <Copy text={proofOut.text} label="Copy receipt" />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

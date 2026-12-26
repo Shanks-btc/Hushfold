@@ -608,4 +608,4 @@ The fee treasury needs a trustline to each issued asset.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The built website also bundles third-party code under its own licences, including GPL and AGPL wallet connectors: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
