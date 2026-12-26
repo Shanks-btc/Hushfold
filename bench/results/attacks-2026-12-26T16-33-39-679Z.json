@@ -1,0 +1,31 @@
+{
+ "ranAt": "2026-12-26T16:33:39.679Z",
+ "network": "testnet",
+ "victim": "GAXZPPLGDY7ACQINWOHGC4WIXVAKSL7TJXMXLKLH25ZXAT2KLYAGBT53",
+ "results": [
+  {
+   "attack": "Read one account with another account's view key",
+   "how": "present the victim's view key relabelled as another account, as the View page receives it",
+   "refused": true,
+   "evidence": "refused: the key's public half is not the viewing key that account registered on chain"
+  },
+  {
+   "attack": "Control: the honest archive's history adds up to the balance",
+   "how": "",
+   "refused": true,
+   "evidence": "538208017 = 538208017"
+  },
+  {
+   "attack": "Feed a wallet a doctored event archive: change one payment's amount",
+   "how": "serve the archive with one of the account's private payments changed",
+   "refused": true,
+   "evidence": "the balance is unchanged (later events re-encrypt the whole balance, checked against the chain); the history is flagged: it adds up to 538208016 instead of 538208017"
+  },
+  {
+   "attack": "Feed a wallet a doctored event archive: leave one payment out",
+   "how": "serve the archive without one of the account's payments in",
+   "refused": true,
+   "evidence": "the balance is unchanged (later events re-encrypt the whole balance, checked against the chain); the history is flagged: it adds up to 468208017 instead of 538208017"
+  }
+ ]
+}

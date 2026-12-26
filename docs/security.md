@@ -14,6 +14,7 @@ the live site; the results are in the README section
 | Anyone reading the chain | Which accounts sent to which; amounts moved in from or out to a public balance; that an account paid the invoice pool | The amount of a private send; any sealed balance; which business an invoice paid |
 | The recipient of a private payment | That payment's amount (they decrypt it) | The sender's balance or other payments |
 | A verifier given a receipt | The amount of that one payment | Any other payment or balance |
+| Someone given a view key | One account's balance in one asset and the amount of every payment in and out, including future ones | Other accounts or assets; it cannot spend or make any proof |
 | An account's auditor | Every payment of accounts registered with that auditor | Accounts registered with another auditor |
 | Hushfold's operator | Payments of accounts that keep the default auditor (id 1, the operator's key) | Payments of accounts registered with their own auditor key |
 | The invoice service | Which business each invoice is for, and the amount paid into the pool for it (it pays the business) | Balances, and payments that are not to the pool |
@@ -29,6 +30,13 @@ OpenZeppelin is moving its verifier to full zero-knowledge proofs.
 - **Confidential keys** are derived in the browser from a signature by the
   user's wallet (SEP-53 message signing). Hushfold has no accounts and the site
   holds no user keys.
+- **View keys** are the protocol's viewing key for one account and one token
+  (`vk = Poseidon2(VIEWING_KEY, sk, token)`), separate from the spending secret
+  `sk`. The View page checks `vk·H` against the public viewing key the account
+  registered on chain before showing anything. A view key can't be revoked: an
+  account that wants to stop a holder reading must move its money to a new
+  account. Codes and links keep the key after the `#`, which browsers don't
+  send to servers; `/view` removes it from the address bar after reading it.
 - **Test accounts** ("Use a test account") keep their secret key in the
   browser's localStorage. That is why they are offered on testnet only.
 - **Server keys** (the pool account, the fee sponsor and the auditor registry
@@ -82,6 +90,25 @@ huge fee, a second operation, an unsigned transaction or a fee bump sponsored;
 using the sponsor as the transaction or operation source; going over the daily
 allowance; and opening an account that already exists. All 11 refused.
 
+**Event archive** (`app/lib/server/archive.ts`). Stores the raw events of the
+three confidential tokens beyond the RPC's ~7 days. It is not trusted with
+balances: archived events go through the RPC decoder, and the SDK refuses a
+rebuilt balance that doesn't re-commit to the encrypted balance on chain. Since
+each later event re-encrypts the whole balance, a doctored archive can't move a
+balance but could alter old history, so the wallet and View page also check
+that the decrypted history adds up to the balance. Not caught: an archive that
+drops a received and a sent payment of exactly the same amount. Hushfold runs
+the archive; while events are still within the RPC's window, `npm run
+archive:check` compares the archive with the RPC event for event.
+
+Attacked: spending with a view key alone (no proof can be made), reading one
+account with another's view key, a key with a changed secret, and an archive
+with one payment changed or left out (balance unchanged, history flagged).
+
+**Proofs in the browser.** Each proof is checked locally with its circuit's
+verification key before it is sent; a proof that fails is never sent. The
+token's verifier contract checks it again on chain.
+
 **Receipts** (`/prove`). A receipt proves one payment to the verifier who asked
 for it. Attacked: a receipt with one bit changed, and a receipt made for one
 verifier checked by another. Both refused.
@@ -94,6 +121,9 @@ cd operator && npm install && npm run verify
 
 This checks that the code at each inbox address is this repository's and
 re-reads every payment, proof step and attack on chain. It needs no keys.
+`npm run viewkey`, `npm run archive:check` and `npm run attack:viewkey` check
+view keys and the archive against testnet, and `npm run browser` runs the
+whole wallet in three browsers on the live site (needs Chrome).
 
 ## Reporting a problem
 

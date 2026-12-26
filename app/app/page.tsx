@@ -280,14 +280,15 @@ export default function Landing() {
             </div>
           </div>
           <div className="lift rounded-3xl border border-line p-7">
-            <h3 className="text-xl font-light text-white">Your auditor, your key</h3>
+            <h3 className="text-xl font-light text-white">A view key for your accountant</h3>
             <p className="mt-2 text-fog">
-              A business registers its own auditor key and picks it when it opens its wallet. Its accountant reads its books with that key. Hushfold,
-              other businesses and the public cannot.
+              Hand your accountant a view key. With no wallet, they see your balance and every payment, with a statement that adds up to it. The key
+              is checked against your account on chain before it opens, and it can never spend. A business can also register its own auditor key,
+              so only its accountant reads its payments: Hushfold, other businesses and the public cannot.
             </p>
             {bench && (
               <dl className="mt-6">
-                <Fact k="Payments readable with the business's key" v={<span className="num font-mono text-signal">{bench.auditorKeyDecrypts} of {bench.payments}</span>} />
+                <Fact k="Payments readable with the business's auditor key" v={<span className="num font-mono text-signal">{bench.auditorKeyDecrypts} of {bench.payments}</span>} />
                 <Fact k="Readable with any other key" v={<span className="num font-mono">{bench.randomKeyDecrypts} of {bench.payments}</span>} />
               </dl>
             )}

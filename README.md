@@ -13,10 +13,10 @@ four steps:
 
 | | What you do | What the chain shows |
 |---|---|---|
-| **1. Hold** | Keep USDC, EURC and XLM in sealed balances. Hide what you already hold in one click | Encrypted commitments, never your balance |
+| **1. Hold** | Keep USDC, EURC and XLM in sealed balances. Hide what you already hold in one click. Your full history, decrypted in your browser, adds up to your balance, and downloads as a statement | Encrypted commitments, never your balance |
 | **2. Receive** | Get paid to your address, from another chain (Circle CCTP), before you have signed up, or by an invoice that does not name you | The payment going in; nothing after it |
-| **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made in your browser, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
-| **4. Prove** | Show one payment to one person with a receipt. Your accountant reads your books with your own auditor key | Nothing more |
+| **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made and checked in your browser, with a receipt showing each one, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
+| **4. Prove** | Show one payment to one person with a receipt. Give your accountant a **view key**: it reads your balance and every payment, and can never spend | Nothing more |
 
 **Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Demo:** [2-minute video](https://www.youtube.com/watch?v=ZJg7Tup8cKA) · **Docs:** [hushfold.vercel.app/docs](https://hushfold.vercel.app/docs) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
 
@@ -43,8 +43,10 @@ one payment, has run on the deployed contracts:
 | [**hushfold.vercel.app**](https://hushfold.vercel.app): open the app, press "Use a test account", pick XLM, register, hide, send privately, pay an invoice, prove one payment with a receipt, withdraw | 3 minutes | Nothing. The site makes a funded testnet account in your browser |
 | [Proof table](#proof-every-flow-on-the-deployed-contracts): open any step's transaction on the explorer | 1 minute | Nothing |
 | [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
-| [We attacked it](#we-attacked-it-first): 24 attacks on the contracts, the invoice service and the fee sponsor, with the refused transactions | 2 minutes | Nothing |
+| [**Open a view key**](https://hushfold.vercel.app/view): in the app, Prove → *Share a view key*, then open it on `/view` in another browser with no wallet | 2 minutes | Nothing. You see the balance and every payment; change one character, or use it for another account, and it is refused |
+| [We attacked it](#we-attacked-it-first): 28 attacks on the contracts, the invoice service, the fee sponsor, view keys and the event archive, with the refused transactions | 2 minutes | Nothing |
 | `git clone https://github.com/Shanks-btc/Hushfold && cd Hushfold/operator && npm install && npm run verify` | 3 minutes | Node 22. Checks that the code running at each inbox address is this repository's, re-reads every payment, proof step and attack on chain |
+| `cd operator && npm install && npm run browser` | 6 minutes | Node 22 and Chrome. Three browsers on the live site: register, hide, send privately with proof receipts, a statement that adds up, a view key opened by an accountant with no wallet, and three forged view keys refused ([last run](docs/browser-check.json)) |
 | `npm run hushfold -- new`, then `register`, `hide`, `send`, `balance` (in `operator/`) | 5 minutes | Node 22. The same wallet from the command line: [commands](#use-it-from-the-command-line) |
 | `cd app && npm install && npm run dev` | 5 minutes | Node 22. The app on localhost:3000; it can make you a funded test account, no wallet needed |
 
@@ -52,10 +54,10 @@ one payment, has run on the deployed contracts:
 
 | Judged on | Where to see it |
 |---|---|
-| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows run against the live site (its invoice service and fee sponsor) and the deployed inboxes, each with its transaction, re-checked by `npm run verify`. 24 attacks, 20 of them against the live invoice service, fee sponsor and contracts, all refused. On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)), and every step between two computers ([25 Dec run](docs/testnet-evidence.md#two-computers-on-the-live-site-2026-12-25)) |
-| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else. [What it uses from Stellar](#what-it-uses-from-stellar) |
-| **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business can register its own auditor key, so only its accountant can read its books |
-| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [24 live attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
+| **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows run against the live site (its invoice service and fee sponsor) and the deployed inboxes, each with its transaction, re-checked by `npm run verify`. 28 attacks, 20 of them against the live invoice service, fee sponsor and contracts, all refused. A three-browser run on the live site: view key shared and opened, statements that add up, proof receipts, 13 of 13 checks ([docs/browser-check.json](docs/browser-check.json)). On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)), and every step between two computers ([25 Dec run](docs/testnet-evidence.md#two-computers-on-the-live-site-2026-12-25)) |
+| **Innovation** (25) | Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else; a view key that reads one account without being able to spend, checked against the chain before it opens; balances and history that outlive the RPC's 7-day window. [What it uses from Stellar](#what-it-uses-from-stellar) |
+| **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business can register its own auditor key, so only its accountant can read its books, or hand its accountant a view key and a CSV statement |
+| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [28 attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
 
 ## Proof: every flow on the deployed contracts
 
@@ -168,12 +170,51 @@ run, such an account registered, was paid 2 XLM, and sent privately with
 0 XLM before and after. If the sponsor refuses, the wallet sends the
 transaction itself and you pay the fee as before.
 
-### 4. Prove: one payment, nothing else
+**History that adds up, and a statement.** The wallet decrypts every event
+since you registered, in your browser, and shows that money in minus money
+out equals your sealed balance exactly. *Statement (CSV)* downloads it, with
+dates, counterparties, decrypted amounts, the running balance and each
+transaction hash.
+
+**History that outlives the RPC.** A Stellar RPC node keeps about 7 days of
+contract events, and a confidential balance is rebuilt from every event since
+registration, so after a week a wallet would come up with the wrong balance.
+Hushfold archives the raw events of its three tokens (`/api/archive`, filled
+by a daily Vercel cron, an hourly GitHub job and on every read) and hands them
+to the SDK as its indexer. Archived events go through the same decoder as RPC
+events, so they decode identically, and a balance rebuilt from them must still
+re-commit to the encrypted balance on chain. A doctored archive can't change a
+balance; if it changes or drops a payment, the history stops adding up, and the
+wallet and View page say so (`npm run archive:check`, `npm run attack:viewkey`).
+
+### 4. Prove: one payment, or the whole account read-only
 
 **A receipt for one payment.** A client or tax office makes a request; you
 answer with a receipt that proves one payment's amount to them alone. They
 check it without an account (`/prove`); your balance and other payments stay
 sealed. A receipt with one character changed is refused.
+
+**A view key for your accountant.** The Confidential Tokens protocol gives
+every account a viewing key per token, separate from its spending secret.
+*Share a view key* (Prove page) hands it over as one code or link for one
+account and one asset. Whoever opens it on `/view`, with no wallet, sees the
+balance, every payment with its amount, whether they add up, and can download
+the statement. Before showing anything, the page checks the key against the
+public viewing key the account registered on chain, so a key for another
+account, or a changed one, is refused. A view key can't make a proof, so it
+can't spend: on testnet, a transfer proof built from a view key alone is
+refused (`npm run viewkey`). It can't be taken back either: it keeps reading
+new payments, so the app asks you to confirm before showing it.
+
+**Proofs you can see.** Every proof made in the browser (registering, a
+private send, a withdrawal, a receipt) is checked in the browser with its
+verification key before it is sent, and a proof receipt shows what it proved,
+how long it took and its size (about 3 s and 14.3 KB for a private send on a
+laptop). A proof that fails the local check is never sent.
+
+| A proof receipt after a private send | Sharing a view key | An accountant opens it, no wallet |
+|---|---|---|
+| ![Proof made in your browser: 2.3 s, 14.3 KB, checked here](docs/screenshots/check-1-send-proof.png) | ![Your XLM view key, shown after confirming](docs/screenshots/check-3-share-view-key.png) | ![View key checked: balance 1.7654322 XLM, payments add up](docs/screenshots/check-4-view-key-opened.png) |
 
 **Your auditor, your key.** A business can register its own auditor key
 (`/auditor`) and pick it when it registers. Then its accountant reads its books
@@ -190,6 +231,7 @@ that default is the key used in the measurements and the proof run on this page.
 | Pay an invoice from a public balance | payer, amount paid in, invoice id | which business, how much the pool paid it |
 | Pay an invoice from a sealed balance | that the payer paid the pool | amount, invoice, business |
 | Send privately | sender and recipient | amount, both balances |
+| Share a view key | nothing: it is handed over off chain | everything, except to the holder of the key |
 | Withdraw | account and amount | the balance left |
 
 ## Use it from the command line
@@ -223,6 +265,8 @@ same format as the web app's Prove page.
 | Stellar Asset Contracts | USDC, EURC and native XLM moved by the inbox through the token interface | `lib.rs` |
 | Contract authorisation (`require_auth`, `authorize_as_current_contract`) | The payer signs once; the inbox then deposits into the confidential token itself, in the same transaction | `lib.rs` |
 | OpenZeppelin Confidential Tokens | Balances kept as encrypted commitments, proofs checked by the on-chain verifier, an encrypted copy of each transfer for each side's auditor | our tokens and auditor registry, `deployments/testnet.json` |
+| Confidential Tokens viewing keys | View keys: one account, one asset, read-only; checked against the public viewing key the account registered on chain | `app/lib/viewkey.ts`, `/view` |
+| Contract events (`getEvents`) | Rebuilding balances and history; archived beyond the RPC's 7 days | `app/lib/server/archive.ts` |
 | Circle CCTP V2 on Stellar | `CctpForwarder.mint_and_forward` mints to the inbox; `MessageTransmitter.is_nonce_used` tells the inbox whether someone minted first | `lib.rs`, `src/message.rs` |
 | Soroban crypto (`keccak256`, `secp256k1_recover`) | The inbox checks Circle's attester signatures itself, so a mint made by someone else still reaches the right payee | `src/attest.rs` |
 | Contract events | Wallets rebuild confidential balances, and the pool service finds invoice payments, from events | `app/lib/wallet.ts`, `app/lib/server/pool.ts` |
@@ -262,7 +306,7 @@ costs tens of testnet XLM; later payments cost about 0.01 XLM.
 ## We attacked it first
 
 <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-**24 of 24 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
+**28 of 28 refused.** Each was run for real against the testnet contracts and the pool service by `npm run attack`.
 
 | Attack | How | Result on testnet | Also attacked by |
 |---|---|---|---|
@@ -290,6 +334,10 @@ costs tens of testnet XLM; later payments cost about 0.01 XLM.
 | Send a fee bump for re-wrapping | a fee-bump transaction instead of an inner one | refused |  |
 | Use more than the daily sponsored allowance | the same account asks again and again | refused |  |
 | Open an account that already exists | ask the service to open (and fund the reserve of) an existing account | refused |  |
+| Read one account with another account's view key | present the victim's view key relabelled as another account, as the View page receives it | refused |  |
+| Control: the honest archive's history adds up to the balance |  | refused |  |
+| Feed a wallet a doctored event archive: change one payment's amount | serve the archive with one of the account's private payments changed | refused |  |
+| Feed a wallet a doctored event archive: leave one payment out | serve the archive without one of the account's payments in | refused |  |
 <!-- attacks:end -->
 
 Who can see what, and what each part of Hushfold is trusted to do:
@@ -302,6 +350,18 @@ another inbox or chain, oversized amounts, fees over the cap, and an admin
 change by anyone but the admin.
 
 ## What we found building it
+
+- **Every wallet would have broken a week after deploy.** The RPC keeps about
+  7 days of events; our first events age out on 29 Dec. With the RPC pretending
+  to keep only 3 hours, all four test wallets failed the SDK's on-chain balance
+  check. Fixed with the event archive; with it, all four rebuild the exact
+  balance and pass (`npm run archive:check`, [docs/archive-check.json](docs/archive-check.json)).
+- **A doctored archive couldn't fake a balance, but it could fake history.**
+  Each later event re-encrypts the whole balance, so a changed or missing old
+  event doesn't move the balance, and the SDK's check still passes. So the
+  wallet and View page also check that the decrypted history adds up to the
+  balance; a changed amount or a dropped payment is flagged
+  (`npm run attack:viewkey`).
 
 - **The demo auditor registry publishes its auditor secret.** A token bound
   to it can be read by anyone. Hushfold's tokens use our own registry; the
@@ -336,7 +396,8 @@ invoice ──▶ pool account ──▶ invoice service (Vercel functions) ─�
 | Part | Where |
 |---|---|
 | Inbox contract (Rust, Soroban SDK 30.1) | `contracts/hushfold-inbox` |
-| Register, balance, bench, proof, attack and verify tools | `operator/` |
+| Register, balance, bench, proof, attack and verify tools; view-key, archive and browser checks | `operator/` |
+| Event archive (raw token events beyond the RPC's 7 days) | `app/lib/server/archive.ts`, `app/app/api/archive/`, `.github/workflows/archive.yml` |
 | Web app (Next.js; proofs made in the browser) | `app/` |
 | Invoice service (Next.js API routes; payout proofs made on the server) | `app/lib/server/`, `app/app/api/` |
 | Fee sponsor (fee-bump transactions, sponsored accounts) | `app/lib/server/sponsor.ts`, `app/app/api/sponsor/` |
@@ -389,7 +450,7 @@ The fee treasury needs a trustline to each issued asset.
 | Path | What is there |
 |---|---|
 | `contracts/hushfold-inbox/` | the inbox contract (Rust, Soroban): pay, pay an invoice, hold, claim, the cross-chain relay with its message and attestation checks; `src/test.rs` and `src/test_cctp.rs` its 30 tests |
-| `app/app/` | the website: the landing page, `/docs`, and the wallet screens (`/app`, `/hide`, `/receive`, `/pay`, `/prove`, `/auditor`) |
+| `app/app/` | the website: the landing page, `/docs`, and the wallet screens (`/app`, `/hide`, `/receive`, `/pay`, `/prove`, `/auditor`, `/view`) |
 | `app/app/api/` | the invoice service and fee sponsor routes, run as Vercel functions |
 | `app/lib/` | the wallet (`wallet.ts`), signers, cross-chain and fee sponsor clients; `server/` the invoice service (`pool.ts`), the fee sponsor (`sponsor.ts`) and the store |
 | `operator/src/` | the command-line wallet (`cli.ts`) and the tools behind every number in this README: bench, proof run, attacks, fee sponsor attacks, verify |

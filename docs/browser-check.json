@@ -1,0 +1,73 @@
+{
+  "site": "https://hushfold.vercel.app",
+  "ranAt": "2026-12-26T16:32:37.634Z",
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "check": "two test accounts made and registered for XLM in the browser",
+      "ok": true,
+      "detail": "GBDGJF…, GCUGUP…"
+    },
+    {
+      "check": "the registration proof shows a proof receipt: made and checked in this browser",
+      "ok": true,
+      "detail": " Proving time 2.5 s Proof size 14.3 KB Checked here"
+    },
+    {
+      "check": "private send: proof receipt for the transfer proof, checked in the browser before sending",
+      "ok": true,
+      "detail": "3.0 s to prove, 14.3 KB, whole send 11.0 s"
+    },
+    {
+      "check": "wallet activity adds up exactly to the hidden balance",
+      "ok": true,
+      "detail": "These payments add up exactly to your hidden balance of 1.7654322 XLM."
+    },
+    {
+      "check": "statement CSV lists the private send with its decrypted amount and the running balance",
+      "ok": true,
+      "detail": "2026-12-26T16:32:30Z,6455818,sent privately,GCUGUPWOAWGSO4R3UOYCWKZ5OBKNA2FH3U2W6RKXSVN5MSZVQRNZPNC6,-1.234567"
+    },
+    {
+      "check": "A's view key is shown only after acknowledging it can't be taken back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the view page needs no wallet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the accountant sees A's hidden balance: 1.7654322 XLM",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the accountant sees the private send's amount in A's history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the accountant's view adds up exactly to the balance",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "a view key with one character changed is refused",
+      "ok": true,
+      "detail": "This view key is cut off or changed. Ask for it again."
+    },
+    {
+      "check": "a well-formed key with a different secret is refused by the on-chain check",
+      "ok": true,
+      "detail": "This is not GBDG…CHBY's view key: it doesn't match the viewing key the account registered on chain."
+    },
+    {
+      "check": "A's view key relabelled as B's is refused by the on-chain check",
+      "ok": true,
+      "detail": "This is not GCUG…PNC6's view key: it doesn't match the viewing key the account registered on chain."
+    }
+  ]
+}

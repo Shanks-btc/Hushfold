@@ -1,0 +1,63 @@
+{
+  "ranAt": "2026-12-26T16:32:57.780Z",
+  "asset": "XLM",
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "check": "GDER3L…: the view key alone rebuilds the balance and it passes the on-chain check",
+      "ok": true,
+      "detail": "16.7845679 XLM"
+    },
+    {
+      "check": "GDER3L…: the view key reads the amount of every transfer it sent",
+      "ok": true,
+      "detail": "1 of 1"
+    },
+    {
+      "check": "GDER3L…: the view key matches the public viewing key on chain; a different key doesn't",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "GDER3L…: spending with the view key alone is refused: no transfer proof can be made",
+      "ok": true,
+      "detail": "Cannot satisfy constraint"
+    },
+    {
+      "check": "GC3QZE…: the view key alone rebuilds the balance and it passes the on-chain check",
+      "ok": true,
+      "detail": "4.2104321 XLM"
+    },
+    {
+      "check": "GC3QZE…: the view key matches the public viewing key on chain; a different key doesn't",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "GAXZPP…: the view key alone rebuilds the balance and it passes the on-chain check",
+      "ok": true,
+      "detail": "53.8208017 XLM"
+    },
+    {
+      "check": "GAXZPP…: the view key reads the amount of every transfer it sent",
+      "ok": true,
+      "detail": "53 of 53"
+    },
+    {
+      "check": "GAXZPP…: the view key matches the public viewing key on chain; a different key doesn't",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "GDMHHQ…: the view key alone rebuilds the balance and it passes the on-chain check",
+      "ok": true,
+      "detail": "53.00732 XLM"
+    },
+    {
+      "check": "GDMHHQ…: the view key matches the public viewing key on chain; a different key doesn't",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

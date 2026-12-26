@@ -18,7 +18,7 @@ const SECTIONS = [
   { id: "sealed", label: "How a balance is sealed" },
   { id: "inbox", label: "Getting paid into it" },
   { id: "invoices", label: "Invoices that name no one" },
-  { id: "proving", label: "Receipts and auditors" },
+  { id: "proving", label: "Receipts, view keys, auditors" },
   { id: "fees", label: "Fees: Hushfold pays them" },
   { id: "end-to-end", label: "A payment, end to end" },
   { id: "using", label: "Using the wallet" },
@@ -135,7 +135,7 @@ export default function DocsPage() {
                   ["Hold", "Keep USDC, EURC and XLM in sealed balances. Hide what you already hold in one click.", "Encrypted commitments, never your balance"],
                   ["Receive", "Get paid to your address, from another chain, before you have signed up, or by an invoice that does not name you.", "The payment going in; nothing after it"],
                   ["Send", "Send privately, pay an invoice, withdraw. Hushfold pays the network fee.", "Who sent to whom, never the amount"],
-                  ["Prove", "Give one person a receipt for one payment. Your accountant reads your books with your own auditor key.", "Nothing more"],
+                  ["Prove", "Give one person a receipt for one payment, or give your accountant a view key that reads your balance and payments but can never spend.", "Nothing more"],
                 ].map(([a, b, c]) => (
                   <tr key={a}>
                     <td className="py-3 pr-4 align-top font-medium text-white">{a}</td>
@@ -213,13 +213,30 @@ export default function DocsPage() {
           </p>
         </Section>
 
-        <Section id="proving" title="Receipts and auditors">
+        <Section id="proving" title="Receipts, view keys, auditors">
           <p>
             <span className="text-white">A receipt for one payment.</span> Someone who wants proof (a client, a tax office) creates a request code in
             Hushfold and sends it to you. You pick the payment and answer with a receipt. They check it in their browser with no account: it proves
             that one payment&apos;s amount to them alone, and nothing about your balance or your other payments. The check runs five stages: the
             verifying key, the payment&apos;s event on chain, the account, the proof itself, and decryption. A receipt with one character changed is
             refused, and a receipt made for someone else does not verify.
+          </p>
+          <p>
+            <span className="text-white">A view key for your accountant.</span> Each account has a viewing key per asset, separate from the secret
+            that spends. Prove → Share a view key gives it as one code or link. Your accountant opens it on the View page with no wallet and sees your
+            balance, every payment with its amount, whether they add up, and a CSV statement. The page checks the key against the viewing key your
+            account registered on chain first, so a changed key, or your key used for another account, is refused. A view key can&apos;t make a proof,
+            so it can&apos;t spend. It can&apos;t be taken back either, and it keeps reading new payments: share it like you&apos;d share your books.
+          </p>
+          <p>
+            <span className="text-white">Your history, complete.</span> A Stellar RPC node keeps about a week of events, and a sealed balance is
+            rebuilt from every event since you registered. Hushfold keeps an archive of its tokens&apos; events, so your balance and history still
+            open after a week. The archive is not trusted: a balance rebuilt from it must match the encrypted balance on chain, and the history must
+            add up to the balance, or the wallet says so.
+          </p>
+          <p>
+            <span className="text-white">Proofs you can see.</span> Each proof your browser makes is checked there before it is sent, and a proof
+            receipt shows what it proved, how long it took and its size.
           </p>
           <p>
             <span className="text-white">Your auditor, your key.</span> Every account registers with an auditor. A business can register its own
@@ -288,6 +305,7 @@ export default function DocsPage() {
                 <li>The amount of an invoice paid from a sealed balance, and which invoice it was</li>
                 <li>The business behind an invoice, in the payer&apos;s transaction</li>
                 <li>Everything a receipt does not show</li>
+                <li>Everything, to anyone without your view key</li>
               </ul>
             </div>
             <div>
@@ -393,7 +411,7 @@ export default function DocsPage() {
               "Does Hushfold hold my money?",
               "No. Your balance lives in the confidential token contract on Stellar, and only your keys, derived in your browser, can move it. The one exception is an invoice payment, which sits in the pool account until the invoice service pays it out, usually within seconds.",
             ],
-            ["Who can read my balance?", "You, and the auditor you registered with. Nobody else: not other users, not the public."],
+            ["Who can read my balance?", "You, and anyone you give your view key to. Your auditor reads your payments. Nobody else: not other users, not the public."],
             ["Do I need XLM?", "Not for Hushfold actions: Hushfold pays the network fee, up to 40 transactions a day per account."],
             [
               "What if the invoice service is down?",

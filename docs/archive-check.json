@@ -1,0 +1,58 @@
+{
+  "ranAt": "2026-12-26T16:33:07.915Z",
+  "archive": "https://hushfold.vercel.app/api/archive",
+  "passed": 10,
+  "failed": 0,
+  "results": [
+    {
+      "check": "XLM: 380 archived events decode identically to the RPC's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "USDC: 25 archived events decode identically to the RPC's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "GDER3L: with only 3 h of RPC history, the archive rebuilds the balance and it matches the chain",
+      "ok": true,
+      "detail": "167845679"
+    },
+    {
+      "check": "GDER3L: without the archive, the same wallet fails the on-chain check",
+      "ok": true,
+      "detail": "StateDivergedError"
+    },
+    {
+      "check": "GC3QZE: with only 3 h of RPC history, the archive rebuilds the balance and it matches the chain",
+      "ok": true,
+      "detail": "22154321"
+    },
+    {
+      "check": "GC3QZE: without the archive, the same wallet fails the on-chain check",
+      "ok": true,
+      "detail": "StateDivergedError"
+    },
+    {
+      "check": "GAXZPP: with only 3 h of RPC history, the archive rebuilds the balance and it matches the chain",
+      "ok": true,
+      "detail": "538208017"
+    },
+    {
+      "check": "GAXZPP: without the archive, the same wallet fails the on-chain check",
+      "ok": true,
+      "detail": "StateDivergedError"
+    },
+    {
+      "check": "GDMHHQ: with only 3 h of RPC history, the archive rebuilds the balance and it matches the chain",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "check": "GDMHHQ: without the archive, the same wallet fails the on-chain check",
+      "ok": true,
+      "detail": "StateDivergedError"
+    }
+  ]
+}
