@@ -15,7 +15,7 @@ lets you decide who sees what. It works in four steps, plus a private pool:
 | **1. Hold** | Keep USDC, EURC and XLM in sealed balances. Hide what you already hold in one click. Your full history, decrypted in your browser, adds up to your balance, and downloads as a statement | Encrypted commitments, never your balance |
 | **2. Receive** | Get paid to your address, from another chain (Circle CCTP), before you have signed up, or by an invoice that does not name you | The payment going in; nothing after it |
 | **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made and checked in your browser, with a receipt showing each one, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
-| **4. Prove** | Show one payment to one person with a receipt. Give your accountant a **view key**: it reads your balance and every payment, and can never spend | Nothing more |
+| **4. Prove** | Show one payment to one person with a receipt. Give someone you choose a **view key**: it reads your balance and every payment, and can never spend | Nothing more |
 | **+ Pool** | Move XLM or USDC into Hushfold's **private pool** and pay anyone by their Stellar address. Groth16 zero-knowledge proofs, made in your browser and verified on chain; Hushfold's relay sends the payment | Only that Hushfold's relay sent a pool transaction: not you, not them, not the amount |
 
 **Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Demo:** [2-minute video](https://www.youtube.com/watch?v=ZJg7Tup8cKA) · **Docs:** [hushfold.vercel.app/docs](https://hushfold.vercel.app/docs) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
@@ -203,7 +203,7 @@ answer with a receipt that proves one payment's amount to them alone. They
 check it without an account (`/prove`); your balance and other payments stay
 sealed. A receipt with one character changed is refused.
 
-**A view key for your accountant.** The Confidential Tokens protocol gives
+**A view key, for the people you choose.** The Confidential Tokens protocol gives
 every account a viewing key per token, separate from its spending secret.
 *Share a view key* (Prove page) hands it over as one code or link for one
 account and one asset. Whoever opens it on `/view`, with no wallet, sees the
@@ -221,7 +221,7 @@ verification key before it is sent, and a proof receipt shows what it proved,
 how long it took and its size (about 3 s and 14.3 KB for a private send on a
 laptop). A proof that fails the local check is never sent.
 
-| A proof receipt after a private send | Sharing a view key | An accountant opens it, no wallet |
+| A proof receipt after a private send | Sharing a view key | Someone opens it, no wallet |
 |---|---|---|
 | ![Proof made in your browser: 2.3 s, 14.3 KB, checked here](docs/screenshots/check-1-send-proof.png) | ![Your XLM view key, shown after confirming](docs/screenshots/check-3-share-view-key.png) | ![View key checked: balance 1.7654322 XLM, payments add up](docs/screenshots/check-4-view-key-opened.png) |
 

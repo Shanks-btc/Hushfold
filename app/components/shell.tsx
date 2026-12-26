@@ -186,7 +186,7 @@ function HelpMenu() {
           ["/prove", "Check a receipt someone sent you"],
           ["/view", "Open a view key someone gave you"],
           ["/device", "Open this wallet on another device"],
-          ["/prove#view-key", "Share a view key with your accountant"],
+          ["/prove#view-key", "Share a view key"],
           ["https://github.com/Shanks-btc/Hushfold#judges-start-here", "Judges start here"],
         ].map(([href, label]) => (
           <a key={href} href={href} className="block rounded-xl px-3 py-2 text-fog hover:bg-white/5 hover:text-white">

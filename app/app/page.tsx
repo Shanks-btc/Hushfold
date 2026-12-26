@@ -55,7 +55,7 @@ export default function Landing() {
             The confidential wallet for Stellar.
           </h1>
           <p className="mt-7 max-w-xl text-lg text-fog">
-            Hushfold hides your balances and payment amounts from everyone except you and your accountant.
+            Hushfold hides your balances and payment amounts from everyone but you and the people you choose, and its private pool hides who you pay.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/app" className="press rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">
@@ -65,12 +65,13 @@ export default function Landing() {
               Judges start here
             </a>
           </div>
-          <ol className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          <ol className="mt-10 grid max-w-xl grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-5">
             {[
               ["Hold", "sealed balances", "#hold"],
               ["Receive", "straight into them", "#receive"],
               ["Send", "amount hidden", "#send"],
               ["Prove", "one payment", "#prove"],
+              ["Pool", "who, hidden", "#pool"],
             ].map(([verb, what, href], i) => (
               <li key={verb}>
                 <a href={href} className="group block border-t border-line pt-3 transition-colors duration-200 hover:border-signal">
@@ -280,9 +281,9 @@ export default function Landing() {
             </div>
           </div>
           <div className="lift rounded-3xl border border-line p-7">
-            <h3 className="text-xl font-light text-white">A view key for your accountant</h3>
+            <h3 className="text-xl font-light text-white">A view key, for the people you choose</h3>
             <p className="mt-2 text-fog">
-              Hand your accountant a view key. With no wallet, they see your balance and every payment, with a statement that adds up to it. The key
+              Hand someone a view key. With no wallet, they see your balance and every payment, with a statement that adds up to it. The key
               is checked against your account on chain before it opens, and it can never spend. A business can also register its own auditor key,
               so only its accountant reads its payments: Hushfold, other businesses and the public cannot.
             </p>

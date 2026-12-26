@@ -91,7 +91,7 @@ export default function DocsPage() {
           <p className="font-mono text-sm text-signal">Docs</p>
           <h1 className="mt-4 text-4xl font-light leading-[1.05] tracking-tight text-white sm:text-6xl">Your balance is your business.</h1>
           <p className="mt-6 text-xl leading-8 text-fog">
-            Hushfold is a confidential wallet for Stellar: it hides your balances and payment amounts from everyone except you and your accountant.
+            Hushfold is a privacy-focused confidential wallet for Stellar: it hides your balances and payment amounts from everyone but you and the people you choose, and its private pool hides who you pay.
             Your money stays sealed, and you choose who sees one payment.
           </p>
           <nav aria-label="Contents" className="mt-8 flex flex-wrap gap-x-4 gap-y-2 text-sm lg:hidden">
@@ -136,7 +136,7 @@ export default function DocsPage() {
                   ["Hold", "Keep USDC, EURC and XLM in sealed balances. Hide what you already hold in one click.", "Encrypted commitments, never your balance"],
                   ["Receive", "Get paid to your address, from another chain, before you have signed up, or by an invoice that does not name you.", "The payment going in; nothing after it"],
                   ["Send", "Send privately, pay an invoice, withdraw. Hushfold pays the network fee.", "Who sent to whom, never the amount"],
-                  ["Prove", "Give one person a receipt for one payment, or give your accountant a view key that reads your balance and payments but can never spend.", "Nothing more"],
+                  ["Prove", "Give one person a receipt for one payment, or give someone you choose a view key that reads your balance and payments but can never spend.", "Nothing more"],
                 ].map(([a, b, c]) => (
                   <tr key={a}>
                     <td className="py-3 pr-4 align-top font-medium text-white">{a}</td>
@@ -223,8 +223,8 @@ export default function DocsPage() {
             refused, and a receipt made for someone else does not verify.
           </p>
           <p>
-            <span className="text-white">A view key for your accountant.</span> Each account has a viewing key per asset, separate from the secret
-            that spends. Prove → Share a view key gives it as one code or link. Your accountant opens it on the View page with no wallet and sees your
+            <span className="text-white">A view key, for the people you choose.</span> Each account has a viewing key per asset, separate from the secret
+            that spends. Prove → Share a view key gives it as one code or link. Whoever you give it to opens it on the View page with no wallet and sees your
             balance, every payment with its amount, whether they add up, and a CSV statement. The page checks the key against the viewing key your
             account registered on chain first, so a changed key, or your key used for another account, is refused. A view key can&apos;t make a proof,
             so it can&apos;t spend. It can&apos;t be taken back either, and it keeps reading new payments: share it like you&apos;d share your books.
