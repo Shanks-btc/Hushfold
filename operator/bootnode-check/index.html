@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><title>spp test</title>
+<script src="/stellar-sdk.min.js"></script>
+<pre id="log"></pre>
+<script type="module">
+import init, { Storage, Client } from "/spp/js/index.js";
+const S = window.StellarSdk;
+const log = (...a) => { const s = a.map(String).join(" "); document.getElementById("log").textContent += s + "\n"; console.log("[spp]", s); };
+window.__log = log;
+const PASS = "Test SDF Network ; September 2015";
+const b64 = (u8) => btoa(String.fromCharCode(...u8));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function sha256(u8) { return new Uint8Array(await crypto.subtle.digest("SHA-256", u8)); }
+function signerFor(kp) {
+  return {
+    getPublicKey: async () => kp.publicKey(),
+    signMessage: async (msg) => {
+      const pre = new TextEncoder().encode("Stellar Signed Message:\n" + msg);
+      return { signedMessage: b64(new Uint8Array(kp.sign(S.Buffer ? S.Buffer.from(await sha256(pre)) : await sha256(pre)))), signerAddress: kp.publicKey() };
+    },
+    signTransaction: async (xdr, opts) => {
+      const tx = S.TransactionBuilder.fromXDR(xdr, opts?.networkPassphrase ?? PASS);
+      tx.sign(kp);
+      return { signedTxXdr: tx.toXDR(), signerAddress: kp.publicKey() };
+    },
+    signAuthEntry: async (pre) => {
+      const h = await sha256(unb64(pre));
+      return { signedAuthEntry: b64(new Uint8Array(kp.sign(S.Buffer ? S.Buffer.from(h) : h))), signerAddress: kp.publicKey() };
+    },
+  };
+}
+window.sppOpen = async (secret, relaySecret, opts = {}) => {
+  await init();
+  const kp = S.Keypair.fromSecret(secret);
+  const contractConfig = await (await fetch("/deployments.json")).json();
+  if (opts.rpcUrl) contractConfig.rpcUrl = opts.rpcUrl;
+  const circuitLock = await (await fetch("/spp/dist/circuits/circuits.json")).json();
+  const keyName = "dbkey:" + kp.publicKey();
+  let raw = localStorage.getItem(keyName);
+  const fresh = !raw;
+  if (!raw) { raw = b64(crypto.getRandomValues(new Uint8Array(32))); localStorage.setItem(keyName, raw); }
+  const keyProvider = () => unb64(raw);
+  const storage = await Storage.open({ keyProvider, createNew: fresh });
+  const t0 = performance.now();
+  const client = await Client.new({ rpcUrl: contractConfig.rpcUrl, storage, contractConfig, circuitsBaseUrl: new URL("/spp/dist/circuits/", location.href).href, circuitLock, ...(opts.bootnodeUrl ? { bootnodeUrl: opts.bootnodeUrl } : {}) });
+  log("client ready", client.proverInfo ? JSON.stringify(client.proverInfo()) : "");
+  await client.sync();
+  log("synced in", ((performance.now() - t0) / 1000).toFixed(1), "s");
+  let account;
+  if (relaySecret) {
+    const r = S.Keypair.fromSecret(relaySecret);
+    const own = signerFor(kp), rel = signerFor(r);
+    // Messages (privacy keys) are signed by the user; transactions and auth by the relay account.
+    const mixed = { getPublicKey: own.getPublicKey, signMessage: own.signMessage, signTransaction: rel.signTransaction, signAuthEntry: rel.signAuthEntry };
+    account = await client.account({ networkPassphrase: PASS, userAddress: kp.publicKey(), signerAddress: r.publicKey() }, mixed);
+  } else account = await client.account({ networkPassphrase: PASS }, signerFor(kp));
+  await account.derivePrivacyKeys();
+  window.__client = client; window.__account = account;
+  return kp.publicKey();
+};
+window.sppAs = async (secret, relaySecret) => {
+  const kp = S.Keypair.fromSecret(secret); const r = relaySecret && S.Keypair.fromSecret(relaySecret);
+  const own = signerFor(kp);
+  const signer = r ? { getPublicKey: own.getPublicKey, signMessage: own.signMessage, signTransaction: signerFor(r).signTransaction, signAuthEntry: signerFor(r).signAuthEntry } : own;
+  window.__account = await window.__client.account(r ? { networkPassphrase: PASS, userAddress: kp.publicKey(), signerAddress: r.publicKey() } : { networkPassphrase: PASS }, signer);
+  await window.__account.derivePrivacyKeys();
+  return true;
+};
+window.sppPool = async (id) => { window.__pool = await window.__account.pool({ poolContract: id }); return true; };
+const res = (r) => { try { return JSON.parse(JSON.stringify(r, (k, v) => typeof v === "bigint" ? v.toString() : v)); } catch { return String(r); } };
+window.sppDo = async (what, ...args) => {
+  const t0 = performance.now();
+  let r;
+  if (what === "register") r = await window.__account.registerPublicKeys();
+  else if (what === "registered") r = await window.__account.isRegistered();
+  else if (what === "deposit") r = await window.__pool.deposit(BigInt(args[0]));
+  else if (what === "transfer") r = await window.__pool.transfer(args[0], BigInt(args[1]));
+  else if (what === "withdraw") r = await window.__pool.withdraw(BigInt(args[0]), args[1] ?? null);
+  else if (what === "sync") r = await window.__client.sync();
+  else if (what === "balance") r = { balance: (await window.__pool.balance()).toString(), pending: (await window.__pool.pendingBalance()).toString() };
+  else if (what === "notes") r = await window.__pool.notes();
+  const out = { what, secs: ((performance.now() - t0) / 1000).toFixed(1), result: res(r) };
+  log(JSON.stringify(out).slice(0, 600));
+  return out;
+};
+log("loaded");
+</script>

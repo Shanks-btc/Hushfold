@@ -69,7 +69,7 @@ async function horizonTx(hash: string): Promise<{ successful: boolean; bytes: Bu
 }
 
 console.log("\n2. Recorded confidential payments: present, successful, amount nowhere in them\n");
-for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-") && !x.startsWith("sponsor-"))) {
+for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-") && !x.startsWith("sponsor-") && !x.startsWith("pool-"))) {
   const { summary, runs } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as {
     summary: { asset: string; payments: number };
     runs: { tx: string; amount: string }[];
@@ -137,6 +137,36 @@ for (const f of files.filter((x) => x.startsWith("proof-"))) {
     ok(!!h && h.successful && s.ok && (s.amountInTx ?? []).length === 0, `${f}: ${s.step}: tx ${s.tx.slice(0, 12)}… ${h ? (h.successful ? "succeeded" : "failed") : "not found"}`);
   }
   ok(d.assets.some((a) => a.inbox === inbox), `${f}: ran against inbox ${inbox.slice(0, 8)}…, which is in deployments/${d.network}.json`);
+}
+
+// ------------------------------------------------------- 4b. private pool ---
+console.log("\n5. Private pools: deployed, and recorded private sends show neither address nor the amount\n");
+{
+  const pools = JSON.parse(fs.readFileSync(path.join(root, "deployments", "pools-testnet.json"), "utf8")) as { pools: { poolContractId: string; asset: { kind: string; code?: string } }[]; verifiers: Record<string, string> };
+  for (const p of pools.pools) {
+    const wasm = await server.getContractWasmByContractId(p.poolContractId).catch(() => null);
+    ok(!!wasm, `pool ${p.asset.kind === "native" ? "XLM" : p.asset.code} ${p.poolContractId.slice(0, 8)}… is deployed`);
+  }
+  for (const [k, v] of Object.entries(pools.verifiers)) {
+    const wasm = await server.getContractWasmByContractId(v).catch(() => null);
+    ok(!!wasm, `Groth16 verifier ${k} ${v.slice(0, 8)}… is deployed`);
+  }
+  const { StrKey } = await import("@stellar/stellar-sdk");
+  for (const f of files.filter((x) => x.startsWith("pool-"))) {
+    const { runs, sender, recipient } = JSON.parse(fs.readFileSync(path.join(resultsDir, f), "utf8")) as { sender: string; recipient: string; runs: { tx: string; amount: string }[] };
+    let bad = 0;
+    let missing = 0;
+    for (const r of runs) {
+      const t = await fetch(`${d.horizonUrl}/transactions/${r.tx}`);
+      if (!t.ok) { missing++; continue; }
+      const j = (await t.json()) as { successful: boolean; source_account: string; envelope_xdr: string; result_xdr: string };
+      const bytes = Buffer.concat([Buffer.from(j.envelope_xdr, "base64"), Buffer.from(j.result_xdr, "base64")]);
+      const be = Buffer.alloc(8); be.writeBigUInt64BE(BigInt(r.amount));
+      const le = Buffer.alloc(8); le.writeBigUInt64LE(BigInt(r.amount));
+      if (!j.successful || j.source_account === sender || bytes.includes(Buffer.from(StrKey.decodeEd25519PublicKey(sender))) || bytes.includes(Buffer.from(StrKey.decodeEd25519PublicKey(recipient))) || bytes.includes(be) || bytes.includes(le)) bad++;
+    }
+    ok(bad === 0 && missing === 0, `${f}: ${runs.length} relayed private sends re-read from Horizon: ${missing} missing; sender, recipient or amount found in ${bad}`);
+  }
 }
 
 // ------------------------------------------------------------- 4. live ---

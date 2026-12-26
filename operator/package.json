@@ -18,7 +18,10 @@
     "viewkey": "tsx src/viewkey-test.ts",
     "archive:check": "tsx src/archive-test.ts",
     "browser": "tsx src/browser-check.ts",
-    "attack:viewkey": "tsx src/viewkey-attack.ts"
+    "attack:viewkey": "tsx src/viewkey-attack.ts",
+    "attack:pool": "tsx src/pool-attack.ts",
+    "pool": "tsx src/pool-check.ts",
+    "pool:bench": "tsx src/pool-bench.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^14.2.0",

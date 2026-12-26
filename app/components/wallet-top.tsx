@@ -2,8 +2,8 @@
 
 /**
  * The top of the wallet, on every app screen once an account is connected:
- * which asset, the sealed balance, and the four things you do with it
- * (Hide, Receive, Send, Prove), the same four steps as the landing page.
+ * which asset, the sealed balance, and what you do with it: Hide, Receive,
+ * Send, Prove (the landing page's four steps), and the private pool.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,6 +28,11 @@ const ACTIONS: { href: string; label: string; icon: ReactNode }[] = [
     href: "/prove",
     label: "Prove",
     icon: <path d="M9 12l2 2 4-4M7 4h10a1 1 0 0 1 1 1v14l-3-2-3 2-3-2-3 2V5a1 1 0 0 1 1-1Z" />,
+  },
+  {
+    href: "/pool",
+    label: "Pool",
+    icon: <path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0" />,
   },
 ];
 
@@ -103,7 +108,7 @@ export function WalletTop() {
         </p>
       )}
 
-      <nav className="mt-8 grid grid-cols-4 gap-2" aria-label="Wallet actions">
+      <nav className="mt-8 grid grid-cols-5 gap-1.5" aria-label="Wallet actions">
         {ACTIONS.map((a) => {
           const on = path === a.href;
           return (

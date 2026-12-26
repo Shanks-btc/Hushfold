@@ -1,0 +1,11 @@
+{
+  "ranAt": "2026-12-26T17:46:08.817Z",
+  "rpcKeepsLedgers": 60,
+  "deposit": {
+    "tx": "ff80c51dbeddc50ce3834a428e0dcd0c19241511a9d39a2507dbc9b3ba8830ca",
+    "ledger": 6456634
+  },
+  "withBootnode": "30000000",
+  "withoutBootnode": "ERROR page.evaluate: Error: event history is unavailable: main RPC is missing event history and no fallback bootnode is configured",
+  "passed": true
+}

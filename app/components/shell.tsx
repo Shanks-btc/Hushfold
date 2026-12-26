@@ -117,6 +117,7 @@ function AppShell({ children, path }: { path: string; children: ReactNode }) {
               Connect Freighter
             </Button>
           </div>
+          <ImportTestAccount />
           <a href="/docs" className="link-u mt-5 inline-block text-sm text-mist hover:text-white">
             Read the docs
           </a>
@@ -128,6 +129,42 @@ function AppShell({ children, path }: { path: string; children: ReactNode }) {
         {!readOnly && <ProofReceipt />}
       </div>
       <main className="mt-4 space-y-4">{children}</main>
+    </div>
+  );
+}
+
+/** Opens a test account made on another device, from its secret key. */
+function ImportTestAccount() {
+  const { connect, busy } = useWallet();
+  const [open, setOpen] = useState(false);
+  const [secret, setSecret] = useState("");
+  const [err, setErr] = useState("");
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="link-u mt-4 block w-full text-sm text-fog hover:text-white">
+        Opened Hushfold on another device? Use that test account here
+      </button>
+    );
+  return (
+    <div className="mt-4 space-y-2 text-left">
+      <label className="block text-sm text-fog" htmlFor="import-secret">The test account&apos;s secret key, from &quot;Open on another device&quot; there</label>
+      <input id="import-secret" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="S…" spellCheck={false} className="w-full rounded-md border border-line bg-night px-3 py-2 font-mono text-xs text-white outline-none focus:border-signal" />
+      {err && <p className="text-xs text-[#e8a53f]">{err}</p>}
+      <Button
+        disabled={busy || !secret.trim()}
+        onClick={async () => {
+          setErr("");
+          try {
+            const { importTestAccount } = await import("@/lib/signers");
+            importTestAccount(secret);
+            await connect("test");
+          } catch (e) {
+            setErr(e instanceof Error ? e.message : String(e));
+          }
+        }}
+      >
+        Open this test account
+      </Button>
     </div>
   );
 }
@@ -147,6 +184,7 @@ function HelpMenu() {
           ["/auditor", "For businesses: your auditor key"],
           ["/prove", "Check a receipt someone sent you"],
           ["/view", "Open a view key someone gave you"],
+          ["/device", "Open this wallet on another device"],
           ["/prove#view-key", "Share a view key with your accountant"],
           ["https://github.com/Shanks-btc/Hushfold#judges-start-here", "Judges start here"],
         ].map(([href, label]) => (

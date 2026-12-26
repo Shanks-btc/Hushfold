@@ -40,7 +40,7 @@ import { readdirSync, writeFileSync } from "node:fs";
 const results = resolve(app, "..", "bench", "results");
 const files = existsSync(results) ? readdirSync(results).filter((f) => f.endsWith(".json")).sort() : [];
 let bench = null;
-for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-") && !x.startsWith("sponsor-"))) {
+for (const f of files.filter((x) => !x.startsWith("attacks-") && !x.startsWith("proof-") && !x.startsWith("market-") && !x.startsWith("sponsor-") && !x.startsWith("pool-"))) {
   const r = JSON.parse(readFileSync(join(results, f), "utf8"));
   if (!bench || r.summary.payments > bench.summary.payments) bench = { file: f, summary: r.summary, sample: r.runs.slice(0, 3).map((x) => x.tx) };
 }
@@ -60,3 +60,23 @@ const market = marketFile ? { file: marketFile.f, ...marketFile.summary } : null
 const proof = proofFile ? { file: proofFile, ...JSON.parse(readFileSync(join(results, proofFile), "utf8")) } : null;
 writeFileSync(join(app, "lib", "measured.json"), JSON.stringify({ bench, attacks: [...attacks.values()], proof, market }, null, 1));
 console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${bench.file}` : "no benchmark"}, ${attacks.size} attacks, market ${market ? market.usdcPayments + " payments" : "none"}, proof ${proof ? `${proof.steps.filter((x) => x.ok).length}/${proof.steps.length} from ${proofFile}` : "none"}`);
+
+// 4. Stellar Private Payments (the private pools): its browser SDK starts its
+//    prover and storage workers relative to import.meta.url, so it is served
+//    intact from public/vendor/spp rather than bundled. Only the circuits the
+//    deployed pools use are copied (blocklist transactions and key
+//    registration), with the circuits' LGPL notice and source bundle.
+{
+  const spp = realpathSync(join(app, "node_modules", "stellar-private-payments"));
+  const out = join(app, "public", "vendor", "spp");
+  await mkdir(join(out, "dist", "circuits"), { recursive: true });
+  await cp(join(spp, "js"), join(out, "js"), { recursive: true });
+  for (const f of ["stellar_private_payments_web.js", "stellar_private_payments_web_bg.wasm", "prover-threads.js", "LICENSE.txt"]) await copyFile(join(spp, "dist", f), join(out, "dist", f));
+  await cp(join(spp, "dist", "workers"), join(out, "dist", "workers"), { recursive: true });
+  await cp(join(spp, "dist", "licenses"), join(out, "dist", "licenses"), { recursive: true });
+  const used = ["policy_tx_2_2_B", "keyOwnership"];
+  for (const stem of used) for (const ext of [".graph.bin", ".r1cs", "_proving_key.bin"]) await copyFile(join(spp, "dist", "circuits", stem + ext), join(out, "dist", "circuits", stem + ext));
+  for (const f of ["circuits.json", "NOTICE.txt", "source-bundle.tar.gz"]) await copyFile(join(spp, "dist", "circuits", f), join(out, "dist", "circuits", f));
+  await copyFile(resolve(app, "..", "deployments", `pools-${network}.json`), join(app, "lib", "pool-deployment.json"));
+  console.log(`vendored stellar-private-payments ${JSON.parse(readFileSync(join(spp, "package.json"), "utf8")).version} (circuits: ${used.join(", ")})`);
+}

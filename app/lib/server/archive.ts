@@ -10,6 +10,7 @@
  * an archive that dropped, changed or invented an event makes that check fail.
  */
 import { ASSETS, DEPLOYMENT as D } from "@/lib/config";
+import POOLS from "@/lib/pool-deployment.json";
 import { getStore } from "./store";
 
 export interface RawEvent {
@@ -43,7 +44,15 @@ async function rpc<T>(method: string, params: unknown): Promise<T> {
 }
 const cursorLedger = (c: string) => Number(BigInt(c.split("-")[0]!) >> 32n);
 
-export const tokenContracts = () => ASSETS.map((a) => ({ code: a.code, contract: a.ctoken, from: a.syncFromLedger }));
+const poolFrom = Math.min(...POOLS.pools.map((p) => p.deploymentLedger)) - 10;
+/** Every contract whose events wallets rebuild state from: the confidential tokens, and the private pools with their trees and key registry. */
+export const tokenContracts = () => [
+  ...ASSETS.map((a) => ({ code: a.code, contract: a.ctoken, from: a.syncFromLedger })),
+  ...POOLS.pools.map((p) => ({ code: `pool-${p.asset.kind === "native" ? "XLM" : (p.asset as { code: string }).code}`, contract: p.poolContractId, from: p.deploymentLedger - 2 })),
+  { code: "pool-allowlist", contract: POOLS.asp_membership, from: poolFrom },
+  { code: "pool-blocklist", contract: POOLS.asp_non_membership, from: poolFrom },
+  { code: "pool-registry", contract: POOLS.public_key_registry, from: poolFrom },
+];
 
 async function meta(contract: string): Promise<Meta> {
   const s = await getStore().get(key(contract, "meta"));
@@ -97,7 +106,7 @@ export async function syncAll() {
 /** Raw events of one contract between two ledgers (inclusive). Tops the archive up first if it is stale. */
 export async function readArchive(contract: string, from: number, to: number): Promise<{ events: RawEvent[]; through: number; count: number }> {
   const t = tokenContracts().find((x) => x.contract === contract);
-  if (!t) throw new Error("not a Hushfold confidential token");
+  if (!t) throw new Error("not a contract Hushfold archives");
   let m = await meta(contract);
   if (Date.now() - m.updatedAt > 10 * 60_000 || m.through < to) m = await syncContract(contract, t.from).catch(() => m);
   const store = getStore();
@@ -109,4 +118,9 @@ export async function readArchive(contract: string, from: number, to: number): P
     for (const ev of page) if (ev.ledger >= from && ev.ledger <= to) events.push(ev);
   }
   return { events, through: m.through, count: m.count };
+}
+
+/** Archive state of one contract (without topping it up). */
+export async function archiveMeta(contract: string) {
+  return meta(contract);
 }

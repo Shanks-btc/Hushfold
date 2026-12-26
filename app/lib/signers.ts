@@ -94,6 +94,24 @@ export async function testAccount(log: (m: string) => void): Promise<AppSigner> 
   return signer;
 }
 
+/** Uses a test account made on another device: its secret key, pasted. */
+export function importTestAccount(secret: string): AppSigner {
+  if (DEPLOYMENT.networkPassphrase !== Networks.TESTNET) throw new Error("Test accounts are testnet only");
+  let kp: Keypair;
+  try {
+    kp = Keypair.fromSecret(secret.trim());
+  } catch {
+    throw new Error("That is not a Stellar secret key (it starts with S and has 56 characters)");
+  }
+  localStorage.setItem(TEST_KEY, kp.secret());
+  return localSigner(kp);
+}
+
+/** This browser's test account secret, to open the same wallet on another device. */
+export function testAccountSecret(): string | null {
+  return typeof window === "undefined" ? null : localStorage.getItem(TEST_KEY);
+}
+
 export function forgetTestAccount(): void {
   localStorage.removeItem(TEST_KEY);
 }
