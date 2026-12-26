@@ -117,7 +117,7 @@ export default function Landing() {
           <div>
             <p className="text-fog">
               A freelancer paid in USDC shows every client what the others pay. A business shows suppliers, customers and competitors its revenue
-              and its bills. And hiding everything is not the answer either: an accountant, a tax office or a client asking for proof must still
+              and its bills. And hiding everything is not the answer either: an auditor, a tax office or a client asking for proof must still
               be able to check what they are owed.
             </p>
             <div className="mt-10 space-y-6">
@@ -285,7 +285,7 @@ export default function Landing() {
             <p className="mt-2 text-fog">
               Hand someone a view key. With no wallet, they see your balance and every payment, with a statement that adds up to it. The key
               is checked against your account on chain before it opens, and it can never spend. A business can also register its own auditor key,
-              so only its accountant reads its payments: Hushfold, other businesses and the public cannot.
+              so only the holder of that key reads its payments: Hushfold, other businesses and the public cannot.
             </p>
             {bench && (
               <dl className="mt-6">

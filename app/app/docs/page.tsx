@@ -115,7 +115,7 @@ export default function DocsPage() {
             went to accounts paid by several different payers, every one of whom can read the others&apos; payments.
           </p>
           <p>
-            Hiding everything is not the answer either. An accountant, a tax office or a client asking for proof must still be able to check what
+            Hiding everything is not the answer either. An auditor, a tax office or a client asking for proof must still be able to check what
             they are owed. Hushfold keeps amounts sealed by default and lets you show one payment, to one person, when you choose.
           </p>
         </Section>
@@ -241,7 +241,7 @@ export default function DocsPage() {
           </p>
           <p>
             <span className="text-white">Your auditor, your key.</span> Every account registers with an auditor. A business can register its own
-            auditor key (in the wallet&apos;s ? menu, &quot;For businesses&quot;) and pick it when it registers. Its accountant then reads its books with
+            auditor key (in the wallet&apos;s ? menu, &quot;For businesses&quot;) and pick it when it registers. Only the holder of that key then reads its books with
             that key; Hushfold, other businesses and the public cannot.
           </p>
         </Section>
@@ -285,7 +285,7 @@ export default function DocsPage() {
               ["Hide", "You move 5 XLM from your public balance into your sealed one. The deposit shows 5 XLM going in; your balance after it does not appear anywhere."],
               ["Receive", "A client pays your invoice from their own wallet. Their transaction names the pool, not you; the invoice service pays you by confidential transfer seconds later."],
               ["Send", "You pay a supplier 1 XLM privately. Your browser builds the proof; the chain sees that you paid the supplier, never how much."],
-              ["Prove", "Your accountant asks for proof of that payment. You send a receipt; they check it with no account and see 1 XLM for that payment, and nothing else."],
+              ["Prove", "A client asks for proof of that payment. You send a receipt; they check it with no account and see 1 XLM for that payment, and nothing else."],
             ]}
           />
         </Section>
@@ -342,7 +342,7 @@ export default function DocsPage() {
           </div>
           <p>
             Two things to know. The default auditor (id {DEPLOYMENT.defaultAuditorId}) is Hushfold&apos;s operator key: if you register with it,
-            Hushfold&apos;s operator can read your payments. A business registers its own key to keep its books to its accountant. And the invoice
+            Hushfold&apos;s operator can read your payments. A business registers its own key so only the holder of that key reads its books. And the invoice
             service knows which business each invoice is for, because it pays the business.
           </p>
         </Section>
