@@ -1,0 +1,55 @@
+{
+ "ranAt": "2026-12-26T17:59:21.551Z",
+ "network": "testnet",
+ "attacker": "GCOBNZ6YMCBF6P3EL6ZTM6465GBUSSUZOPQ7EBDWA3RCJD7ROCXKYAUU",
+ "results": [
+  {
+   "attack": "Spend the same pool notes twice: replay a private send",
+   "how": "resubmit a confirmed private send's proof and data from another account",
+   "refused": true,
+   "evidence": "refused in simulation: Error(Contract, #9) AlreadySpentNullifier"
+  },
+  {
+   "attack": "Redirect a pool withdrawal to yourself",
+   "how": "take an unsent withdrawal's proof and swap the recipient for the attacker",
+   "refused": true,
+   "evidence": "refused in simulation: Error(Contract, #10) WrongExtHash"
+  },
+  {
+   "attack": "Withdraw more than the proof allows",
+   "how": "take an unsent withdrawal's proof and multiply its amount by ten",
+   "refused": true,
+   "evidence": "refused in simulation: Error(Contract, #10) WrongExtHash"
+  },
+  {
+   "attack": "Alter a Groth16 proof",
+   "how": "flip one bit of an unsent withdrawal's proof",
+   "refused": true,
+   "evidence": "refused in simulation: Error(Contract, #7) InvalidProof"
+  },
+  {
+   "attack": "Make the relay the sender of a deposit (paid from its own tokens)",
+   "how": "a real deposit's proof and data with the relay as source and sender",
+   "refused": true,
+   "evidence": "relay: a deposit pulls the sender's tokens: the relay doesn't make deposits"
+  },
+  {
+   "attack": "Get the relay to sign for another sender",
+   "how": "a pool transfer whose sender is the attacker, relay as source",
+   "refused": true,
+   "evidence": "relay: the relay must be the sender: deposits are made from your own account"
+  },
+  {
+   "attack": "Get the relay to sign a token transfer from itself",
+   "how": "XLM token transfer from the relay to the attacker, relay as source",
+   "refused": true,
+   "evidence": "relay: contract CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC is not a Hushfold private pool"
+  },
+  {
+   "attack": "Make the relay pay a huge fee",
+   "how": "a pool transfer asking for a 90 XLM fee",
+   "refused": true,
+   "evidence": "relay: fee 900000000 is over the relay's limit of 20000000 stroops"
+  }
+ ]
+}

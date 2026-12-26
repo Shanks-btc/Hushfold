@@ -15,6 +15,7 @@ const LANDING_NAV = [
   { href: "/#receive", label: "Receive" },
   { href: "/#send", label: "Send" },
   { href: "/#prove", label: "Prove" },
+  { href: "/#pool", label: "Pool" },
   { href: "/#checked", label: "Checked" },
   { href: "/docs", label: "Docs" },
 ];

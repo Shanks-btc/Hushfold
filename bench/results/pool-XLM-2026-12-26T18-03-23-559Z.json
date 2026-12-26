@@ -1,0 +1,219 @@
+{
+ "summary": {
+  "ranAt": "2026-12-26T18:03:23.559Z",
+  "site": "https://hushfold.vercel.app",
+  "asset": "XLM",
+  "payments": 20,
+  "relaySource": 20,
+  "senderFoundInTx": 0,
+  "recipientFoundInTx": 0,
+  "amountFoundInTx": 0,
+  "recipientBalanceMatches": true,
+  "medianSendSeconds": 10.2,
+  "medianFeeXlm": 0.0081
+ },
+ "sender": "GCQXMROPUFOZRGERH2H6DKEYZ4NNWQRND2EBZCODRK6EMXICWNLX76JU",
+ "recipient": "GDTKDOKEMOWMKTE54434U5LWQM5MMSUBMMRIYKAZNVYNQ4JHEFNABXS2",
+ "runs": [
+  {
+   "tx": "04d5ffa2078157e7c93f8687a7d83d0b62abf6f14f2d335e69edb24b3eed5fcb",
+   "amount": "15463527",
+   "seconds": 10.234,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80867,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "639eb00325c1e79f4001766e86e92cc9f398011c6957175a60778344aa5c9d23",
+   "amount": "18034512",
+   "seconds": 10.266,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80863,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "62da4bbb71bf39e6f821af1fac943906fe58145247d8122d7dd698de58365342",
+   "amount": "17267473",
+   "seconds": 10.24,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80858,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "4a7e33c5f30f6299e9ae037580c777fd07acc81e5a42a729855414a502e6272d",
+   "amount": "8122966",
+   "seconds": 8.702,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80866,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "d028ede05522b6a53d4a42264861676770eaf0d655507619577d71b4f8a0055c",
+   "amount": "13664815",
+   "seconds": 10.205,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80854,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "67b50f4e48aa6b849ce781405d371aa90e002fa22d70f76e1f68af95ebc2f4f8",
+   "amount": "10571556",
+   "seconds": 9.742,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80854,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "83ef1252e40fff9de331d5e47992ab2f45c921d9392afd59cc9eee2708d73d79",
+   "amount": "16957715",
+   "seconds": 9.71,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80859,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "dad6965a352f7ee9d014190bbfe1a0c50e4c112cddffb67e9b5d112cadb2c2ed",
+   "amount": "2269207",
+   "seconds": 9.691,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80850,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "ea98e1e024731b11e2d463429292cc04360c8cd72fa38bf211b6755f9b5b45da",
+   "amount": "8359446",
+   "seconds": 10.193,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80865,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "0886cfc109832a516e24e758e4016f74af0bc033456601e793730e371fafc3b1",
+   "amount": "18539200",
+   "seconds": 10.209,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80864,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "04214b340b09a07f5d43d3a5d9d30e5c9ba404624d619178a72754a88e9a5f14",
+   "amount": "4441454",
+   "seconds": 10.216,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80859,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "21adb5a6e8dc0349c687755acc372d767dc549bd6dc574905b8081ee70e61a32",
+   "amount": "5517642",
+   "seconds": 9.23,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80855,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "0c26d663d6097117618447d4f12610aa1a38418df125d92a9172c5c5bcc93a49",
+   "amount": "10489946",
+   "seconds": 10.221,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80857,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "589afd91736102c6a56d57cabd9f4406fed317c2c468de6af94c55873cab735a",
+   "amount": "15471302",
+   "seconds": 9.714,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80865,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "7c2b66eb8ede37754f5e365f1932af572b2987c6122480b1390814c928c9e6d2",
+   "amount": "5974590",
+   "seconds": 10.23,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80860,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "484bdb1d9ff5fc62af0f2b6786541037cd09102f3c35d6c7a900a6d0c863d37b",
+   "amount": "12657184",
+   "seconds": 9.213,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80854,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "dc76fe67ab7352568ab853b10e48f731d3f84d930bf4f5b8bf9fe008d9252823",
+   "amount": "17818633",
+   "seconds": 10.199,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80867,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "99c59ec764622379632d8678fd83e7bf12afe918c1ecf27ffaf16b71871d8bdc",
+   "amount": "1062011",
+   "seconds": 10.116,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80868,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "f06ee492ea0e8f18220955c510b7cfee495fce5631f5c7498d42450d1bde923c",
+   "amount": "10595811",
+   "seconds": 10.255,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80863,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  },
+  {
+   "tx": "87972519433078665ac6048ee63e9c0fee432c8cc85ea25cec5c921315862d57",
+   "amount": "14471539",
+   "seconds": 8.577,
+   "source": "GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7",
+   "feeStroops": 80869,
+   "senderFound": false,
+   "recipientFound": false,
+   "amountFound": false
+  }
+ ]
+}

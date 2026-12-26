@@ -19,6 +19,7 @@ const SECTIONS = [
   { id: "inbox", label: "Getting paid into it" },
   { id: "invoices", label: "Invoices that name no one" },
   { id: "proving", label: "Receipts, view keys, auditors" },
+  { id: "pool", label: "The private pool: hide who you pay" },
   { id: "fees", label: "Fees: Hushfold pays them" },
   { id: "end-to-end", label: "A payment, end to end" },
   { id: "using", label: "Using the wallet" },
@@ -245,6 +246,26 @@ export default function DocsPage() {
           </p>
         </Section>
 
+        <Section id="pool" title="The private pool: hide who you pay">
+          <p>
+            A sealed balance hides how much; the chain still shows that one account paid another. The private pool hides who, too. It is
+            Nethermind&apos;s Stellar Private Payments, which Hushfold deployed as its own pools for XLM and USDC. Each pool transaction carries a{" "}
+            <span className="text-white">Groth16 zero-knowledge proof on the BN254 curve</span>, made in your browser and checked on chain by the
+            pool&apos;s verifier contract: you own the notes you spend, they weren&apos;t spent before, and nothing is created from nothing.
+          </p>
+          <p>
+            <span className="text-white">Nobody&apos;s address in it.</span> Hushfold&apos;s relay submits private sends and withdrawals and pays their
+            fee, so the transaction names only the relay. It signs nothing but a pool transfer or withdrawal with itself as sender, and the proof
+            binds where the money goes, so it can&apos;t redirect it. After each send, the app reads the transaction back from the chain and shows
+            that neither address nor the amount is in it. In 20 measured sends: sender 0 of 20, recipient 0 of 20, amount 0 of 20.
+          </p>
+          <p>
+            <span className="text-white">What stays public:</span> moving money in (your account and the amount) and withdrawing (the amount and
+            where it goes). Your pool keys come from your wallet&apos;s signature, so the same wallet on another device finds the same notes. Pools
+            are a reference implementation, not yet audited, with circuit keys from a small trusted setup: testnet only.
+          </p>
+        </Section>
+
         <Section id="fees" title="Fees: Hushfold pays them">
           <p>
             You need no XLM for Hushfold actions. You sign your transaction as usual; the wallet sends it to Hushfold&apos;s fee sponsor, which wraps
@@ -412,6 +433,7 @@ export default function DocsPage() {
               "No. Your balance lives in the confidential token contract on Stellar, and only your keys, derived in your browser, can move it. The one exception is an invoice payment, which sits in the pool account until the invoice service pays it out, usually within seconds.",
             ],
             ["Who can read my balance?", "You, and anyone you give your view key to. Your auditor reads your payments. Nobody else: not other users, not the public."],
+            ["Can someone see who I pay?", "With a sealed balance, the chain shows who paid whom but not the amount. Through the private pool, a send shows only that Hushfold's relay sent a pool transaction: not you, not them, not the amount."],
             ["Do I need XLM?", "Not for Hushfold actions: Hushfold pays the network fee, up to 40 transactions a day per account."],
             [
               "What if the invoice service is down?",

@@ -15,6 +15,8 @@ the live site; the results are in the README section
 | The recipient of a private payment | That payment's amount (they decrypt it) | The sender's balance or other payments |
 | A verifier given a receipt | The amount of that one payment | Any other payment or balance |
 | Someone given a view key | One account's balance in one asset and the amount of every payment in and out, including future ones | Other accounts or assets; it cannot spend or make any proof |
+| Anyone reading a private-pool send | That Hushfold's relay submitted a pool transaction | Who sent it, who received it, the amount |
+| Hushfold's pool relay | The pool transactions it relays, which are public anyway | Sender, recipient or amount: they are not in what it signs |
 | An account's auditor | Every payment of accounts registered with that auditor | Accounts registered with another auditor |
 | Hushfold's operator | Payments of accounts that keep the default auditor (id 1, the operator's key) | Payments of accounts registered with their own auditor key |
 | The invoice service | Which business each invoice is for, and the amount paid into the pool for it (it pays the business) | Balances, and payments that are not to the pool |
@@ -105,6 +107,36 @@ Attacked: spending with a view key alone (no proof can be made), reading one
 account with another's view key, a key with a changed secret, and an archive
 with one payment changed or left out (balance unchanged, history flagged).
 
+**Private pools** (Stellar Private Payments, `deployments/pools-testnet.json`).
+Hushfold deployed the pools with the protocol's own deploy script and its
+testnet circuit keys, which come from a four-person trusted setup ceremony: if
+all four kept their randomness, they could forge proofs. That is acceptable on
+testnet only. The protocol is a reference implementation and not yet audited.
+Proofs are Groth16 on BN254, checked by the pool's verifier contract. The pool
+admin (Hushfold's deployer account on testnet) can pause deposits, re-point the
+allow/block lists and claim pool fees; it cannot move users' notes.
+
+**Pool relay** (`app/lib/server/relay.ts`). Signs only a single `transact` on
+Hushfold's pools with the relay as source and sender, a zero or negative
+external amount (a transfer or a withdrawal, never a deposit, which would pull
+the relay's own tokens), no authorization entry for any address, and a fee of
+at most 2 XLM; limits per network address per day and per hour. The proof binds
+the recipient and amount, so the relay can't redirect funds; it can only refuse.
+Attacked: a deposit with the relay as sender, another sender, a token transfer
+from the relay, a 90 XLM fee (all refused); on chain, spending notes twice,
+redirecting an unsent withdrawal, raising its amount and flipping a bit of its
+proof (refused: `AlreadySpentNullifier`, `WrongExtHash`, `WrongExtHash`,
+`InvalidProof`), while the untouched withdrawal went through.
+
+**Bootnode** (`app/app/api/bootnode/`). Serves archived pool events older than
+five days before the archive's tip, then hands over to the RPC (-32002). Like
+any bootnode it could withhold events; it can't create a spendable note,
+because spending needs a proof against the pool's on-chain Merkle root.
+
+**Pool keys and notes.** Derived from a SEP-53 signature by the user's wallet,
+kept in the SDK's encrypted database in the browser (OPFS); the database's
+random key is in localStorage. Notes are rebuilt from the chain on any device.
+
 **Proofs in the browser.** Each proof is checked locally with its circuit's
 verification key before it is sent; a proof that fails is never sent. The
 token's verifier contract checks it again on chain.
@@ -121,7 +153,8 @@ cd operator && npm install && npm run verify
 
 This checks that the code at each inbox address is this repository's and
 re-reads every payment, proof step and attack on chain. It needs no keys.
-`npm run viewkey`, `npm run archive:check` and `npm run attack:viewkey` check
+`npm run pool`, `npm run pool:bench` and `npm run attack:pool` run and attack the
+private pools on the live site. `npm run viewkey`, `npm run archive:check` and `npm run attack:viewkey` check
 view keys and the archive against testnet, and `npm run browser` runs the
 whole wallet in three browsers on the live site (needs Chrome).
 

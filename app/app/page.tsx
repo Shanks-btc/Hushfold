@@ -296,6 +296,27 @@ export default function Landing() {
         </div>
       </Section>
 
+      {/* 6b. Pool */}
+      <Section id="pool" step="+  Pool" title="Hide who you pay, too." lead="Zero-knowledge proofs, made in your browser and verified on Stellar.">
+        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+          <div className="lift rounded-3xl border border-line p-7">
+            <h3 className="text-xl font-light text-white">A private pool in the same wallet</h3>
+            <p className="mt-2 text-fog">
+              Move XLM or USDC into Hushfold&apos;s private pool and pay anyone by their Stellar address. Each step carries a Groth16 proof on BN254,
+              made in your browser and checked on chain. Hushfold&apos;s relay sends it, so the transaction names neither of you.
+            </p>
+          </div>
+          <div className="lift rounded-3xl border border-line p-7">
+            <h3 className="text-xl font-light text-white">Measured on the live site</h3>
+            <dl className="mt-4">
+              <Fact k="Private sends with the sender's address in them" v={<span className="num font-mono text-signal">0 of 20</span>} />
+              <Fact k="With the recipient's address" v={<span className="num font-mono text-signal">0 of 20</span>} />
+              <Fact k="With the amount" v={<span className="num font-mono text-signal">0 of 20</span>} />
+            </dl>
+          </div>
+        </div>
+      </Section>
+
       {/* 7. Checked */}
       <Section
         id="checked"

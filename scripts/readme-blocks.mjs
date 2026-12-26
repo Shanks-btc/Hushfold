@@ -79,7 +79,7 @@ const testsFor = {
 };
 const all = [...byName.values()];
 const attacks = [
-  `**${all.filter((r) => r.refused).length} of ${all.length} refused.** Each was run for real against the testnet contracts and the pool service by \`npm run attack\`.`,
+  `**${all.filter((r) => r.refused).length} of ${all.length} refused.** Each was run for real against the testnet contracts, the invoice service, the private pools and their relay (\`npm run attack\`, \`attack:viewkey\`, \`attack:pool\`).`,
   "",
   "| Attack | How | Result on testnet | Also attacked by |",
   "|---|---|---|---|",
