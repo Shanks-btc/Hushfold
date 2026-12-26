@@ -365,8 +365,11 @@ export function openLink(secret: string, code: "XLM" | "USDC", log: (m: string) 
       const { client, relay } = await poolClient(log);
       const a = poolAsset(code)!;
       const signer = keypairSigner(kp);
+      // The SDK derives privacy keys only through the owner's own session; the relayed session then reuses them.
+      const owner = await client.account({ networkPassphrase: POOLS.networkPassphrase, userAddress: kp.publicKey() }, ownSigner(signer));
+      const keys = await owner.derivePrivacyKeys();
       const account = await client.account({ networkPassphrase: POOLS.networkPassphrase, userAddress: kp.publicKey(), signerAddress: relay }, relaySigner(signer, relay));
-      const keys = await account.derivePrivacyKeys();
+      await account.derivePrivacyKeys();
       const pool = await account.pool({ poolContract: a.pool });
       return { address: kp.publicKey(), code, relay, client, account, pool, keys: { note: String(keys.notePublicKey), enc: String(keys.encryptionPublicKey) } };
     })();
