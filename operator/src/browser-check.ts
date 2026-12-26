@@ -110,16 +110,16 @@ try {
   check("A's view key is shown only after acknowledging it can't be taken back", vk.startsWith("hf-view:"));
   await shot(A, "3-share-view-key");
 
-  const V = await person(); // a third browser with no wallet: the accountant
+  const V = await person(); // a third browser with no wallet: the view-key holder
   await V.goto(`${BASE}/view`);
   check("the view page needs no wallet", !(await V.getByRole("button", { name: "Use a test account" }).isVisible()));
   await V.getByLabel("View key").fill(vk);
   await V.getByRole("button", { name: "Open", exact: true }).click();
   await V.getByText(/Key checked: it matches the viewing key/).waitFor({ timeout: LONG });
   const body = await V.locator("main").innerText();
-  check("the accountant sees A's hidden balance: 1.7654322 XLM", /1\.7654322\s*XLM/.test(body));
-  check("the accountant sees the private send's amount in A's history", /Sent privately to[\s\S]{0,80}−1\.2345678/.test(body));
-  check("the accountant's view adds up exactly to the balance", /add up exactly to this balance/.test(body));
+  check("the view-key holder sees A's hidden balance: 1.7654322 XLM", /1\.7654322\s*XLM/.test(body));
+  check("the view-key holder sees the private send's amount in A's history", /Sent privately to[\s\S]{0,80}−1\.2345678/.test(body));
+  check("the view-key holder's view adds up exactly to the balance", /add up exactly to this balance/.test(body));
   await shot(V, "4-view-key-opened");
 
   const flipped = vk.slice(0, -3) + (vk.at(-3) === "A" ? "B" : "A") + vk.slice(-2);
@@ -143,7 +143,7 @@ try {
   check("A's view key relabelled as B's is refused by the on-chain check", true, (await e2.innerText()).slice(0, 120));
   await shot(V, "5-view-key-refused");
 
-  // Receipt for the private send: the accountant asks, A answers, the accountant checks (lookups now go through the archive).
+  // Receipt for the private send: the view-key holder asks, A answers, the view-key holder checks (lookups now go through the archive).
   await V.goto(`${BASE}/prove`);
   await V.getByRole("tab", { name: "Check a receipt" }).click();
   await V.getByRole("button", { name: "Create request code" }).click();
@@ -160,7 +160,7 @@ try {
   const ver = V.getByText(/^Verified:/);
   await ver.waitFor({ timeout: LONG });
   const vt = await ver.innerText();
-  check("the accountant checks the receipt with no account: 1.2345678 XLM, that one payment", /sent\s+1\.2345678 XLM/.test(vt), vt.replace(/\s+/g, " ").slice(0, 110));
+  check("the verifier checks the receipt with no account: 1.2345678 XLM, that one payment", /sent\s+1\.2345678 XLM/.test(vt), vt.replace(/\s+/g, " ").slice(0, 110));
   await shot(V, "6-receipt-verified");
 } catch (e) {
   check("run finished", false, String((e as Error).message).split("\n")[0]!);
