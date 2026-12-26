@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-26T21:19:17.234Z",
+  "ranAt": "2026-12-26T21:25:15.864Z",
   "base": "https://hushfold.vercel.app",
-  "passed": 14,
-  "total": 15,
+  "passed": 18,
+  "total": 18,
   "results": [
     {
       "check": "A and B open the pool (test accounts)",
@@ -13,13 +13,13 @@
       "check": "A moves 5 XLM into the pool",
       "ok": true,
       "detail": "",
-      "tx": "4ac2a036b116af5879f2f908d7f60856ab59bc57131f43fddbcdbf6218cd7f54"
+      "tx": "fc9889790157c6451adc187bad2b7456852c77576becc3fc7f1b1ac504abcf09"
     },
     {
       "check": "A sends 2 XLM privately into a claim link",
       "ok": true,
       "detail": "https://hushfold.vercel.app/claim#hf-claim:eyJ2I…",
-      "tx": "d933a4fce70b3c26216c0b00bfad8587a03c781e3ffd5a9a0a894fb4080c941d"
+      "tx": "d403ab69a3b6084a43bee5addb6fa80d36d12328c11ded553ca7d322c74886ac"
     },
     {
       "check": "the app checks the chain: source is the relay; A's address, the link's address and the amount are not in it",
@@ -50,7 +50,7 @@
       "check": "C claims it to a public address D through the relay",
       "ok": true,
       "detail": "source GDWJ4Y… (relay)",
-      "tx": "ec5c541eef46465761d08a29ff094d74e59f82f40dd679c365b65d3cb5a6fca8"
+      "tx": "d0850f1e3e0d873999e6676ae796c70e957947abb1e858fce1988fe8890ee3db"
     },
     {
       "check": "D's balance grew by exactly what the page said (2 XLM less the pool fee)",
@@ -71,18 +71,35 @@
       "check": "A sends 1 XLM into a second link",
       "ok": true,
       "detail": "",
-      "tx": "fda7c63de7844e0b7f33560ffd3e59b907bf8b7950f9787d23533db22f27590c"
+      "tx": "a220cd89401556b310aeec1ad3a5d667bf266434a24bfac3ad6989927a41c500"
     },
     {
       "check": "A takes the unclaimed link back into its own pool, privately",
       "ok": true,
       "detail": "pool 1.98 -> 2.97 XLM",
-      "tx": "630ba9440327f64736380a79f8da619ab5c8f20cff8012ba422af88ffbbf0982"
+      "tx": "47bfe88bd418e4753f7514031bc7534e39835574eb35be6ba65783ae6a0ead20"
     },
     {
-      "check": "run finished",
-      "ok": false,
-      "detail": "locator.waitFor: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/XLM waiting for you/) to be visible\u001b[22m\n"
+      "check": "the taken-back link can no longer be claimed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "A sends 1 XLM into a third link",
+      "ok": true,
+      "detail": "",
+      "tx": "99a891e5f20cb73c625380c8f985b275949a89c06ada2cc7a229c6c2da002d2d"
+    },
+    {
+      "check": "B claims it into B's own private pool (a private send through the relay)",
+      "ok": true,
+      "detail": "B's pool 0.99 XLM",
+      "tx": "9092e7b89bf33607c2f870de0dbda14000c5479a78095c4be94a17414b13498e"
+    },
+    {
+      "check": "the wallet picker lists the wallets that can sign SEP-53 messages (Stellar Wallets Kit)",
+      "ok": true,
+      "detail": "Freighter (Varial), xBull, LOBSTR, Hana Wallet"
     }
   ]
 }

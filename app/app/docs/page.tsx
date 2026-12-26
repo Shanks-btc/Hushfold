@@ -260,6 +260,12 @@ export default function DocsPage() {
             that neither address nor the amount is in it. In 20 measured sends: sender 0 of 20, recipient 0 of 20, amount 0 of 20.
           </p>
           <p>
+            <span className="text-white">Pay anyone by link.</span> In Pool → Send privately → <em>As a link</em>, the money goes privately to fresh
+            keys inside a link. Whoever opens it, with no account and no wallet, claims it to any Stellar address or into their own pool; Hushfold&apos;s
+            relay submits the claim. The link&apos;s secret stays after the <code>#</code>, which browsers never send to a server. Anyone with the link
+            can claim it once, so send it privately; until it&apos;s claimed, you can take it back.
+          </p>
+          <p>
             <span className="text-white">What stays public:</span> moving money in (your account and the amount) and withdrawing (the amount and
             where it goes). Your pool keys come from your wallet&apos;s signature, so the same wallet on another device finds the same notes. Pools
             are a reference implementation, not yet audited, with circuit keys from a small trusted setup: testnet only.

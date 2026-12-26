@@ -128,6 +128,26 @@ redirecting an unsent withdrawal, raising its amount and flipping a bit of its
 proof (refused: `AlreadySpentNullifier`, `WrongExtHash`, `WrongExtHash`,
 `InvalidProof`), while the untouched withdrawal went through.
 
+**Claim links** (`app/lib/pool.ts`, `/claim`). A claim link holds a fresh
+Stellar keypair made for one payment; the pool keys derived from it receive a
+private send (`transferToKeys`), so nothing is registered on chain and the
+link's address never appears. The secret is only in the link's fragment (after
+`#`), which browsers don't send to servers; the claim page removes it from the
+address bar once read. **Anyone who has the link can claim it**, once: whoever
+claims first wins, and the nullifier stops a second claim. Until then the
+sender can take it back into their own pool (the sender's browser keeps its
+links). Claims go through the same relay, with the same checks. A claim to a
+public address is a withdrawal, so that address and the amount are public; a
+claim into the claimer's own pool is a private send. Checked end to end on the
+live site, including a damaged link, an unfunded payout address, a second claim
+and a link taken back (`npm run links`, [docs/link-check.json](link-check.json)).
+
+**Wallets** (`app/lib/wallets.ts`). Connected through Stellar Wallets Kit,
+limited to wallets that can sign SEP-53 messages (Freighter, xBull, LOBSTR,
+Hana), because keys are derived from that signature. Every message signature a
+wallet returns is verified against the SEP-53 payload and the account before
+keys are derived; a wallet that signs anything else is refused.
+
 **Bootnode** (`app/app/api/bootnode/`). Serves archived pool events older than
 five days before the archive's tip, then hands over to the RPC (-32002). Like
 any bootnode it could withhold events; it can't create a spendable note,

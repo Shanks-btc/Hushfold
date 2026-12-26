@@ -109,6 +109,7 @@ export default function PoolPage() {
       if (d) setDone(d);
       setAmount("");
       await refresh(session);
+      setTimeout(() => void refresh(session).catch(() => {}), 6000); // the change note lands a ledger or two later
     } catch (e) {
       setErr(errMsg(e));
     } finally {

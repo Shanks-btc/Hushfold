@@ -243,15 +243,13 @@ function WalletPicker() {
             <li key={w.id}>
               {w.available ? (
                 <button type="button" onClick={() => void connect({ wallet: w.id })} className="press flex w-full items-center gap-3 rounded-2xl border border-line px-3 py-2.5 text-left hover:border-signal">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={w.icon} alt="" className="h-7 w-7 rounded-lg" />
+                  <WalletIcon src={w.icon} name={w.name} dim={false} />
                   <span className="flex-1 text-sm text-white">{w.name}</span>
                   <span className="text-xs text-signal">Connect</span>
                 </button>
               ) : (
                 <a href={w.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl border border-line px-3 py-2.5 opacity-70 hover:opacity-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={w.icon} alt="" className="h-7 w-7 rounded-lg grayscale" />
+                  <WalletIcon src={w.icon} name={w.name} dim={true} />
                   <span className="flex-1 text-sm text-fog">{w.name}</span>
                   <span className="text-xs text-mist">Not installed: get it</span>
                 </a>
@@ -263,4 +261,13 @@ function WalletPicker() {
       </div>
     </div>
   );
+}
+
+/** A wallet's icon from the kit, or its first letter if the icon can't load. */
+function WalletIcon({ src, name, dim }: { src: string; name: string; dim: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (failed || !src)
+    return <span aria-hidden className={`grid h-7 w-7 place-items-center rounded-lg bg-white/10 text-sm font-medium ${dim ? "text-mist" : "text-white"}`}>{name[0]}</span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" onError={() => setFailed(true)} className={`h-7 w-7 rounded-lg ${dim ? "grayscale" : ""}`} />;
 }
