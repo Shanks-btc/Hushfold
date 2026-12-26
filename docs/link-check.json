@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-26T21:03:08.041Z",
+  "ranAt": "2026-12-26T21:11:04.021Z",
   "base": "https://hushfold.vercel.app",
-  "passed": 2,
-  "total": 3,
+  "passed": 11,
+  "total": 12,
   "results": [
     {
       "check": "A and B open the pool (test accounts)",
@@ -13,12 +13,59 @@
       "check": "A moves 5 XLM into the pool",
       "ok": true,
       "detail": "",
-      "tx": "b7992a63b02d1254e98eaa0d1bfd92d040f1f4a0b97f1a571690ee2efb53ec39"
+      "tx": "350abc4c4d55f9a587c055d5e0de98cc454b40461316124b1612aa1e2c83317d"
+    },
+    {
+      "check": "A sends 2 XLM privately into a claim link",
+      "ok": true,
+      "detail": "https://hushfold.vercel.app/claim#hf-claim:eyJ2I…",
+      "tx": "723c4735b137e7e742ac1a742d839e3d8896098f3ef9aaed1fdd5d3aa282e782"
+    },
+    {
+      "check": "the app checks the chain: source is the relay; A's address, the link's address and the amount are not in it",
+      "ok": true,
+      "detail": "Checked on chain: the transaction's source is Hushfold's relay. Your address is not in it, theirs is not in it, and the amount is not in it."
+    },
+    {
+      "check": "independent check (Horizon): A's address and the amount are not in the stored transaction",
+      "ok": true,
+      "detail": "source GDWJ4Y…"
+    },
+    {
+      "check": "C, with no wallet, opens the link and sees 2 XLM waiting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the link's secret is removed from the address bar once opened",
+      "ok": true,
+      "detail": "https://hushfold.vercel.app/claim"
+    },
+    {
+      "check": "a payout to an address that doesn't exist is refused before anything is sent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "C claims it to a public address D through the relay",
+      "ok": true,
+      "detail": "source GDWJ4Y… (relay)",
+      "tx": "28b7d0b525bfd4b6b9a5ab82e36ec6001ce0df9eadf37913b5d71e1f12ba5335"
+    },
+    {
+      "check": "D's balance grew by exactly what the page said (2 XLM less the pool fee)",
+      "ok": true,
+      "detail": "+1.9900000 XLM, page said 1.99"
+    },
+    {
+      "check": "opening the link again: it has been claimed, nothing more to take",
+      "ok": true,
+      "detail": ""
     },
     {
       "check": "run finished",
       "ok": false,
-      "detail": "locator.waitFor: Timeout 150000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/2 XLM sent privately into a link/) to be visible\u001b[22m\n"
+      "detail": "locator.innerText: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/damaged|claimed|Nothing has arrived/).first()\u001b[22m\n"
     }
   ]
 }

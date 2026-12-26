@@ -313,7 +313,7 @@ export function decodeLink(text: string): { secret: string; code: "XLM" | "USDC"
   } catch {
     throw new Error("This claim link is damaged: copy the whole link again");
   }
-  if (j.v !== 1 || !j.s || !j.c || !j.n || !poolAsset(j.c)) throw new Error("This claim link is damaged: copy the whole link again");
+  if (j.v !== 1 || !j.s || !j.c || !j.n || !/^\d{1,20}$/.test(j.n) || !poolAsset(j.c)) throw new Error("This claim link is damaged: copy the whole link again");
   try {
     Keypair.fromSecret(j.s);
   } catch {
