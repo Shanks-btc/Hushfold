@@ -91,6 +91,16 @@ try {
   check("statement CSV lists the private send with its decrypted amount and the running balance", /sent privately,G[A-Z2-7]{55},-1\.2345678,XLM,1\.7654322,/.test(csv), csv.trim().split("\n").slice(-1)[0]!.slice(0, 110));
   await shot(A, "2-activity");
 
+  // B, the recipient, sees the payment arrive and its own history add up.
+  await B.goto(`${BASE}/app`);
+  await B.getByRole("radio", { name: "XLM" }).click();
+  await B.getByRole("button", { name: /Show amounts/ }).click().catch(() => {});
+  const badds = B.getByText(/These payments add up exactly to your hidden balance/);
+  await badds.waitFor({ timeout: LONG });
+  const bbody = await B.locator("main").innerText();
+  check("the recipient decrypts the payment in its browser and its history adds up", /Received privately from[\s\S]{0,120}1\.2345678 XLM/.test(bbody), (await badds.innerText()).trim());
+  await shot(B, "2b-recipient");
+
   // A shares its view key; B opens it without a wallet.
   await A.goto(`${BASE}/prove#view-key`);
   await A.getByRole("tab", { name: "Share a view key" }).click();
@@ -132,6 +142,26 @@ try {
   await e2.waitFor({ timeout: LONG });
   check("A's view key relabelled as B's is refused by the on-chain check", true, (await e2.innerText()).slice(0, 120));
   await shot(V, "5-view-key-refused");
+
+  // Receipt for the private send: the accountant asks, A answers, the accountant checks (lookups now go through the archive).
+  await V.goto(`${BASE}/prove`);
+  await V.getByRole("tab", { name: "Check a receipt" }).click();
+  await V.getByRole("button", { name: "Create request code" }).click();
+  const req = (await V.locator("code", { hasText: "pi-request:" }).innerText()).trim();
+  await A.goto(`${BASE}/prove`);
+  await A.getByPlaceholder("pi-request:…").fill(req);
+  await A.locator("label", { hasText: "Sent to" }).first().locator('input[type="radio"]').check();
+  await A.getByRole("button", { name: "Create receipt" }).click();
+  const receipt = (await A.locator("code", { hasText: "pi-receipt:" }).innerText({ timeout: LONG })).trim();
+  const rr = await A.getByLabel("Proof made in your browser").innerText();
+  check("A makes a receipt for the private send in the browser, with a proof receipt", receipt.startsWith("pi-receipt:") && /Receipt/.test(rr) && /Checked here\s*yes/.test(rr), `${rr.match(/Proving time\s*([\d.]+ m?s)/)?.[1]} to prove`);
+  await V.getByPlaceholder("pi-receipt:…").fill(receipt);
+  await V.getByRole("button", { name: "Check receipt" }).click();
+  const ver = V.getByText(/^Verified:/);
+  await ver.waitFor({ timeout: LONG });
+  const vt = await ver.innerText();
+  check("the accountant checks the receipt with no account: 1.2345678 XLM, that one payment", /sent\s+1\.2345678 XLM/.test(vt), vt.replace(/\s+/g, " ").slice(0, 110));
+  await shot(V, "6-receipt-verified");
 } catch (e) {
   check("run finished", false, String((e as Error).message).split("\n")[0]!);
 } finally {

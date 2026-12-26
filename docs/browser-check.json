@@ -1,23 +1,23 @@
 {
   "site": "https://hushfold.vercel.app",
-  "ranAt": "2026-12-26T16:32:37.634Z",
-  "passed": 13,
+  "ranAt": "2026-12-26T16:41:19.011Z",
+  "passed": 16,
   "failed": 0,
   "results": [
     {
       "check": "two test accounts made and registered for XLM in the browser",
       "ok": true,
-      "detail": "GBDGJF…, GCUGUP…"
+      "detail": "GD36ZX…, GAWWCS…"
     },
     {
       "check": "the registration proof shows a proof receipt: made and checked in this browser",
       "ok": true,
-      "detail": " Proving time 2.5 s Proof size 14.3 KB Checked here"
+      "detail": " Proving time 2.7 s Proof size 14.3 KB Checked here"
     },
     {
       "check": "private send: proof receipt for the transfer proof, checked in the browser before sending",
       "ok": true,
-      "detail": "3.0 s to prove, 14.3 KB, whole send 11.0 s"
+      "detail": "2.8 s to prove, 14.3 KB, whole send 8.1 s"
     },
     {
       "check": "wallet activity adds up exactly to the hidden balance",
@@ -27,7 +27,12 @@
     {
       "check": "statement CSV lists the private send with its decrypted amount and the running balance",
       "ok": true,
-      "detail": "2026-12-26T16:32:30Z,6455818,sent privately,GCUGUPWOAWGSO4R3UOYCWKZ5OBKNA2FH3U2W6RKXSVN5MSZVQRNZPNC6,-1.234567"
+      "detail": "2026-12-26T16:41:05Z,6455921,sent privately,GAWWCS6SNJ3WO3VZ2YSBBV7IIEHJB7UUVYGL77GTGFZN2YWJ6WZO6FPC,-1.234567"
+    },
+    {
+      "check": "the recipient decrypts the payment in its browser and its history adds up",
+      "ok": true,
+      "detail": "These payments add up exactly to your hidden balance of 1.2345678 XLM."
     },
     {
       "check": "A's view key is shown only after acknowledging it can't be taken back",
@@ -62,12 +67,22 @@
     {
       "check": "a well-formed key with a different secret is refused by the on-chain check",
       "ok": true,
-      "detail": "This is not GBDG…CHBY's view key: it doesn't match the viewing key the account registered on chain."
+      "detail": "This is not GD36…WJAW's view key: it doesn't match the viewing key the account registered on chain."
     },
     {
       "check": "A's view key relabelled as B's is refused by the on-chain check",
       "ok": true,
-      "detail": "This is not GCUG…PNC6's view key: it doesn't match the viewing key the account registered on chain."
+      "detail": "This is not GAWW…6FPC's view key: it doesn't match the viewing key the account registered on chain."
+    },
+    {
+      "check": "A makes a receipt for the private send in the browser, with a proof receipt",
+      "ok": true,
+      "detail": "1.8 s to prove"
+    },
+    {
+      "check": "the accountant checks the receipt with no account: 1.2345678 XLM, that one payment",
+      "ok": true,
+      "detail": "Verified: GD36Z…QWJAW sent 1.2345678 XLM in transaction cf8f95…acc03c (GD36…WJAW → GAWW…6FPC)."
     }
   ]
 }
