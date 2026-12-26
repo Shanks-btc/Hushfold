@@ -1,0 +1,45 @@
+{
+  "ranAt": "2026-12-26T23:21:59.787Z",
+  "base": "https://hushfold.vercel.app",
+  "passed": 7,
+  "total": 7,
+  "results": [
+    {
+      "check": "the creator registers pool keys",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the creator makes a donation link with a QR code",
+      "ok": true,
+      "detail": "https://hushfold.vercel.app/donate?to=GCT7BKOXDHCINVYI4SVXOJSA3EO5AEWU…"
+    },
+    {
+      "check": "the donor opens the donation page: name and message shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the donor donates 2 XLM (moved into the pool, then a private send through the relay)",
+      "ok": true,
+      "detail": "30 s",
+      "tx": "f7d7a87673f6dae4bb876bbd53c5f7e4875ff55b4a6fd9c3707300060b15ba7c"
+    },
+    {
+      "check": "independent check (Horizon): the donation's source is the relay; donor, creator and amount are not in it",
+      "ok": true,
+      "detail": "source GDWJ4Y…"
+    },
+    {
+      "check": "the deposit is the public step: it comes from the donor's account",
+      "ok": true,
+      "detail": "source GBOMV2…",
+      "tx": "d7d45388640a80100dffac21c6a07f68c22f0ff99f50c48302b1163ea89ea4ae"
+    },
+    {
+      "check": "the creator finds the 2 XLM donation in its pool with its own keys",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
