@@ -19,6 +19,7 @@ import { Address } from "@stellar/stellar-sdk";
 import { Keypair } from "@stellar/stellar-sdk";
 import { keypairSigner, type AppSigner } from "@/lib/signers";
 import POOLS from "@/lib/pool-deployment.json";
+import FUNDS from "@/lib/funds-deployment.json";
 import { POOL_SERVICE_URL } from "@/lib/config";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -595,4 +596,168 @@ export async function donate(s: PoolSession, code: "XLM" | "USDC", to: string, a
   }
   log("Donating privately… the proof is made in your browser.");
   return { hash: await send(s, code, to, amount), deposit: depositHash };
+}
+
+/* ------------------------------------------------------------------ */
+/* Proof of funds: Hushfold's own circuit and on-chain verifier.        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Prove you hold at least an amount in the pool, without revealing how much,
+ * which notes, or your address. The checker makes a request (their name, the
+ * minimum and a fresh nonce). The prover's browser builds the witness from its
+ * notes (the SDK's `noteWitness`, Hushfold's addition), proves it with
+ * Hushfold's own Circom circuit (`circuits/hushfoldFunds.circom`, Groth16 on
+ * BN254, Hushfold's own trusted setup), and Hushfold's relay submits it to the
+ * proof-of-funds contract, which verifies it on chain, asks the pool that the
+ * root is known and the notes unspent, and records an attestation under the
+ * request's context hash. The checker reads that attestation from the chain.
+ */
+export const FUNDS_CONTRACT: string = FUNDS.contract;
+export const FUNDS_REQ_PREFIX = "hf-fundsreq:";
+const FR = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+
+export interface FundsRequest {
+  label: string;
+  nonce: string;
+  code: "XLM" | "USDC";
+  /** Minimum, in base units. */
+  min: string;
+}
+
+export function newFundsRequest(label: string, code: "XLM" | "USDC", min: bigint): FundsRequest {
+  const l = label.trim().slice(0, 64);
+  if (!l) throw new Error("Write who the proof is for (your name or company)");
+  if (min <= 0n) throw new Error("Ask for an amount above zero");
+  return { label: l, nonce: hex(crypto.getRandomValues(new Uint8Array(16))), code, min: min.toString() };
+}
+
+export const encodeFundsRequest = (r: FundsRequest) => FUNDS_REQ_PREFIX + b64u(unescape(encodeURIComponent(JSON.stringify({ v: 1, ...r }))));
+
+export function decodeFundsRequest(text: string): FundsRequest {
+  const t = text.trim();
+  const at = t.indexOf(FUNDS_REQ_PREFIX);
+  try {
+    if (at < 0) throw 0;
+    const j = JSON.parse(decodeURIComponent(escape(unb64u(t.slice(at + FUNDS_REQ_PREFIX.length))))) as { v?: number } & FundsRequest;
+    if (j.v !== 1 || !j.label || !/^0x[0-9a-f]{32}$/.test(j.nonce) || !poolAsset(j.code) || !/^\d{1,19}$/.test(j.min)) throw 0;
+    return { label: j.label, nonce: j.nonce, code: j.code, min: j.min };
+  } catch {
+    throw new Error("That isn't a whole proof-of-funds request: ask them for it again");
+  }
+}
+
+/** The request's context hash: SHA-256 over everything that identifies it, reduced into the BN254 field. */
+export async function fundsContext(r: FundsRequest): Promise<bigint> {
+  const pool = poolAsset(r.code)!.pool;
+  const msg = `hushfold-funds-v1|${POOLS.network}|${FUNDS_CONTRACT}|${pool}|${r.label}|${r.nonce}|${r.min}`;
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg)));
+  return BigInt(hex(d)) % FR;
+}
+
+const be32 = (x: bigint | string) => BigInt(x).toString(16).padStart(64, "0");
+const hexBytes = (h: string) => Uint8Array.from(h.match(/../g)!.map((b) => parseInt(b, 16)));
+
+/** Proves the request with the account's notes and has the relay record it on chain. */
+export async function proveFunds(s: PoolSession, req: FundsRequest, log: (m: string) => void = () => {}): Promise<{ hash: string; ms: number }> {
+  const min = BigInt(req.min);
+  const view = await poolView(s, req.code);
+  const notes = view.notes.filter((n) => !n.spent && !n.pending && n.amount > 0n).sort((a, b) => (b.amount > a.amount ? 1 : -1));
+  let chosen = notes.slice(0, 1);
+  if (!chosen[0] || chosen[0].amount < min) chosen = notes.slice(0, 2);
+  const total = chosen.reduce((t, n) => t + n.amount, 0n);
+  if (total < min) throw new Error(`Your ${req.code} notes can't cover that: Hushfold's circuit adds up to your two largest notes. Move more in, or combine notes by sending to yourself.`);
+  const p = await pools(s, req.code);
+  log("Building the witness from your notes, in this browser…");
+  const w = JSON.parse(await p.own.noteWitness(chosen.map((n) => n.id))) as Record<string, string[] | string>;
+  const arr = (k: string) => (Array.isArray(w[k]) ? (w[k] as string[]) : [w[k] as string]);
+  const els = arr("inPathElements");
+  const levels = els.length / chosen.length;
+  const slot = (i: number) =>
+    i < chosen.length
+      ? { a: arr("inAmount")[i]!, k: arr("inPrivateKey")[i]!, b: arr("inBlinding")[i]!, p: arr("inPathIndices")[i]!, e: els.slice(i * levels, (i + 1) * levels), n: arr("expectedNullifier")[i]! }
+      : { a: "0", k: "0", b: "0", p: "0", e: Array(levels).fill("0"), n: "0" };
+  const [x, y] = [slot(0), slot(1)];
+  const context = await fundsContext(req);
+  const input = {
+    root: BigInt(arr("roots")[0]!).toString(),
+    nullifier: [BigInt(x.n).toString(), BigInt(y.n).toString()],
+    threshold: min.toString(),
+    contextHash: context.toString(),
+    inAmount: [x.a, y.a].map((v) => BigInt(v).toString()),
+    inPrivateKey: [x.k, y.k].map((v) => BigInt(v).toString()),
+    inBlinding: [x.b, y.b].map((v) => BigInt(v).toString()),
+    inPathIndices: [x.p, y.p].map((v) => BigInt(v).toString()),
+    inPathElements: [x.e, y.e].map((r) => r.map((v) => BigInt(v).toString())),
+  };
+  log("Proving with Hushfold's circuit (Groth16), in this browser…");
+  const snark = (await import("snarkjs")) as any;
+  const t0 = performance.now();
+  const { proof, publicSignals } = await snark.groth16.fullProve(input, "/zk/hushfoldFunds.wasm", "/zk/hushfoldFunds.zkey");
+  const ms = performance.now() - t0;
+  const vk = await (await fetch("/zk/verification_key.json")).json();
+  if (!(await snark.groth16.verify(vk, publicSignals, proof))) throw new Error("The proof failed its check in this browser, so it wasn't sent");
+  window.dispatchEvent(new CustomEvent(POOL_PROOF_EVENT, { detail: { what: `Proof of funds: at least ${Number(min) / 1e7} ${req.code}, for ${req.label} only. Hushfold's own circuit`, circuit: "hushfoldFunds", provingMs: ms, totalMs: ms, at: Date.now() } }));
+
+  log("Hushfold's relay is submitting it; the contract verifies it on chain…");
+  const sdkS = await import("@stellar/stellar-sdk");
+  const { rpc, Contract, TransactionBuilder, nativeToScVal, xdr } = sdkS;
+  const server = new rpc.Server(POOLS.rpcUrl);
+  const u256 = (v: string | bigint) => nativeToScVal(BigInt(v), { type: "u256" });
+  const bytesVal = (h: string) => xdr.ScVal.scvBytes(Buffer.from(hexBytes(h)));
+  const proofVal = xdr.ScVal.scvMap([
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("a"), val: bytesVal(be32(proof.pi_a[0]) + be32(proof.pi_a[1])) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("b"), val: bytesVal(be32(proof.pi_b[0][1]) + be32(proof.pi_b[0][0]) + be32(proof.pi_b[1][1]) + be32(proof.pi_b[1][0])) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("c"), val: bytesVal(be32(proof.pi_c[0]) + be32(proof.pi_c[1])) }),
+  ]);
+  const op = new Contract(FUNDS_CONTRACT).call(
+    "attest",
+    nativeToScVal(sdkS.Address.fromString(poolAsset(req.code)!.pool), { type: "address" }),
+    proofVal,
+    u256(publicSignals[0]),
+    xdr.ScVal.scvVec([u256(publicSignals[1]), u256(publicSignals[2])]),
+    nativeToScVal(BigInt(publicSignals[3]), { type: "u64" }),
+    u256(publicSignals[4]),
+  );
+  const source = await server.getAccount(s.relay);
+  let tx = new TransactionBuilder(source, { fee: "1000000", networkPassphrase: POOLS.networkPassphrase }).addOperation(op).setTimeout(120).build();
+  tx = await server.prepareTransaction(tx);
+  const r = await fetch(`${POOL_SERVICE_URL}/pool/relay`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ xdr: tx.toXDR() }) });
+  const j = (await r.json()) as { xdr?: string; error?: string };
+  if (!r.ok || !j.xdr) throw new Error(`The relay refused: ${j.error ?? r.status}`);
+  const signed = TransactionBuilder.fromXDR(j.xdr, POOLS.networkPassphrase);
+  const sent = await server.sendTransaction(signed);
+  if (sent.status === "ERROR") throw new Error("The network refused the proof-of-funds transaction");
+  for (let i = 0; i < 30; i++) {
+    const g = await server.getTransaction(sent.hash);
+    if (g.status === "SUCCESS") return { hash: sent.hash, ms };
+    if (g.status === "FAILED") throw new Error(`The contract refused the proof (${sent.hash})`);
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  throw new Error(`The proof-of-funds transaction didn't confirm in time (${sent.hash})`);
+}
+
+export interface FundsAttestation {
+  threshold: bigint;
+  ledger: number;
+  timestamp: number;
+  stillUnspent: boolean;
+  pool: string;
+}
+
+/** Reads the attestation for a request straight from the contract. No wallet needed. */
+export async function readFunds(req: FundsRequest): Promise<FundsAttestation | null> {
+  const sdkS = await import("@stellar/stellar-sdk");
+  const { rpc, Contract, TransactionBuilder, nativeToScVal, scValToNative, Account, Keypair } = sdkS;
+  const server = new rpc.Server(POOLS.rpcUrl);
+  const ctx = nativeToScVal(await fundsContext(req), { type: "u256" });
+  const read = async (fn: string) => {
+    const tx = new TransactionBuilder(new Account(Keypair.random().publicKey(), "0"), { fee: "100", networkPassphrase: POOLS.networkPassphrase }).addOperation(new Contract(FUNDS_CONTRACT).call(fn, ctx)).setTimeout(60).build();
+    const sim = await server.simulateTransaction(tx);
+    if (!("result" in sim) || !sim.result) throw new Error("Couldn't read the proof-of-funds contract");
+    return scValToNative(sim.result.retval);
+  };
+  const att = (await read("get")) as { threshold: bigint; ledger: number; timestamp: bigint; pool: string } | undefined;
+  if (!att) return null;
+  return { threshold: BigInt(att.threshold), ledger: Number(att.ledger), timestamp: Number(att.timestamp), pool: String(att.pool), stillUnspent: Boolean(await read("still_unspent")) };
 }

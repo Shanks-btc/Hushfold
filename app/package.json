@@ -24,6 +24,7 @@
     "qrcode": "1.5.4",
     "react": "19.2.7",
     "react-dom": "19.2.7",
+    "snarkjs": "0.7.5",
     "stellar-confidential-token-sdk": "file:../vendor/stellar-confidential-token-sdk-0.4.0.tgz",
     "stellar-private-payments": "^0.5.0"
   },

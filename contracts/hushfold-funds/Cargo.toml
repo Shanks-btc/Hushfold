@@ -1,0 +1,17 @@
+[package]
+name = "hushfold-funds"
+version = "0.1.0"
+edition = "2021"
+description = "Proof of funds for Stellar Private Payments pools: verifies Hushfold's own Groth16 circuit on chain and records an attestation"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["hazmat-crypto"] }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils", "hazmat-crypto"] }

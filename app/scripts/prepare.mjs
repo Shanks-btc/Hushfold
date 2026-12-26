@@ -77,6 +77,18 @@ console.log(`measured: ${bench ? `${bench.summary.payments} payments from ${benc
   const used = ["policy_tx_2_2_B", "keyOwnership", "selectiveDisclosure_1"];
   for (const stem of used) for (const ext of [".graph.bin", ".r1cs", "_proving_key.bin"]) await copyFile(join(spp, "dist", "circuits", stem + ext), join(out, "dist", "circuits", stem + ext));
   for (const f of ["circuits.json", "NOTICE.txt", "source-bundle.tar.gz"]) await copyFile(join(spp, "dist", "circuits", f), join(out, "dist", "circuits", f));
+  // Hushfold's one addition to the SDK (noteWitness, for the proof-of-funds circuit):
+  // rebuilt wasm and JS from vendor/spp-fork, laid over the npm package's files.
+  const fork = resolve(app, "..", "vendor", "spp-fork", "dist");
+  await cp(fork, join(out, "dist"), { recursive: true });
+  await copyFile(resolve(app, "..", "vendor", "spp-fork", "hushfold-note-witness.patch"), join(out, "dist", "HUSHFOLD-MODIFICATIONS.patch"));
   await copyFile(resolve(app, "..", "deployments", `pools-${network}.json`), join(app, "lib", "pool-deployment.json"));
+  // 5. Hushfold's own proof-of-funds circuit: witness generator and proving key, from circuits/build.
+  const zk = join(app, "public", "zk");
+  await mkdir(zk, { recursive: true });
+  await copyFile(resolve(app, "..", "circuits", "build", "hushfoldFunds_js", "hushfoldFunds.wasm"), join(zk, "hushfoldFunds.wasm"));
+  await copyFile(resolve(app, "..", "circuits", "build", "hushfoldFunds.zkey"), join(zk, "hushfoldFunds.zkey"));
+  await copyFile(resolve(app, "..", "circuits", "build", "verification_key.json"), join(zk, "verification_key.json"));
+  await copyFile(resolve(app, "..", "deployments", `funds-${network}.json`), join(app, "lib", "funds-deployment.json"));
   console.log(`vendored stellar-private-payments ${JSON.parse(readFileSync(join(spp, "package.json"), "utf8")).version} (circuits: ${used.join(", ")})`);
 }

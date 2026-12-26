@@ -11,3 +11,14 @@ app/lib/deployment.json
 app/next-env.d.ts
 app/lib/measured.json
 app/.data/
+# proof-of-funds build: keep the final key, verifying key, circuit wasm and r1cs; not the intermediate ceremony files
+circuits/build/pot_*.ptau
+circuits/build/funds_*.zkey
+circuits/build/*.sym
+circuits/build/hushfoldFunds_js/*.js
+circuits/build/hushfoldFunds_js/*.c
+circuits/test/fundsHelper_js/*.js
+app/public/zk/
+!circuits/build/hushfoldFunds_js/hushfoldFunds.wasm
+!vendor/spp-fork/dist/*.wasm
+!vendor/spp-fork/dist/workers/*.wasm

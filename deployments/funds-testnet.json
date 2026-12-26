@@ -1,0 +1,10 @@
+{
+  "network": "testnet",
+  "contract": "CCFFRLID35P2ZPD7LVHSDLJW27XAE3SX5MG5MHGH27ZQWO2HIHCBZSZ4",
+  "wasmSha256": "4cebd3e512914bb729a8f04e3a19f9c563e566f1495c79f6d9fd954864a14789",
+  "deployTx": "e2cbe23a4182fc042447b5aa48b392b0e283aad37845d23c290367f0a12175b8",
+  "pools": ["CBWAYYAPKGPM7RKTVNHWCIEPTSMHPIXD4337N76ZGIYAMGUES73EW2XF", "CAQI4VCAIQL3OVC4OHRWPEFYR2EI723TEJIBCOQF532EGXM7SUEYT7F7"],
+  "circuit": "circuits/hushfoldFunds.circom",
+  "verificationKey": "circuits/build/verification_key.json",
+  "zkey": "circuits/build/hushfoldFunds.zkey"
+}

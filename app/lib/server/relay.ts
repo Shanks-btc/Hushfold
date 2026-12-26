@@ -13,11 +13,15 @@
  *   negative: a transfer or a withdrawal, never a deposit (which would pull the
  *   relay's own tokens)
  * - no authorization entry for any address (the relay acts as source account)
+ * - or, the one other call it relays: `attest` on Hushfold's proof-of-funds
+ *   contract, which moves no money and needs no authorization (so the prover's
+ *   address isn't in that transaction either)
  * - a capped fee, and per-network-address and per-hour limits
  * It signs and returns; the user's browser submits.
  */
 import { Address, Keypair, Transaction, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk";
 import POOLS from "@/lib/pool-deployment.json";
+import FUNDS from "@/lib/funds-deployment.json";
 import { HttpError } from "./pool";
 import { getStore } from "./store";
 import { MAX_XDR_CHARS } from "./sponsor";
@@ -26,6 +30,7 @@ export const RELAY_MAX_FEE = 20_000_000; // 2 XLM; a private transfer costs abou
 export const RELAY_PER_IP_PER_DAY = 40;
 export const RELAY_PER_HOUR = 300;
 const POOL_IDS = new Set(POOLS.pools.filter((p) => p.enabled).map((p) => p.poolContractId));
+const FUNDS_ID: string = FUNDS.contract;
 
 function relayKey(): Keypair {
   const s = process.env.POOL_RELAY_SECRET ?? process.env.SPONSOR_SECRET;
@@ -38,7 +43,7 @@ export function relayAddress(): string | null {
 }
 
 /** Refuses anything but a pool transfer or withdrawal with the relay as sender. Returns the pool and the external amount. */
-export function checkRelayed(tx: Transaction, relay: string): { pool: string; extAmount: bigint } {
+export function checkRelayed(tx: Transaction, relay: string): { pool: string; extAmount: bigint; attest?: true } {
   if (tx.source !== relay) throw new HttpError(400, "the relay must be the transaction source");
   if (tx.operations.length !== 1) throw new HttpError(400, "exactly one operation is relayed");
   if (Number(tx.fee) > RELAY_MAX_FEE) throw new HttpError(400, `fee ${tx.fee} is over the relay's limit of ${RELAY_MAX_FEE} stroops`);
@@ -48,6 +53,19 @@ export function checkRelayed(tx: Transaction, relay: string): { pool: string; ex
   if (op.func.switch() !== xdr.HostFunctionType.hostFunctionTypeInvokeContract()) throw new HttpError(400, "only contract calls are relayed");
   const call = op.func.invokeContract();
   const pool = Address.fromScAddress(call.contractAddress()).toString();
+  const noAddressAuth = () => {
+    if ((op.auth ?? []).some((a) => a.credentials().switch() === xdr.SorobanCredentialsType.sorobanCredentialsAddress())) {
+      throw new HttpError(400, "the relayed call may not ask any address for authorization");
+    }
+  };
+  if (pool === FUNDS_ID) {
+    if (call.functionName().toString() !== "attest") throw new HttpError(400, "only attest is relayed on the proof-of-funds contract");
+    if (call.args().length !== 7) throw new HttpError(400, "attest takes seven arguments");
+    const target = Address.fromScVal(call.args()[0]!).toString();
+    if (!POOL_IDS.has(target)) throw new HttpError(400, `contract ${target} is not a Hushfold private pool`);
+    noAddressAuth();
+    return { pool: target, extAmount: 0n, attest: true };
+  }
   if (!POOL_IDS.has(pool)) throw new HttpError(400, `contract ${pool} is not a Hushfold private pool`);
   if (call.functionName().toString() !== "transact") throw new HttpError(400, "only transact is relayed");
   const args = call.args();
@@ -63,7 +81,7 @@ export function checkRelayed(tx: Transaction, relay: string): { pool: string; ex
   return { pool, extAmount };
 }
 
-export async function relay(input: { xdr?: unknown }, ip: string): Promise<{ xdr: string; relay: string; pool: string; kind: "transfer" | "withdrawal" }> {
+export async function relay(input: { xdr?: unknown }, ip: string): Promise<{ xdr: string; relay: string; pool: string; kind: "transfer" | "withdrawal" | "attest" }> {
   if (typeof input.xdr !== "string" || input.xdr.length > MAX_XDR_CHARS) throw new HttpError(400, "send { xdr: the transaction to relay }");
   const key = relayKey();
   let tx: Transaction;
@@ -74,12 +92,12 @@ export async function relay(input: { xdr?: unknown }, ip: string): Promise<{ xdr
   } catch {
     throw new HttpError(400, "not a transaction this relay can read");
   }
-  const { pool, extAmount } = checkRelayed(tx, key.publicKey());
+  const { pool, extAmount, attest } = checkRelayed(tx, key.publicKey());
   const store = getStore();
   const day = new Date().toISOString().slice(0, 10);
   const hour = new Date().toISOString().slice(0, 13);
   if ((await store.incr(`rl:relay:${ip}:${day}`, 86_400)) > RELAY_PER_IP_PER_DAY) throw new HttpError(429, "this network used its relayed transactions for today");
   if ((await store.incr(`rl:relay:all:${hour}`, 3600)) > RELAY_PER_HOUR) throw new HttpError(429, "the relay is busy, try again in an hour");
   tx.sign(key);
-  return { xdr: tx.toXDR(), relay: key.publicKey(), pool, kind: extAmount < 0n ? "withdrawal" : "transfer" };
+  return { xdr: tx.toXDR(), relay: key.publicKey(), pool, kind: attest ? "attest" : extAmount < 0n ? "withdrawal" : "transfer" };
 }

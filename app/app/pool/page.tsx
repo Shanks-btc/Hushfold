@@ -61,6 +61,7 @@ export default function PoolPage() {
   const [dMsg, setDMsg] = useState("");
   const [dAmts, setDAmts] = useState("1, 5, 20");
   const [dUrl, setDUrl] = useState("");
+  const [fundsReq, setFundsReq] = useState("");
   const [reqText, setReqText] = useState("");
   const [proofOut, setProofOut] = useState<{ note: string; text: string } | null>(null);
   const code = asset.code;
@@ -313,6 +314,23 @@ export default function PoolPage() {
                   </li>
                 ))}
               </ul>
+            </Card>
+          )}
+
+          {view && (
+            <Card title="Prove funds" subtitle="Prove you hold at least an amount in the pool, without showing how much, which notes, or your address. Hushfold's own zero-knowledge circuit proves it in this browser; Hushfold's contract verifies it on chain.">
+              <div className="space-y-3">
+                <p className="text-xs text-mist">Ask the person for a request (they make one at hushfold.vercel.app/funds) and paste it here.</p>
+                <textarea value={fundsReq} onChange={(e) => setFundsReq(e.target.value)} rows={2} aria-label="Their proof-of-funds request" placeholder="hf-fundsreq:…" className="w-full rounded-md border border-line bg-night p-2 font-mono text-xs outline-none focus:border-signal" />
+                <Button disabled={busy || !fundsReq.includes("hf-fundsreq:")} onClick={() => void act("Proving funds", async (s, lib) => {
+                  const req = lib.decodeFundsRequest(fundsReq);
+                  if (req.code !== code) throw new Error(`That request is for ${req.code}: switch to ${req.code} at the top`);
+                  const r = await lib.proveFunds(s, req, setStatus);
+                  return { label: `Proved at least ${fmt(BigInt(req.min))} ${req.code} to ${req.label}, verified on chain in ${(r.ms / 1000).toFixed(1)} s of proving`, hash: r.hash };
+                })}>
+                  Prove it
+                </Button>
+              </div>
             </Card>
           )}
 
