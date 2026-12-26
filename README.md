@@ -1,15 +1,14 @@
 # Hushfold
 
-*Private payments and balances on Stellar.*
+*The privacy-focused confidential wallet for Stellar.*
 
 [![test](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml/badge.svg)](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml)
 
-**Hushfold is a privacy-focused confidential wallet for Stellar: it hides your balances and payment amounts from everyone except you and your accountant, and with its private pool, who you pay.**
+**Hushfold keeps your balances and payment amounts hidden from everyone but you and the people you choose, and its private pool hides who you pay.**
 
-Every Stellar balance is public: anyone who knows your address can read what
-you hold and every payment you receive. In Hushfold your money stays
-**sealed**, and you choose who sees what. The wallet follows your money in
-four steps:
+On Stellar, every balance is public: anyone with your address can see what you
+hold and every payment you receive. Hushfold keeps your money **sealed** and
+lets you decide who sees what. It works in four steps, plus a private pool:
 
 | | What you do | What the chain shows |
 |---|---|---|
