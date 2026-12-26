@@ -62,7 +62,7 @@ re-checked by `npm run verify`).
 | **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows run against the live site (its invoice service and fee sponsor) and the deployed inboxes, each with its transaction, re-checked by `npm run verify`. 36 attacks, all refused, including spending pool notes twice, redirecting a withdrawal and a forged Groth16 proof. The private pool on the live site: 17 of 17 checks ([docs/pool-check.json](docs/pool-check.json)); claim links, 18 of 18 ([docs/link-check.json](docs/link-check.json)); pool receipts, 10 of 10 ([docs/receipt-check.json](docs/receipt-check.json)). A three-browser run on the live site: view key shared and opened, statements that add up, proof receipts, a receipt checked, 16 of 16 checks ([docs/browser-check.json](docs/browser-check.json)). On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)), and every step between two computers ([25 Dec run](docs/testnet-evidence.md#two-computers-on-the-live-site-2026-12-25)) |
 | **Innovation** (25) | Real Groth16 zero-knowledge proofs (BN254) made in the browser and verified on chain by Hushfold's own private pools, with a relay so a private payment names neither side, and claim links that pay someone with no account at all; Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else; a view key that reads one account without being able to spend, checked against the chain before it opens; balances and history that outlive the RPC's 7-day window. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business can register its own auditor key, so only the holder of that key can read its books, or share a view key and a CSV statement with whoever needs them. The private pool also hides who pays whom |
-| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [36 attacks](#we-attacked-it-first); [what we found and fixed](#what-we-found-building-it); one command re-checks every claim on this page |
+| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [36 attacks](#we-attacked-it-first); one command re-checks every claim on this page |
 
 ## Proof: every flow on the deployed contracts
 
@@ -453,47 +453,6 @@ attestations with too few or repeated signers, a cross-chain message for
 another inbox or chain, oversized amounts, fees over the cap, and an admin
 change by anyone but the admin.
 
-## What we found building it
-
-- **Every wallet would have broken a week after deploy.** The RPC keeps about
-  7 days of events; our first events age out on 29 Dec. With the RPC pretending
-  to keep only 3 hours, all four test wallets failed the SDK's on-chain balance
-  check. Fixed with the event archive; with it, all four rebuild the exact
-  balance and pass (`npm run archive:check`, [docs/archive-check.json](docs/archive-check.json)).
-- **A doctored archive couldn't fake a balance, but it could fake history.**
-  Each later event re-encrypts the whole balance, so a changed or missing old
-  event doesn't move the balance, and the SDK's check still passes. So the
-  wallet and View page also check that the decrypted history adds up to the
-  balance; a changed amount or a dropped payment is flagged
-  (`npm run attack:viewkey`).
-
-- **Our first pool attacks proved the wrong thing.** Changing the recipient or
-  amount of a withdrawal that had already landed was refused, but by the
-  spent-notes check, not by the proof. The attack run now holds back a fresh,
-  unsent withdrawal and tampers with that, and sends it untouched as a control,
-  which the pool accepts; so each refusal is the check it claims to be
-  (`npm run attack:pool`).
-
-- **The demo auditor registry publishes its auditor secret.** A token bound
-  to it can be read by anyone. Hushfold's tokens use our own registry; the
-  app's auditor page shows the published key reading 0 of 3 of our transfers
-  and the business's own key reading 3 of 3.
-- **Circle's forwarder lets anyone mint to the inbox.** Someone could mint a
-  payment to the inbox without the payee ever being credited. Fixed: the inbox
-  verifies Circle's attester signatures itself and marks each message credited.
-  Attacked live and recovered
-  ([`453973de`](https://stellar.expert/explorer/testnet/tx/453973de7fa1b66699f1ea377bf81984b745173ecb76f077273c4b03ecfe4b61) on today's contracts),
-  test `front_run_mint_through_forwarder_is_still_credited_once`.
-- **Anyone could claim another account's private invoice payment.** The pool
-  service accepted any confidential transfer as payment for any invoice. Fixed:
-  the payer must sign a note naming the transfer and the invoice. Attacked live
-  and refused.
-- **A relay first simulated at 32,885 testnet XLM**, from extending storage
-  for 120 days at testnet rent. Fixed: the inbox extends only its own instance,
-  by 7 days when under 1 day.
-- **USDC payments failed with contract error #13** until the fee treasury
-  had a USDC trustline. The deploy script now says so.
-
 ## How it runs
 
 ```
@@ -537,27 +496,6 @@ account `GBYSX6KYXQO7HWGKJQ55G4RYHGIX5PCB27UAN6JAP7RAZM5NFVQBEAKJ`.
 Groth16 verifier `CC32L6JAHGSDQNEYI76WLW2MFTQE5W47RWM6ZWW6M2ZY4UPJKK6XB2XZ`, public
 key registry `CCCHBXFX6TX5KO4RVDVIHNHW3N3UHDXUXFDJURKBVQWIDOO4YYIA3SMS`, relay
 (Hushfold's fee sponsor) `GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7`.
-
-## Road to mainnet
-
-Hushfold runs on testnet on purpose: two of the things it is built on are not
-ready to hold real money yet, and we would rather show that than hide it. This
-is what has to happen first, and who does it.
-
-| Before real money | Why | Who |
-|---|---|---|
-| Independent audit of the inbox contract, the relay and the fee sponsor | Our own tests and 36 live attacks are not an audit | Hushfold |
-| Stellar Private Payments audited, and its circuit keys made in a large public ceremony | It is a reference implementation, and today's testnet keys come from four contributors: if all four kept their randomness they could forge proofs | Nethermind, then Hushfold redeploys the pools |
-| Confidential Tokens on full zero-knowledge proofs | The on-chain verifier accepts UltraHonk proofs without the zero-knowledge option today; OpenZeppelin is moving it to full zero-knowledge | OpenZeppelin, then Hushfold redeploys the tokens |
-| Admin keys behind a multisig with a delay | One testnet account holds the inbox and pool admin roles. Neither can move anyone's money, but they can change fees, pause pool deposits and re-point the pool's block list | Hushfold |
-| More than one relay, with monitoring | One relay can refuse private sends (it can't take or redirect money); the relay and fee sponsor need balance alerts and per-account limits tuned for real traffic | Hushfold |
-| A block-list operator for the pools | The pools already check a block list on every deposit and spend; on mainnet someone accountable has to run it | Hushfold, or a compliance provider |
-| Start with low pool limits | The pools' per-deposit limits are set for testnet; with real money they start small and rise as the code earns trust | Hushfold |
-| Our own RPC and event indexer | Balances and pool notes are rebuilt from every event; today the archive is a Redis store on Vercel | Hushfold |
-
-Two things get easier on mainnet: storage rent is far lower (a new 224-byte
-entry costs 0.044 XLM on mainnet against 15.25 testnet XLM, [measured](#measured)),
-and Circle CCTP and real USDC and EURC are already there.
 
 ## Run it yourself
 

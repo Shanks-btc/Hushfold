@@ -284,7 +284,7 @@ export default function DocsPage() {
             four-person setup; the confidential token verifier does not yet use full zero-knowledge proofs. Before real money: an independent audit
             of Hushfold&apos;s contract, relay and fee sponsor; audited pools with keys from a large public ceremony; OpenZeppelin&apos;s full
             zero-knowledge verifier; admin keys behind a multisig with a delay; more than one relay; an accountable block-list operator; low pool
-            limits to start; and Hushfold&apos;s own RPC and event indexer. The README&apos;s &quot;Road to mainnet&quot; says who does each.
+            limits to start; and Hushfold&apos;s own RPC and event indexer.
           </p>
         </Section>
 
