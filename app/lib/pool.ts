@@ -462,7 +462,9 @@ const hex = (u: Uint8Array) => "0x" + Array.from(u, (b) => b.toString(16).padSta
 export function newPoolRequest(label: string, purpose = "proof of a pool payment"): PoolRequest {
   const l = label.trim().slice(0, 64);
   if (!l) throw new Error("Write who the receipt is for (your name or company)");
-  return { label: l, nonce: hex(crypto.getRandomValues(new Uint8Array(32))), purpose };
+  const n = crypto.getRandomValues(new Uint8Array(32));
+  n[0] = 0; // keeps the nonce below the BN254 field prime: 248 random bits
+  return { label: l, nonce: hex(n), purpose };
 }
 
 export const encodePoolRequest = (r: PoolRequest) => POOL_REQ_PREFIX + b64u(unescape(encodeURIComponent(JSON.stringify({ v: 1, ...r }))));
