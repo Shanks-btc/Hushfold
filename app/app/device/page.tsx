@@ -20,11 +20,11 @@ export default function DevicePage() {
       <Card>
         <PanelHead title="Open this wallet on another device" subtitle="Hushfold stores no account. Your keys come from your Stellar wallet's signature and your balances are rebuilt from the chain, so the same wallet anywhere opens the same sealed balances, history and pool notes." />
       </Card>
-      {signer.kind === "freighter" ? (
-        <Card title="With Freighter">
+      {signer.kind === "wallet" ? (
+        <Card title={`With ${signer.walletName ?? "your wallet"}`}>
           <ol className="list-decimal space-y-1.5 pl-5 text-sm text-fog">
-            <li>On the other device, add the same account to Freighter (import its secret key or recovery phrase there, in Freighter).</li>
-            <li>Open hushfold.vercel.app/app and press Connect Freighter.</li>
+            <li>On the other device, add the same account to {signer.walletName ?? "your wallet"} (import its recovery phrase there, in the wallet).</li>
+            <li>Open hushfold.vercel.app/app, press Connect a wallet and pick it.</li>
             <li>Approve the key message. Your sealed balances, history and private-pool notes appear: nothing to copy from here.</li>
           </ol>
         </Card>

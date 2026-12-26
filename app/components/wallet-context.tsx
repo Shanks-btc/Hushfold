@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ASSETS, assetByCode, type Asset } from "@/lib/config";
 import { withSponsor } from "@/lib/sponsor";
-import { connectFreighter, existingTestAccount, forgetTestAccount, testAccount, type AppSigner } from "@/lib/signers";
+import { existingTestAccount, forgetTestAccount, testAccount, type AppSigner } from "@/lib/signers";
+import type { WalletOption } from "@/lib/wallets";
 import { errMsg } from "@/lib/format";
 import type { PrivateWallet, WalletView } from "@/lib/wallet";
 
@@ -19,7 +20,11 @@ interface Ctx {
   status: string;
   error: string;
   busy: boolean;
-  connect: (how: "freighter" | "test") => Promise<void>;
+  /** "test": this browser's test account. "wallet": opens the wallet picker. A wallet id connects that wallet. */
+  connect: (how: "test" | "wallet" | { wallet: string }) => Promise<void>;
+  /** The wallet picker, while open: the wallets Hushfold can use. */
+  picker: WalletOption[] | null;
+  closePicker: () => void;
   disconnect: () => void;
   refresh: () => Promise<void>;
   /** Runs an action with busy/status/error handling, then refreshes. */
@@ -43,6 +48,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reveal, setRevealState] = useState(false);
+  const [picker, setPicker] = useState<WalletOption[] | null>(null);
   useEffect(() => {
     try {
       setRevealState(localStorage.getItem("pi:reveal") === "1");
@@ -102,11 +108,23 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   );
 
   const connect = useCallback(
-    async (how: "freighter" | "test") => {
+    async (how: "test" | "wallet" | { wallet: string }) => {
       setError("");
       setBusy(true);
       try {
-        await attach(how === "freighter" ? await connectFreighter() : await testAccount(setStatus));
+        if (how === "wallet") {
+          const { walletOptions } = await import("@/lib/wallets");
+          setPicker(await walletOptions());
+          return;
+        }
+        if (how === "test") await attach(await testAccount(setStatus));
+        else {
+          setPicker(null);
+          const { connectWallet } = await import("@/lib/wallets");
+          setStatus("Waiting for your wallet…");
+          await attach(await connectWallet(how.wallet));
+          setStatus("");
+        }
       } catch (e) {
         setError(errMsg(e));
         setStatus("");
@@ -117,7 +135,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     [attach],
   );
 
-  // Asset choice survives reloads; a test account reconnects silently (Freighter needs a click).
+  // Asset choice survives reloads; a test account reconnects silently (a wallet needs a click).
   useEffect(() => {
     setAssetState(assetByCode(localStorage.getItem(ASSET_KEY)));
     if (localStorage.getItem(LAST) === "test") {
@@ -152,6 +170,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setWallet(null);
     setView(null);
     localStorage.removeItem(LAST);
+    void import("@/lib/wallets").then((m) => m.disconnectWallet());
   }, []);
 
   const run = useCallback(
@@ -178,7 +197,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <WalletCtx.Provider value={{ signer, asset, setAsset, wallet, view, status, error, busy, connect, disconnect, refresh, run, setStatus, reveal, setReveal }}>
+    <WalletCtx.Provider value={{ signer, asset, setAsset, wallet, view, status, error, busy, connect, picker, closePicker: () => setPicker(null), disconnect, refresh, run, setStatus, reveal, setReveal }}>
       {children}
     </WalletCtx.Provider>
   );

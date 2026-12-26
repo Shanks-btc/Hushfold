@@ -16,7 +16,8 @@
  * other keys.
  */
 import { Address } from "@stellar/stellar-sdk";
-import type { AppSigner } from "@/lib/signers";
+import { Keypair } from "@stellar/stellar-sdk";
+import { keypairSigner, type AppSigner } from "@/lib/signers";
 import POOLS from "@/lib/pool-deployment.json";
 import { POOL_SERVICE_URL } from "@/lib/config";
 
@@ -93,20 +94,24 @@ export interface PoolSession {
   pools: Map<string, { own: PrivatePool; relayed: PrivatePool }>;
 }
 
-const sessions = new Map<string, Promise<PoolSession>>();
-
-/** Opens (once per page and account) the pool client: storage, sync, and the account's privacy keys. */
-export function openPool(signer: AppSigner, log: (m: string) => void = () => {}): Promise<PoolSession> {
-  let p = sessions.get(signer.publicKey);
-  if (!p) {
-    p = open(signer, log);
-    p.catch(() => sessions.delete(signer.publicKey));
-    sessions.set(signer.publicKey, p);
-  }
-  return p;
+interface PoolClient {
+  m: Sdk;
+  client: any;
+  relay: string;
 }
 
-async function open(signer: AppSigner, log: (m: string) => void): Promise<PoolSession> {
+let clientP: Promise<PoolClient> | null = null;
+
+/** Opens (once per page) the SDK client: this browser's encrypted note database, the circuits and the relay address. */
+export function poolClient(log: (m: string) => void = () => {}): Promise<PoolClient> {
+  if (!clientP) {
+    clientP = openClient(log);
+    clientP.catch(() => (clientP = null));
+  }
+  return clientP;
+}
+
+async function openClient(log: (m: string) => void): Promise<PoolClient> {
   const m = await sdk();
   const relayInfo = (await (await fetch(`${POOL_SERVICE_URL}/pool/relay`)).json()) as { relay?: string };
   if (!relayInfo.relay) throw new Error("The pool relay is not configured");
@@ -120,7 +125,7 @@ async function open(signer: AppSigner, log: (m: string) => void): Promise<PoolSe
   }
   const dbKey = unb64(raw);
   const circuitLock = await (await fetch(`${BASE}dist/circuits/circuits.json`)).json();
-  log("Opening your private pool…");
+  log("Opening the private pool…");
   let storage;
   try {
     storage = await m.Storage.open({ keyProvider: () => dbKey, createNew: fresh });
@@ -139,13 +144,31 @@ async function open(signer: AppSigner, log: (m: string) => void): Promise<PoolSe
   log("Reading the pools' history…");
   await client.sync();
   client.prepareProvers?.().catch(() => {});
+  return { m, client, relay: relayInfo.relay };
+}
+
+const sessions = new Map<string, Promise<PoolSession>>();
+
+/** Opens (once per page and account) the account's pool session: its privacy keys, for its own and relayed transactions. */
+export function openPool(signer: AppSigner, log: (m: string) => void = () => {}): Promise<PoolSession> {
+  let p = sessions.get(signer.publicKey);
+  if (!p) {
+    p = open(signer, log);
+    p.catch(() => sessions.delete(signer.publicKey));
+    sessions.set(signer.publicKey, p);
+  }
+  return p;
+}
+
+async function open(signer: AppSigner, log: (m: string) => void): Promise<PoolSession> {
+  const { client, relay } = await poolClient(log);
   const passphrase = POOLS.networkPassphrase;
   const own = await client.account({ networkPassphrase: passphrase }, ownSigner(signer));
   log("Deriving your pool keys from your wallet…");
   await own.derivePrivacyKeys();
-  const relayed = await client.account({ networkPassphrase: passphrase, userAddress: signer.publicKey, signerAddress: relayInfo.relay }, relaySigner(signer, relayInfo.relay));
+  const relayed = await client.account({ networkPassphrase: passphrase, userAddress: signer.publicKey, signerAddress: relay }, relaySigner(signer, relay));
   await relayed.derivePrivacyKeys();
-  return { address: signer.publicKey, relay: relayInfo.relay, client, own, relayed, pools: new Map() };
+  return { address: signer.publicKey, relay, client, own, relayed, pools: new Map() };
 }
 
 async function pools(s: PoolSession, code: string) {
@@ -246,4 +269,158 @@ export async function canReceive(s: PoolSession, address: string): Promise<boole
   } catch {
     return false;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Claim links: pay anyone privately, with no account and no address.  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A claim link holds a fresh keypair made for this one payment. The sender
+ * derives that keypair's pool keys and sends to them privately (through the
+ * relay, so neither side's address is in the transaction); nothing is
+ * registered on chain. Whoever opens the link derives the same keys, finds the
+ * note, and withdraws it to any address, or moves it into their own pool, again
+ * through the relay. The secret lives only in the link's fragment (after `#`),
+ * which browsers never send to a server. Until it is claimed, the sender can
+ * take it back the same way.
+ */
+export const LINK_PREFIX = "hf-claim:";
+
+export interface ClaimLink {
+  secret: string;
+  code: "XLM" | "USDC";
+  amount: string;
+  hash: string;
+  at: number;
+}
+
+const b64u = (s: string) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s: string) => atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+
+export function encodeLink(l: { secret: string; code: string; amount: string }): string {
+  return LINK_PREFIX + b64u(JSON.stringify({ v: 1, s: l.secret, c: l.code, n: l.amount }));
+}
+
+export function decodeLink(text: string): { secret: string; code: "XLM" | "USDC"; amount: bigint } {
+  let t = text.trim();
+  const at = t.indexOf(LINK_PREFIX);
+  if (at < 0) throw new Error("That isn't a Hushfold claim link");
+  t = decodeURIComponent(t.slice(at + LINK_PREFIX.length));
+  let j: { v?: number; s?: string; c?: string; n?: string };
+  try {
+    j = JSON.parse(unb64u(t));
+  } catch {
+    throw new Error("This claim link is damaged: copy the whole link again");
+  }
+  if (j.v !== 1 || !j.s || !j.c || !j.n || !poolAsset(j.c)) throw new Error("This claim link is damaged: copy the whole link again");
+  try {
+    Keypair.fromSecret(j.s);
+  } catch {
+    throw new Error("This claim link is damaged: copy the whole link again");
+  }
+  return { secret: j.s, code: j.c as "XLM" | "USDC", amount: BigInt(j.n) };
+}
+
+export const linkUrl = (l: { secret: string; code: string; amount: string }) => `${location.origin}/claim#${encodeLink(l)}`;
+
+const LINKS_KEY = (owner: string) => `hf:pool-links:${POOLS.network}:${owner}`;
+
+/** Links this account made in this browser, newest first (kept so it can take back an unclaimed one). */
+export function savedLinks(owner: string): ClaimLink[] {
+  try {
+    return JSON.parse(localStorage.getItem(LINKS_KEY(owner)) ?? "[]") as ClaimLink[];
+  } catch {
+    return [];
+  }
+}
+
+function saveLink(owner: string, l: ClaimLink) {
+  localStorage.setItem(LINKS_KEY(owner), JSON.stringify([l, ...savedLinks(owner)].slice(0, 50)));
+}
+
+export function forgetLink(owner: string, secret: string) {
+  localStorage.setItem(LINKS_KEY(owner), JSON.stringify(savedLinks(owner).filter((l) => l.secret !== secret)));
+}
+
+export interface LinkSession {
+  address: string;
+  code: "XLM" | "USDC";
+  relay: string;
+  client: any;
+  account: Account;
+  pool: PrivatePool;
+  keys: { note: string; enc: string };
+}
+
+const linkSessions = new Map<string, Promise<LinkSession>>();
+
+/** Opens the pool account inside a link. Every transaction it makes goes through the relay. */
+export function openLink(secret: string, code: "XLM" | "USDC", log: (m: string) => void = () => {}): Promise<LinkSession> {
+  const k = `${secret}:${code}`;
+  let p = linkSessions.get(k);
+  if (!p) {
+    p = (async () => {
+      const kp = Keypair.fromSecret(secret);
+      const { client, relay } = await poolClient(log);
+      const a = poolAsset(code)!;
+      const signer = keypairSigner(kp);
+      const account = await client.account({ networkPassphrase: POOLS.networkPassphrase, userAddress: kp.publicKey(), signerAddress: relay }, relaySigner(signer, relay));
+      const keys = await account.derivePrivacyKeys();
+      const pool = await account.pool({ poolContract: a.pool });
+      return { address: kp.publicKey(), code, relay, client, account, pool, keys: { note: String(keys.notePublicKey), enc: String(keys.encryptionPublicKey) } };
+    })();
+    p.catch(() => linkSessions.delete(k));
+    linkSessions.set(k, p);
+  }
+  return p;
+}
+
+export interface LinkState {
+  balance: bigint;
+  pending: bigint;
+  /** What a claim can send after the pool fee. */
+  claimable: bigint;
+  /** A note reached this link and has been spent: it was claimed (or taken back). */
+  claimed: boolean;
+  fee: bigint;
+}
+
+export async function linkState(l: LinkSession): Promise<LinkState> {
+  await l.client.sync();
+  const [balance, pending, fee, notes] = await Promise.all([l.pool.balance(), l.pool.pendingBalance(), l.pool.fee(), l.pool.notes()]);
+  const live = (notes as any[]).filter((n) => BigInt(n.amount ?? 0) > 0n);
+  const bal = BigInt(balance);
+  const f = BigInt(fee);
+  const claimable = bal > f ? BigInt(await l.pool.maxSpend()) : 0n;
+  return { balance: bal, pending: BigInt(pending), claimable, claimed: bal === 0n && live.length > 0 && live.every((n) => n.spent), fee: f };
+}
+
+/** Sends `amount` privately into a new claim link. Returns the link and the transaction. */
+export async function createLink(s: PoolSession, code: "XLM" | "USDC", amount: bigint): Promise<{ url: string; hash: string; link: ClaimLink; address: string }> {
+  const secret = Keypair.random().secret();
+  const l = await openLink(secret, code);
+  const p = await pools(s, code);
+  const hash = hashOf(await timed("Private send to a claim link: you own the notes you spend, they weren't spent before, and nothing is created from nothing", "policy_tx_2_2_B", () => p.relayed.transferToKeys(l.keys.note, l.keys.enc, amount)));
+  const link: ClaimLink = { secret, code, amount: amount.toString(), hash, at: Date.now() };
+  saveLink(s.address, link);
+  return { url: linkUrl(link), hash, link, address: l.address };
+}
+
+/** Claims a link to a public Stellar address (a withdrawal through the relay: the amount and that address are public). */
+export async function claimToAddress(l: LinkSession, to: string): Promise<{ hash: string; amount: bigint }> {
+  if (!/^G[A-Z2-7]{55}$/.test(to)) throw new Error("Enter a Stellar address (G…)");
+  const st = await linkState(l);
+  if (st.claimable <= 0n) throw new Error(st.claimed ? "This link has already been claimed" : "Nothing to claim yet");
+  const hash = hashOf(await timed("Claim link withdrawal: the link's keys own this note, it wasn't spent before, and it pays only the address you chose", "policy_tx_2_2_B", () => l.pool.withdraw(st.claimable, to)));
+  return { hash, amount: st.claimable };
+}
+
+/** Claims a link into the claimer's own pool balance: a private send through the relay, so neither address is in the transaction. */
+export async function claimIntoPool(l: LinkSession, s: PoolSession): Promise<{ hash: string; amount: bigint }> {
+  const st = await linkState(l);
+  if (st.claimable <= 0n) throw new Error(st.claimed ? "This link has already been claimed" : "Nothing to claim yet");
+  const k = await s.own.privacyKeys();
+  const hash = hashOf(await timed("Claim link into your pool: the link's keys own this note, and it goes to your keys privately", "policy_tx_2_2_B", () => l.pool.transferToKeys(String(k.notePublicKey), String(k.encryptionPublicKey), st.claimable)));
+  return { hash, amount: st.claimable };
 }

@@ -1,7 +1,8 @@
 /**
  * Two ways to act as a Stellar account in the app:
  *
- * - Freighter, the Stellar browser wallet (the user's own account).
+ * - The user's own Stellar wallet (Freighter, xBull, LOBSTR or Hana), through
+ *   Stellar Wallets Kit (`lib/wallets.ts`).
  * - A test account: a fresh testnet keypair created in this browser, funded by
  *   Friendbot, for trying the app without a wallet extension. Its secret key
  *   lives in this browser's localStorage, so it is only offered on testnet.
@@ -10,55 +11,22 @@
  * signing, which is what confidential keys are derived from.
  */
 import { Asset, Horizon, Keypair, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
-import {
-  isConnected,
-  requestAccess,
-  signMessage as freighterSignMessage,
-  signTransaction as freighterSignTransaction,
-} from "@stellar/freighter-api";
 import { sep53Payload } from "stellar-confidential-token-sdk";
 import type { Signer } from "stellar-confidential-token-sdk";
 import { DEPLOYMENT } from "./config";
-import { errMsg } from "./format";
 
 export interface AppSigner extends Signer {
-  kind: "freighter" | "test";
+  kind: "wallet" | "test";
+  /** For a connected wallet: its name, as shown to the user. */
+  walletName?: string;
   /** Raw ed25519 signature over the SEP-53 payload of `message`. */
   signMessage(message: Uint8Array): Promise<Uint8Array>;
 }
 
 const TEST_KEY = `pi:test-account:${DEPLOYMENT.network}`;
 
-export async function connectFreighter(): Promise<AppSigner> {
-  const conn = await isConnected();
-  if (!conn.isConnected) throw new Error("Freighter is not installed. Install it from freighter.app, or use a test account.");
-  const access = await requestAccess();
-  if (access.error) throw new Error(errMsg(access.error));
-  const address = access.address;
-  return {
-    kind: "freighter",
-    publicKey: address,
-    async sign(xdr: string) {
-      const r = await freighterSignTransaction(xdr, { networkPassphrase: DEPLOYMENT.networkPassphrase, address });
-      if (r.error) throw new Error(errMsg(r.error));
-      return r.signedTxXdr;
-    },
-    async signMessage(message: Uint8Array) {
-      const text = new TextDecoder().decode(message);
-      const r = await freighterSignMessage(text, { networkPassphrase: DEPLOYMENT.networkPassphrase, address });
-      if (r.error) throw new Error(errMsg(r.error));
-      if (r.signerAddress !== address) throw new Error(`Freighter signed with ${r.signerAddress}, expected ${address}`);
-      const s = r.signedMessage as unknown;
-      if (typeof s === "string") return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-      if (s instanceof Uint8Array) return new Uint8Array(s);
-      const data = (s as { data?: number[] })?.data;
-      if (Array.isArray(data)) return Uint8Array.from(data);
-      throw new Error("Freighter returned no usable signature");
-    },
-  };
-}
-
-function localSigner(kp: Keypair): AppSigner {
+/** A signer for a keypair held in this page (test accounts, and the keys inside a claim link). */
+export function keypairSigner(kp: Keypair): AppSigner {
   return {
     kind: "test",
     publicKey: kp.publicKey(),
@@ -76,7 +44,7 @@ function localSigner(kp: Keypair): AppSigner {
 export function existingTestAccount(): AppSigner | null {
   if (DEPLOYMENT.networkPassphrase !== Networks.TESTNET) return null;
   const s = typeof window === "undefined" ? null : localStorage.getItem(TEST_KEY);
-  return s ? localSigner(Keypair.fromSecret(s)) : null;
+  return s ? keypairSigner(Keypair.fromSecret(s)) : null;
 }
 
 /** Creates (or reuses) this browser's test account, funds it and adds a USDC trustline. */
@@ -89,7 +57,7 @@ export async function testAccount(log: (m: string) => void): Promise<AppSigner> 
   const fb = await fetch(`https://friendbot.stellar.org?addr=${kp.publicKey()}`);
   if (!fb.ok) throw new Error(`Friendbot failed (${fb.status})`);
   localStorage.setItem(TEST_KEY, kp.secret());
-  const signer = localSigner(kp);
+  const signer = keypairSigner(kp);
   for (const a of DEPLOYMENT.assets) if (a.issuer) await addTrustline(signer, a.code, log);
   return signer;
 }
@@ -104,7 +72,7 @@ export function importTestAccount(secret: string): AppSigner {
     throw new Error("That is not a Stellar secret key (it starts with S and has 56 characters)");
   }
   localStorage.setItem(TEST_KEY, kp.secret());
-  return localSigner(kp);
+  return keypairSigner(kp);
 }
 
 /** This browser's test account secret, to open the same wallet on another device. */

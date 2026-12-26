@@ -1,18 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AddrLink, Button, Card, Field, Note, Tabs, TxLink } from "@/components/ui";
+import { AddrLink, Button, Card, Copy, Field, Note, Tabs, TxLink } from "@/components/ui";
 import { useWallet } from "@/components/wallet-context";
 import { PanelHead } from "@/components/wallet-top";
 import { DEPLOYMENT } from "@/lib/config";
 import { errMsg, fmt, parseUsdc, short } from "@/lib/format";
-import type { PoolSession, PoolView } from "@/lib/pool";
+import type { ClaimLink, PoolSession, PoolView } from "@/lib/pool";
 
 interface Done {
   label: string;
   hash: string;
   check?: { source: string; senderIn: boolean; recipientIn: boolean; amountIn: boolean };
+  link?: string;
 }
+
+type LinkStatus = "waiting" | "claimed" | "arriving" | "checking";
 
 /** What a relayed transaction gives away: its source, and whether either address or the amount appears anywhere in it. */
 async function inspect(hash: string, sender: string, recipient: string, amount: bigint): Promise<Done["check"]> {
@@ -50,12 +53,26 @@ export default function PoolPage() {
   const [amount, setAmount] = useState("");
   const [to, setTo] = useState("");
   const [done, setDone] = useState<Done | null>(null);
+  const [mode, setMode] = useState<"address" | "link">("address");
+  const [links, setLinks] = useState<(ClaimLink & { status: LinkStatus })[]>([]);
   const code = asset.code;
   const supported = code === "XLM" || code === "USDC";
 
   const refresh = useCallback(async (s: PoolSession) => {
-    const { poolView } = await import("@/lib/pool");
-    setView(await poolView(s, code));
+    const lib = await import("@/lib/pool");
+    setView(await lib.poolView(s, code));
+    const mine = lib.savedLinks(s.address).filter((l) => l.code === code);
+    setLinks(mine.map((l) => ({ ...l, status: "checking" as LinkStatus })));
+    const out: (ClaimLink & { status: LinkStatus })[] = [];
+    for (const l of mine) {
+      try {
+        const st = await lib.linkState(await lib.openLink(l.secret, l.code));
+        out.push({ ...l, status: st.claimed ? "claimed" : st.balance > 0n ? "waiting" : "arriving" });
+      } catch {
+        out.push({ ...l, status: "arriving" });
+      }
+    }
+    setLinks(out);
   }, [code]);
 
   useEffect(() => {
@@ -180,6 +197,29 @@ export default function PoolPage() {
               )}
               {tab === "send" && (
                 <>
+                  <div className="flex gap-2 text-sm" role="radiogroup" aria-label="Send to">
+                    {([["address", "To a Stellar address"], ["link", "As a link"]] as const).map(([v, l]) => (
+                      <button key={v} type="button" role="radio" aria-checked={mode === v} onClick={() => { setMode(v); setDone(null); }} className={`press rounded-full border px-3 py-1 ${mode === v ? "border-signal text-white" : "border-line text-mist hover:text-white"}`}>
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                  {mode === "link" ? (
+                    <>
+                      <p className="text-sm text-mist">For anyone, even with no Stellar account. The money goes privately to fresh keys inside a link; whoever opens it claims it to any address or into their own pool. The chain shows only that Hushfold&apos;s relay sent a pool transaction. Send the link privately: anyone who has it can claim it.</p>
+                      <Field label={`Amount (${code})`} value={amount} onChange={setAmount} placeholder="2.00" />
+                      <Button
+                        disabled={busy || !view || parsed === null}
+                        onClick={() => void act("Sending it into a link", async (s, lib) => {
+                          const r = await lib.createLink(s, code, parsed!);
+                          return { label: `${fmt(parsed!)} ${code} sent privately into a link`, hash: r.hash, link: r.url, check: await inspect(r.hash, s.address, r.address, parsed!) };
+                        })}
+                      >
+                        Make a {parsed !== null ? `${fmt(parsed)} ${code} ` : ""}link
+                      </Button>
+                    </>
+                  ) : (
+                  <>
                   <p className="text-sm text-mist">To anyone who opened Hushfold&apos;s pool once. The chain shows only that Hushfold&apos;s relay sent a pool transaction: not you, not them, not the amount.</p>
                   <Field label="Their Stellar address" value={to} onChange={setTo} placeholder="G…" mono />
                   <Field label={`Amount (${code})`} value={amount} onChange={setAmount} placeholder="2.00" />
@@ -194,6 +234,8 @@ export default function PoolPage() {
                   >
                     Send {parsed !== null ? `${fmt(parsed)} ${code}` : ""} privately
                   </Button>
+                  </>
+                  )}
                 </>
               )}
               {tab === "out" && (
@@ -212,6 +254,14 @@ export default function PoolPage() {
               {done && (
                 <div className="space-y-2">
                   <Note tone="ok">{done.label}: <TxLink hash={done.hash} /></Note>
+                  {done.link && (
+                    <div className="rounded-xl border border-signal/60 p-3">
+                      <p className="text-sm text-white">The link</p>
+                      <p className="mt-1 break-all font-mono text-xs text-fog">{done.link}</p>
+                      <div className="mt-2"><Copy text={done.link} label="Copy link" /></div>
+                      <p className="mt-2 text-xs text-mist">Anyone with it can claim the money once, so send it privately. Until it&apos;s claimed you can take it back below.</p>
+                    </div>
+                  )}
                   {done.check && (
                     <Note tone={done.check.senderIn || done.check.recipientIn || done.check.amountIn ? "warn" : "ok"}>
                       Checked on chain: the transaction&apos;s source is {done.check.source === session?.relay ? "Hushfold's relay" : <AddrLink address={done.check.source} />}. Your address is {done.check.senderIn ? "in it" : "not in it"}, theirs is {done.check.recipientIn ? "in it" : "not in it"}, and the amount is {done.check.amountIn ? "in it" : "not in it"}.
@@ -221,6 +271,38 @@ export default function PoolPage() {
               )}
             </div>
           </Card>
+
+          {links.length > 0 && (
+            <Card title="Your links" subtitle="Links you made in this browser. Taking one back moves its money into your own pool, privately.">
+              <ul className="rows divide-y divide-line text-sm">
+                {links.map((l) => (
+                  <li key={l.secret} className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-fog">
+                      <span className="num font-mono text-white">{fmt(BigInt(l.amount))} {code}</span>{" "}
+                      <span className="text-xs text-mist">{new Date(l.at).toLocaleString()}</span>
+                      <span className="block text-xs">{l.status === "claimed" ? "Claimed" : l.status === "waiting" ? "Waiting to be claimed" : l.status === "arriving" ? "Arriving" : "Checking…"}</span>
+                    </span>
+                    {l.status === "waiting" && (
+                      <span className="flex gap-2">
+                        <Copy text={(typeof window !== "undefined" ? location.origin : "") + "/claim#" + encodeLinkSafe(l)} label="Copy" />
+                        <Button kind="secondary" disabled={busy} onClick={() => void act("Taking the link back", async (s, lib) => {
+                          const r = await lib.claimIntoPool(await lib.openLink(l.secret, l.code), s);
+                          return { label: `${fmt(r.amount)} ${code} taken back into your pool`, hash: r.hash };
+                        })}>
+                          Take back
+                        </Button>
+                      </span>
+                    )}
+                    {l.status === "claimed" && (
+                      <button type="button" className="link-u text-xs text-mist hover:text-white" onClick={() => void import("@/lib/pool").then((lib) => { lib.forgetLink(signer.publicKey, l.secret); setLinks((x) => x.filter((y) => y.secret !== l.secret)); })}>
+                        Remove
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           {view && view.notes.some((n) => n.amount > 0n) && (
             <Card title={`Notes (${view.notes.filter((n) => n.amount > 0n).length})`} subtitle="Each note is an encrypted amount in the pool that only your keys open. Spending one publishes only its nullifier, which can't be linked back to it.">
@@ -238,4 +320,10 @@ export default function PoolPage() {
       )}
     </>
   );
+}
+
+/** The claim-link text for a saved link (same encoding as lib/pool's encodeLink, kept here so the list renders without loading the SDK). */
+function encodeLinkSafe(l: ClaimLink): string {
+  const j = JSON.stringify({ v: 1, s: l.secret, c: l.code, n: l.amount });
+  return "hf-claim:" + btoa(j).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }

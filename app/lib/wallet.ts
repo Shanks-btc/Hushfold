@@ -122,10 +122,10 @@ async function deriveSecret(signer: AppSigner, token: string, log: Log): Promise
   const message = skSigningMessage(token, signer.publicKey);
   const payload = sep53Payload(message);
   const pk = Keypair.fromPublicKey(signer.publicKey);
-  const rounds = signer.kind === "freighter" ? 2 : 1;
+  const rounds = signer.kind === "wallet" ? 2 : 1;
   const sigs: Uint8Array[] = [];
   for (let i = 0; i < rounds; i++) {
-    if (signer.kind === "freighter") log(`Approve the key message in Freighter (${i + 1} of ${rounds})…`);
+    if (signer.kind === "wallet") log(`Approve the key message in ${signer.walletName ?? "your wallet"} (${i + 1} of ${rounds})…`);
     const sig = await signer.signMessage(message);
     if (!pk.verify(Buffer.from(payload), Buffer.from(sig))) {
       throw new Error("The wallet's signature does not match this account, so no key was derived");
@@ -169,7 +169,7 @@ export class PrivateWallet {
       keys = null;
     }
     if (!keys) {
-      if (signer.kind === "freighter") log(`Creating your ${asset.code} key: approve in Freighter.`);
+      if (signer.kind === "wallet") log(`Creating your ${asset.code} key: approve in ${signer.walletName ?? "your wallet"}.`);
       keys = deriveKeys(await deriveSecret(signer, asset.ctoken, log), addrF);
       if (!fits(keys)) throw new Error("This account is registered under a different key than this wallet derives");
       localStorage.setItem(skKey, toHex32(keys.sk));

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ProofReceipt } from "@/components/proof-receipt";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { DEPLOYMENT } from "@/lib/config";
 import { short } from "@/lib/format";
 import { Button, Note } from "./ui";
@@ -83,8 +83,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
 function AppShell({ children, path }: { path: string; children: ReactNode }) {
   const { signer, status, error, busy, connect, disconnect } = useWallet();
-  // The view-key page is for someone given read access: no wallet needed.
-  const readOnly = path === "/view";
+  // The view-key and claim pages are for someone given a key or a link: no wallet needed.
+  const readOnly = path === "/view" || path === "/claim";
   return (
     <div className="mx-auto max-w-[30rem] px-4 pb-24">
       <header className="flex items-center justify-between gap-3 py-5">
@@ -109,13 +109,13 @@ function AppShell({ children, path }: { path: string; children: ReactNode }) {
         <section className="mt-6 rounded-3xl border border-line bg-surface p-6 text-center">
           <h1 className="text-xl font-medium text-white">Open your confidential wallet</h1>
           <p className="mt-1 font-mono text-sm text-signal">Private payments and balances on Stellar.</p>
-          <p className="mt-3 text-sm text-mist">Use Freighter, or a test account made in this browser. Testnet only, and you need no XLM: Hushfold pays the network fees.</p>
+          <p className="mt-3 text-sm text-mist">Use your Stellar wallet (Freighter, xBull, LOBSTR or Hana), or a test account made in this browser. Testnet only, and you need no XLM: Hushfold pays the network fees.</p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button disabled={busy} onClick={() => void connect("test")}>
               Use a test account
             </Button>
-            <Button kind="secondary" disabled={busy} onClick={() => void connect("freighter")}>
-              Connect Freighter
+            <Button kind="secondary" disabled={busy} onClick={() => void connect("wallet")}>
+              Connect a wallet
             </Button>
           </div>
           <ImportTestAccount />
@@ -127,9 +127,10 @@ function AppShell({ children, path }: { path: string; children: ReactNode }) {
       <div className="mt-5 space-y-2" aria-live="polite">
         {status && <Note>{status}</Note>}
         {error && <Note tone="warn">{error}</Note>}
-        {!readOnly && <ProofReceipt />}
+        {path !== "/view" && <ProofReceipt />}
       </div>
       <main className="mt-4 space-y-4">{children}</main>
+      <WalletPicker />
     </div>
   );
 }
@@ -214,5 +215,52 @@ function AddressChip({ address, test }: { address: string; test: boolean }) {
     >
       {copied ? "Address copied" : `${test ? "test " : ""}${short(address, 4)}`}
     </button>
+  );
+}
+
+/** Picks one of the Stellar wallets Hushfold can use (Stellar Wallets Kit). */
+function WalletPicker() {
+  const { picker, closePicker, connect } = useWallet();
+  useEffect(() => {
+    if (!picker) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && closePicker();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [picker, closePicker]);
+  if (!picker) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={closePicker} role="presentation">
+      <div role="dialog" aria-modal="true" aria-labelledby="pick-title" className="w-full max-w-sm rounded-3xl border border-line bg-surface p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="pick-title" className="font-medium text-white">Connect a wallet</h2>
+            <p className="mt-1 text-xs text-mist">Your keys come from your wallet&apos;s signature on a message, so Hushfold lists the wallets that can sign one. Set it to testnet.</p>
+          </div>
+          <button type="button" onClick={closePicker} aria-label="Close" className="press rounded-full p-1 text-mist hover:text-white">✕</button>
+        </div>
+        <ul className="mt-4 space-y-2">
+          {picker.map((w) => (
+            <li key={w.id}>
+              {w.available ? (
+                <button type="button" onClick={() => void connect({ wallet: w.id })} className="press flex w-full items-center gap-3 rounded-2xl border border-line px-3 py-2.5 text-left hover:border-signal">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={w.icon} alt="" className="h-7 w-7 rounded-lg" />
+                  <span className="flex-1 text-sm text-white">{w.name}</span>
+                  <span className="text-xs text-signal">Connect</span>
+                </button>
+              ) : (
+                <a href={w.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl border border-line px-3 py-2.5 opacity-70 hover:opacity-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={w.icon} alt="" className="h-7 w-7 rounded-lg grayscale" />
+                  <span className="flex-1 text-sm text-fog">{w.name}</span>
+                  <span className="text-xs text-mist">Not installed: get it</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-mist">Albedo and Rabet can&apos;t sign messages, so they can&apos;t make Hushfold keys.</p>
+      </div>
+    </div>
   );
 }

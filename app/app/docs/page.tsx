@@ -296,7 +296,7 @@ export default function DocsPage() {
               [
                 "Open it",
                 <>
-                  Press <span className="text-white">Open Hushfold</span>. Connect Freighter, or press &quot;Use a test account&quot; to get a funded
+                  Press <span className="text-white">Open Hushfold</span>. Connect your wallet (Freighter, xBull, LOBSTR or Hana), or press &quot;Use a test account&quot; to get a funded
                   testnet account made in your browser.
                 </>,
               ],
