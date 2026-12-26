@@ -86,7 +86,7 @@ try {
   await shot(A, "1-made");
 
   let out = await verify(V, receipt);
-  check("V checks it with no wallet: Verified, 3 XLM, made for V's request, still unspent", /^Verified$/m.test(out) && /\b3 XLM in one note/.test(out) && /Made for your request/.test(out) && /still unspent/.test(out), out.match(/(Verified|Not verified)[\s\S]{0,60}/)?.[0]?.replace(/\s+/g, " ") ?? "");
+  check("V checks it with no wallet: Verified, 3 XLM, made for V's request, still unspent", /^Verified$/m.test(out) && /\b3\s+XLM in one note/.test(out) && /Made for your request/.test(out) && /still unspent/.test(out), out.match(/(Verified|Not verified)[\s\S]{0,60}/)?.[0]?.replace(/\s+/g, " ") ?? "");
   await shot(V, "2-verified");
 
   const body = JSON.parse(unb64u(receipt.slice("hf-poolproof:".length)));

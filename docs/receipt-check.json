@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-26T22:08:35.684Z",
+  "ranAt": "2026-12-26T22:14:24.208Z",
   "base": "https://hushfold.vercel.app",
-  "passed": 2,
-  "total": 3,
+  "passed": 10,
+  "total": 10,
   "results": [
     {
       "check": "A moves 3 XLM into the pool",
@@ -15,9 +15,44 @@
       "detail": "hf-poolreq:eyJ2IjoxLCJsYWJlbCI…"
     },
     {
-      "check": "run finished",
-      "ok": false,
-      "detail": "locator.waitFor: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Copy receipt' }) to be visible\u001b[22m\n"
+      "check": "A makes a receipt for its 3 XLM note, answering V's request (proof made in the browser)",
+      "ok": true,
+      "detail": "2.5 s, 1597 characters"
+    },
+    {
+      "check": "the proof card shows the disclosure proof",
+      "ok": true,
+      "detail": "Proof made in your browser Pool receipt: you own this unspent note and its amount, for this request only. All 2 Proving "
+    },
+    {
+      "check": "V checks it with no wallet: Verified, 3 XLM, made for V's request, still unspent",
+      "ok": true,
+      "detail": "Verified 3 XLM in one note they own in the pool ✓ The Groth16 proof "
+    },
+    {
+      "check": "refused: the same receipt with its 'for' name changed",
+      "ok": true,
+      "detail": "✕ | ✕"
+    },
+    {
+      "check": "refused: one character of the proof changed",
+      "ok": true,
+      "detail": "✕"
+    },
+    {
+      "check": "refused: the receipt checked against V's newer request code (made for another request)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "after A spends the note: the receipt still verifies, and says the note was spent since",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the payment link has a QR code",
+      "ok": true,
+      "detail": ""
     }
   ]
 }

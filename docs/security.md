@@ -142,6 +142,16 @@ claim into the claimer's own pool is a private send. Checked end to end on the
 live site, including a damaged link, an unfunded payout address, a second claim
 and a link taken back (`npm run links`, [docs/link-check.json](link-check.json)).
 
+**Pool receipts** (`/verify`, `proveNote` and `checkPoolReceipt` in
+`app/lib/pool.ts`). Stellar Private Payments' selective disclosure: a Groth16
+proof that the prover owns one unspent note and its amount, bound to the
+checker's name, purpose and a fresh nonce from their request code. The
+verifying-key hash is pinned in the app from the protocol's published table,
+never taken from the receipt. The checker sees the note's amount and nullifier,
+so they can later see when it is spent; nothing else of the prover's. Anyone
+holding a receipt can show it, so the page checks it names this checker's own
+request. Its keys come from the same small trusted setup as the pool's.
+
 **Wallets** (`app/lib/wallets.ts`). Connected through Stellar Wallets Kit,
 limited to wallets that can sign SEP-53 messages (Freighter, xBull, LOBSTR,
 Hana), because keys are derived from that signature. Every message signature a

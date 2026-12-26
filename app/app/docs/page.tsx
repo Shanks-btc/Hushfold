@@ -267,6 +267,11 @@ export default function DocsPage() {
             can claim it once, so send it privately; until it&apos;s claimed, you can take it back.
           </p>
           <p>
+            <span className="text-white">Prove one pool note.</span> The person checking makes a request code at /verify, with no wallet. You
+            answer from a note on the Pool page with a receipt: a zero-knowledge proof that you own that note and its amount, made for their
+            request. They see that note, and when it&apos;s spent; nothing else you hold.
+          </p>
+          <p>
             <span className="text-white">What stays public:</span> moving money in (your account and the amount) and withdrawing (the amount and
             where it goes). Your pool keys come from your wallet&apos;s signature, so the same wallet on another device finds the same notes. Pools
             are a reference implementation, not yet audited, with circuit keys from a small trusted setup: testnet only.
