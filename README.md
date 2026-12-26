@@ -532,6 +532,27 @@ Groth16 verifier `CC32L6JAHGSDQNEYI76WLW2MFTQE5W47RWM6ZWW6M2ZY4UPJKK6XB2XZ`, pub
 key registry `CCCHBXFX6TX5KO4RVDVIHNHW3N3UHDXUXFDJURKBVQWIDOO4YYIA3SMS`, relay
 (Hushfold's fee sponsor) `GDWJ4YZ5JKFWSL3JAUOHRTN3X4YEHOR2VSME3YYMODOTFKAC5YLGPFG7`.
 
+## Road to mainnet
+
+Hushfold runs on testnet on purpose: two of the things it is built on are not
+ready to hold real money yet, and we would rather show that than hide it. This
+is what has to happen first, and who does it.
+
+| Before real money | Why | Who |
+|---|---|---|
+| Independent audit of the inbox contract, the relay and the fee sponsor | Our own tests and 36 live attacks are not an audit | Hushfold |
+| Stellar Private Payments audited, and its circuit keys made in a large public ceremony | It is a reference implementation, and today's testnet keys come from four contributors: if all four kept their randomness they could forge proofs | Nethermind, then Hushfold redeploys the pools |
+| Confidential Tokens on full zero-knowledge proofs | The on-chain verifier accepts UltraHonk proofs without the zero-knowledge option today; OpenZeppelin is moving it to full zero-knowledge | OpenZeppelin, then Hushfold redeploys the tokens |
+| Admin keys behind a multisig with a delay | One testnet account holds the inbox and pool admin roles. Neither can move anyone's money, but they can change fees, pause pool deposits and re-point the pool's block list | Hushfold |
+| More than one relay, with monitoring | One relay can refuse private sends (it can't take or redirect money); the relay and fee sponsor need balance alerts and per-account limits tuned for real traffic | Hushfold |
+| A block-list operator for the pools | The pools already check a block list on every deposit and spend; on mainnet someone accountable has to run it | Hushfold, or a compliance provider |
+| Start with low pool limits | The pools' per-deposit limits are set for testnet; with real money they start small and rise as the code earns trust | Hushfold |
+| Our own RPC and event indexer | Balances and pool notes are rebuilt from every event; today the archive is a Redis store on Vercel | Hushfold |
+
+Two things get easier on mainnet: storage rent is far lower (a new 224-byte
+entry costs 0.044 XLM on mainnet against 15.25 testnet XLM, [measured](#measured)),
+and Circle CCTP and real USDC and EURC are already there.
+
 ## Run it yourself
 
 Rust 1.97.0 (pinned in `rust-toolchain.toml`) with the `wasm32v1-none` target, the

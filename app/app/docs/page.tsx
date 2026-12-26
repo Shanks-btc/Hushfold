@@ -20,6 +20,7 @@ const SECTIONS = [
   { id: "invoices", label: "Invoices that name no one" },
   { id: "proving", label: "Receipts, view keys, auditors" },
   { id: "pool", label: "The private pool: hide who you pay" },
+  { id: "mainnet", label: "Why testnet" },
   { id: "fees", label: "Fees: Hushfold pays them" },
   { id: "end-to-end", label: "A payment, end to end" },
   { id: "using", label: "Using the wallet" },
@@ -269,6 +270,16 @@ export default function DocsPage() {
             <span className="text-white">What stays public:</span> moving money in (your account and the amount) and withdrawing (the amount and
             where it goes). Your pool keys come from your wallet&apos;s signature, so the same wallet on another device finds the same notes. Pools
             are a reference implementation, not yet audited, with circuit keys from a small trusted setup: testnet only.
+          </p>
+        </Section>
+
+        <Section id="mainnet" title="Why testnet, and what mainnet needs">
+          <p>
+            Hushfold runs on testnet on purpose. The private pools are a reference implementation, not yet audited, with circuit keys from a
+            four-person setup; the confidential token verifier does not yet use full zero-knowledge proofs. Before real money: an independent audit
+            of Hushfold&apos;s contract, relay and fee sponsor; audited pools with keys from a large public ceremony; OpenZeppelin&apos;s full
+            zero-knowledge verifier; admin keys behind a multisig with a delay; more than one relay; an accountable block-list operator; low pool
+            limits to start; and Hushfold&apos;s own RPC and event indexer. The README&apos;s &quot;Road to mainnet&quot; says who does each.
           </p>
         </Section>
 
