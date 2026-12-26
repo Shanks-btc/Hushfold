@@ -461,7 +461,7 @@ export function historyTotal(activity: Activity[]): bigint | null {
   return t;
 }
 
-/** The viewing key of this wallet for its asset, as a code to hand to an accountant. */
+/** The viewing key of this wallet for its asset, as a code to hand to someone you choose. */
 export function viewKeyOf(w: PrivateWallet): string {
   return w.viewKey();
 }

@@ -106,7 +106,7 @@ export default function AuditorPage() {
   return (
     <>
       <Card>
-        <PanelHead title="For businesses: your auditor key" subtitle="Register your own auditor key, pick it when you register, and let your accountant read your books with it. Hushfold, other businesses and the public cannot." />
+        <PanelHead title="For businesses: your auditor key" subtitle="Register your own auditor key, pick it when you register, and let whoever keeps your books read them with it. Hushfold, other businesses and the public cannot." />
       </Card>
       <Card
         title="Read the payments you audit"

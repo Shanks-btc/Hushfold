@@ -52,7 +52,7 @@ export default function ProvePage() {
   return (
     <>
       <Card>
-        <PanelHead title="Prove" subtitle="A receipt proves the amount of one payment to one person, and nothing else. A view key lets one person, such as your accountant, read this whole account: its balance and every payment, but never spend." />
+        <PanelHead title="Prove" subtitle="A receipt proves the amount of one payment to one person, and nothing else. A view key lets one person you choose read this whole account: its balance and every payment, but never spend." />
         <div className="mt-4">
         <Tabs
           value={side}

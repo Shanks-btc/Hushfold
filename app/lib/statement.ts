@@ -1,4 +1,4 @@
-/** A plain CSV statement of one account's hidden-balance history, for an accountant. */
+/** A plain CSV statement of one account's hidden-balance history. */
 import type { Activity } from "@/lib/wallet";
 import { DEPLOYMENT as D } from "@/lib/config";
 import { fmt } from "@/lib/format";
