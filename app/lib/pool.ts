@@ -543,3 +543,56 @@ export async function checkPoolReceipt(text: string, req: PoolRequest): Promise<
   };
   return { ...res, forYou, ok: res.proof && res.context && res.root && forYou, code: pool.code, amount: BigInt(r.publicInputs?.amounts?.[0] ?? 0), label: String(c.authorityLabel ?? ""), purpose: String(c.purpose ?? ""), issuedAt: String(r.issuedAt ?? "") };
 }
+
+/* ------------------------------------------------------------------ */
+/* Donations: give to a creator through the pool.                       */
+/* ------------------------------------------------------------------ */
+
+export interface DonationPage {
+  to: string;
+  code: "XLM" | "USDC";
+  name: string;
+  message: string;
+  amounts: string[];
+}
+
+/** The donation page link: everything is in the query, nothing is stored on a server. */
+export function donationUrl(d: DonationPage): string {
+  const q = new URLSearchParams({ to: d.to, asset: d.code, name: d.name.slice(0, 60), msg: d.message.slice(0, 200), amounts: d.amounts.join(",") });
+  return `${location.origin}/donate?${q.toString()}`;
+}
+
+export function readDonationPage(search: string): DonationPage {
+  const q = new URLSearchParams(search);
+  const to = q.get("to") ?? "";
+  const code = (q.get("asset") ?? "XLM").toUpperCase();
+  if (!/^G[A-Z2-7]{55}$/.test(to)) throw new Error("This donation link has no valid Stellar address");
+  if (!poolAsset(code)) throw new Error(`Hushfold has no private pool for ${code}`);
+  const amounts = (q.get("amounts") ?? "1,5,20").split(",").map((a) => a.trim()).filter((a) => /^\d+(\.\d{1,7})?$/.test(a)).slice(0, 4);
+  return { to, code: code as "XLM" | "USDC", name: (q.get("name") ?? "").slice(0, 60), message: (q.get("msg") ?? "").slice(0, 200), amounts };
+}
+
+/**
+ * Donates `amount` to `to` through the pool. If the donor's pool balance can't
+ * cover it, the shortfall plus the pool fee is moved in first: that deposit is
+ * public (the donor and the amount), but the donation itself is a private send
+ * through the relay, so the chain doesn't show who received it.
+ */
+export async function donate(s: PoolSession, code: "XLM" | "USDC", to: string, amount: bigint, log: (m: string) => void = () => {}): Promise<{ hash: string; deposit?: string }> {
+  if (!(await canReceive(s, to))) throw new Error("This creator hasn't registered pool keys yet, so a private donation can't reach them");
+  let view = await poolView(s, code);
+  const need = amount + view.fee;
+  let depositHash: string | undefined;
+  if (view.balance < need) {
+    const top = need - view.balance;
+    log(`Moving ${Number(top) / 1e7} ${code} into the pool (public: your account and this amount)…`);
+    depositHash = await deposit(s, code, top);
+    for (let i = 0; i < 30 && view.balance < need; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      view = await poolView(s, code);
+    }
+    if (view.balance < need) throw new Error("The deposit landed but isn't spendable yet. Open the Pool page in a minute and send from there.");
+  }
+  log("Donating privately… the proof is made in your browser.");
+  return { hash: await send(s, code, to, amount), deposit: depositHash };
+}

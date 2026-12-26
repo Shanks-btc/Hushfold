@@ -57,6 +57,10 @@ export default function PoolPage() {
   const [mode, setMode] = useState<"address" | "link">("address");
   const [links, setLinks] = useState<(ClaimLink & { status: LinkStatus })[]>([]);
   const [proving, setProving] = useState<string | null>(null);
+  const [dName, setDName] = useState("");
+  const [dMsg, setDMsg] = useState("");
+  const [dAmts, setDAmts] = useState("1, 5, 20");
+  const [dUrl, setDUrl] = useState("");
   const [reqText, setReqText] = useState("");
   const [proofOut, setProofOut] = useState<{ note: string; text: string } | null>(null);
   const code = asset.code;
@@ -309,6 +313,32 @@ export default function PoolPage() {
                   </li>
                 ))}
               </ul>
+            </Card>
+          )}
+
+          {view && (
+            <Card title="Your donation page" subtitle="A page anyone can donate to through the pool. Donors' gifts reach you as notes here, and the chain doesn't show who gave to you.">
+              {!view.registered ? (
+                <p className="text-sm text-fog">Register your pool keys first (above), so donations can reach your address.</p>
+              ) : (
+                <div className="space-y-3">
+                  <Field label="Name shown to donors" value={dName} onChange={setDName} placeholder="Ada's open-source fund" />
+                  <Field label="A short message" value={dMsg} onChange={setDMsg} placeholder="Thanks for keeping this project going." />
+                  <Field label={`Suggested amounts (${code}, comma separated)`} value={dAmts} onChange={setDAmts} placeholder="1, 5, 20" />
+                  <Button kind="secondary" onClick={() => void import("@/lib/pool").then((lib) => setDUrl(lib.donationUrl({ to: signer.publicKey, code: code as "XLM" | "USDC", name: dName.trim(), message: dMsg.trim(), amounts: dAmts.split(",").map((a) => a.trim()).filter(Boolean) })))}>
+                    Make my donation link
+                  </Button>
+                  {dUrl && (
+                    <div className="rounded-xl border border-signal/60 p-3">
+                      <p className="break-all font-mono text-xs text-fog">{dUrl}</p>
+                      <div className="mt-2 flex items-end justify-between gap-3">
+                        <Copy text={dUrl} label="Copy link" />
+                        <QR text={dUrl} label="QR code for your donation page" size={150} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </Card>
           )}
 
