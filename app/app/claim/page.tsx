@@ -33,11 +33,18 @@ export default function ClaimPage() {
   const [done, setDone] = useState<{ label: string; hash: string } | null>(null);
 
   useEffect(() => {
-    const h = location.hash.slice(1);
-    if (h.includes("hf-claim:")) {
-      history.replaceState(null, "", location.pathname); // the link's secret doesn't stay in the address bar
-      void openText(h);
-    }
+    const fromHash = () => {
+      const h = location.hash.slice(1);
+      if (h.includes("hf-claim:")) {
+        history.replaceState(null, "", location.pathname); // the link's secret doesn't stay in the address bar
+        setText("");
+        void openText(h);
+      }
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash); // a second link opened while this page is open
+    return () => window.removeEventListener("hashchange", fromHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -49,6 +56,7 @@ export default function ClaimPage() {
     setDone(null);
     setState(null);
     setSession(null);
+    setLink(null);
     setBusy(true);
     try {
       const lib = await import("@/lib/pool");

@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-26T21:11:04.021Z",
+  "ranAt": "2026-12-26T21:19:17.234Z",
   "base": "https://hushfold.vercel.app",
-  "passed": 11,
-  "total": 12,
+  "passed": 14,
+  "total": 15,
   "results": [
     {
       "check": "A and B open the pool (test accounts)",
@@ -13,13 +13,13 @@
       "check": "A moves 5 XLM into the pool",
       "ok": true,
       "detail": "",
-      "tx": "350abc4c4d55f9a587c055d5e0de98cc454b40461316124b1612aa1e2c83317d"
+      "tx": "4ac2a036b116af5879f2f908d7f60856ab59bc57131f43fddbcdbf6218cd7f54"
     },
     {
       "check": "A sends 2 XLM privately into a claim link",
       "ok": true,
       "detail": "https://hushfold.vercel.app/claim#hf-claim:eyJ2I…",
-      "tx": "723c4735b137e7e742ac1a742d839e3d8896098f3ef9aaed1fdd5d3aa282e782"
+      "tx": "d933a4fce70b3c26216c0b00bfad8587a03c781e3ffd5a9a0a894fb4080c941d"
     },
     {
       "check": "the app checks the chain: source is the relay; A's address, the link's address and the amount are not in it",
@@ -50,7 +50,7 @@
       "check": "C claims it to a public address D through the relay",
       "ok": true,
       "detail": "source GDWJ4Y… (relay)",
-      "tx": "28b7d0b525bfd4b6b9a5ab82e36ec6001ce0df9eadf37913b5d71e1f12ba5335"
+      "tx": "ec5c541eef46465761d08a29ff094d74e59f82f40dd679c365b65d3cb5a6fca8"
     },
     {
       "check": "D's balance grew by exactly what the page said (2 XLM less the pool fee)",
@@ -63,9 +63,26 @@
       "detail": ""
     },
     {
+      "check": "a damaged link is refused or finds nothing (its keys don't match any note)",
+      "ok": true,
+      "detail": "This claim link is damaged: copy the whole link again"
+    },
+    {
+      "check": "A sends 1 XLM into a second link",
+      "ok": true,
+      "detail": "",
+      "tx": "fda7c63de7844e0b7f33560ffd3e59b907bf8b7950f9787d23533db22f27590c"
+    },
+    {
+      "check": "A takes the unclaimed link back into its own pool, privately",
+      "ok": true,
+      "detail": "pool 1.98 -> 2.97 XLM",
+      "tx": "630ba9440327f64736380a79f8da619ab5c8f20cff8012ba422af88ffbbf0982"
+    },
+    {
       "check": "run finished",
       "ok": false,
-      "detail": "locator.innerText: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/damaged|claimed|Nothing has arrived/).first()\u001b[22m\n"
+      "detail": "locator.waitFor: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/XLM waiting for you/) to be visible\u001b[22m\n"
     }
   ]
 }
