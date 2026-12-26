@@ -1,3 +1,5 @@
+![Hushfold landing page: the confidential wallet for Stellar](docs/screenshots/landing.png)
+
 # Hushfold
 
 *The privacy-focused confidential wallet for Stellar.*
@@ -34,13 +36,6 @@ site. The sender's address was in **0 of 20** transactions, the recipient's in
 relay, and the recipient's balance matched to the unit
 ([`pool-XLM-2026-12-26T18-03-23-559Z.json`](bench/results/pool-XLM-2026-12-26T18-03-23-559Z.json),
 re-checked by `npm run verify`).
-
-![Hushfold landing page: the confidential wallet for Stellar](docs/screenshots/landing.png)
-
-| Hold | Receive | Send | Prove |
-|---|---|---|---|
-| ![Hold: 10 XLM hidden, Network fee paid by Hushfold](docs/screenshots/wallet-1-hold.jpg) | ![Receive: payment link, invoice created and paid out](docs/screenshots/wallet-2-receive.jpg) | ![Send: 1 XLM paid privately, the amount is hidden on chain](docs/screenshots/wallet-3-send.jpg) | ![Prove: a receipt checked, Verified](docs/screenshots/wallet-4-prove.jpg) |
-| 10 XLM sealed; Hushfold paid the fee | An invoice, paid out to the business | 1 XLM sent; no amount on chain | A receipt for one payment, verified |
 
 ## Judges: start here
 
