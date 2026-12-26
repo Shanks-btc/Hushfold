@@ -1,0 +1,23 @@
+{
+  "ranAt": "2026-12-26T22:01:01.017Z",
+  "base": "https://hushfold.vercel.app",
+  "passed": 2,
+  "total": 3,
+  "results": [
+    {
+      "check": "A moves 3 XLM into the pool",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "V, with no wallet, makes a request code",
+      "ok": true,
+      "detail": "hf-poolreq:eyJ2IjoxLCJsYWJlbCI…"
+    },
+    {
+      "check": "run finished",
+      "ok": false,
+      "detail": "locator.waitFor: Timeout 180000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Copy receipt' }) to be visible\u001b[22m\n"
+    }
+  ]
+}

@@ -462,7 +462,7 @@ const hex = (u: Uint8Array) => "0x" + Array.from(u, (b) => b.toString(16).padSta
 export function newPoolRequest(label: string, purpose = "proof of a pool payment"): PoolRequest {
   const l = label.trim().slice(0, 64);
   if (!l) throw new Error("Write who the receipt is for (your name or company)");
-  return { label: l, nonce: hex(crypto.getRandomValues(new Uint8Array(16))), purpose };
+  return { label: l, nonce: hex(crypto.getRandomValues(new Uint8Array(32))), purpose };
 }
 
 export const encodePoolRequest = (r: PoolRequest) => POOL_REQ_PREFIX + b64u(unescape(encodeURIComponent(JSON.stringify({ v: 1, ...r }))));
@@ -473,7 +473,7 @@ export function decodePoolRequest(text: string): PoolRequest {
   try {
     if (at < 0) throw 0;
     const j = JSON.parse(decodeURIComponent(escape(unb64u(t.slice(at + POOL_REQ_PREFIX.length))))) as { v?: number } & PoolRequest;
-    if (j.v !== 1 || !j.label || !/^0x[0-9a-f]{32}$/.test(j.nonce) || !j.purpose) throw 0;
+    if (j.v !== 1 || !j.label || !/^0x[0-9a-f]{64}$/.test(j.nonce) || !j.purpose) throw 0;
     return { label: j.label, nonce: j.nonce, purpose: j.purpose };
   } catch {
     throw new Error("That isn't a whole pool request code: ask them for it again");
