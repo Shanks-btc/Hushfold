@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-27T00:10:36.352Z",
+  "ranAt": "2026-12-27T00:15:37.203Z",
   "base": "https://hushfold.vercel.app",
-  "passed": 6,
-  "total": 7,
+  "passed": 9,
+  "total": 9,
   "results": [
     {
       "check": "P moves 5 XLM into the pool",
@@ -17,8 +17,8 @@
     {
       "check": "P proves it in the browser with Hushfold's circuit; the contract verifies it on chain",
       "ok": true,
-      "detail": "11 s in all; 3.9 s of proving",
-      "tx": "7b2a40eaeaeb2860b8aa7f140aa78c8d448a85f58d85b7e2f90ea0cb756536ae"
+      "detail": "11 s in all; 3.8 s of proving",
+      "tx": "fcbbb4ef7b7d8314692e756596bb55325dda4c36abf0b3a6778d7f49eca05c15"
     },
     {
       "check": "the proof card names Hushfold's own circuit",
@@ -36,9 +36,19 @@
       "detail": ""
     },
     {
-      "check": "run finished",
-      "ok": false,
-      "detail": "locator.waitFor: Timeout 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main').getByText(/Proved at least|refused|can't cover|Couldn't|failed/).first() to be visible\u001b[22m\n"
+      "check": "refused by the contract: proving the same request again (each request is recorded once)",
+      "ok": true,
+      "detail": "Not recorded: this request has already been proved: ask them for a new one"
+    },
+    {
+      "check": "refused: a request for 8 XLM, more than P holds, never reaches the chain",
+      "ok": true,
+      "detail": "Your XLM notes can't cover that: Hushfold's circuit adds up to your two largest notes"
+    },
+    {
+      "check": "after P spends the note, K's check says some notes were spent since",
+      "ok": true,
+      "detail": ""
     }
   ]
 }
