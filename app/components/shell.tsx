@@ -49,7 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return (
       <div className="grain min-h-screen">
         <header className="sticky top-0 z-20 border-b border-white/5 bg-night/80 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-5">
             <Logo />
             <nav className="hidden items-center gap-7 text-sm text-mist lg:flex" aria-label="Main">
               {LANDING_NAV.map((n) => (
@@ -59,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
               ))}
             </nav>
             <div className="flex items-center gap-2">
-              <Link href="/app" className="press whitespace-nowrap rounded-full border border-signal/60 px-4 py-1.5 text-sm font-medium text-white hover:bg-signal hover:text-night">
+              <Link href="/app" className="press whitespace-nowrap rounded-full border border-signal/60 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-signal hover:text-night sm:px-4 sm:text-sm">
                 Open Hushfold
               </Link>
               <MenuButton />

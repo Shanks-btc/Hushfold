@@ -20,9 +20,9 @@ function Section({ id, step, title, lead, children, className = "" }: { id?: str
 
 function Fact({ k, v }: { k: string; v: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 border-b border-line py-3">
-      <dt className="text-mist">{k}</dt>
-      <dd className="text-right text-white">{v}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-line py-3 sm:gap-6">
+      <dt className="min-w-0 text-mist">{k}</dt>
+      <dd className="max-w-[55%] text-right text-white">{v}</dd>
     </div>
   );
 }
@@ -57,15 +57,15 @@ export default function Landing() {
           <p className="mt-7 max-w-xl text-lg text-fog">
             Hushfold hides your balances and payment amounts from everyone but you and the people you choose, and its private pool hides who you pay.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/app" className="press rounded-full bg-signal px-6 py-3 font-medium text-night hover:bg-[#F2B657]">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href="/app" className="press rounded-full bg-signal px-6 py-3 text-center font-medium text-night hover:bg-[#F2B657]">
               Open Hushfold
             </Link>
-            <a href="#judges" className="press rounded-full border border-line px-6 py-3 font-medium text-fog hover:border-fog hover:text-white">
+            <a href="#judges" className="press rounded-full border border-line px-6 py-3 text-center font-medium text-fog hover:border-fog hover:text-white">
               Judges start here
             </a>
           </div>
-          <ol className="mt-10 grid max-w-xl grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-5 sm:gap-x-5">
+          <ol className="mt-10 hidden max-w-xl grid-cols-5 gap-x-5 lg:grid">
             {[
               ["Hold", "sealed balances", "#hold"],
               ["Receive", "straight into them", "#receive"],
@@ -97,7 +97,7 @@ export default function Landing() {
       >
         {measured.market && (
           <div className="lift mt-12 grid gap-6 rounded-3xl border border-line bg-surface p-6 sm:p-7 md:grid-cols-[auto_1fr] md:items-center md:gap-8">
-            <div className="num font-mono text-5xl font-light text-signal sm:text-6xl">{Math.round(measured.market.shareOfPaymentsTo2PlusPayerRecipients)}%</div>
+            <div className="num whitespace-nowrap font-mono text-5xl font-light text-signal sm:text-6xl">{Math.round(measured.market.shareOfPaymentsTo2PlusPayerRecipients)}%</div>
             <div>
               <p className="text-lg text-white">
                 of USDC payments on Stellar went to just {measured.market.recipientsWith2PlusPayers} accounts that are each paid by several different
@@ -138,10 +138,10 @@ export default function Landing() {
             </div>
           </div>
           <div className="lift seal-hover rounded-3xl border border-line bg-surface p-7">
-            <div className="flex items-baseline justify-between">
-              <h3 className="font-medium text-white">An ordinary account, on StellarExpert</h3>
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="min-w-0 font-medium text-white">An ordinary account, on StellarExpert</h3>
               <a
-                className="text-sm text-signal hover:underline"
+                className="shrink-0 whitespace-nowrap text-sm text-signal hover:underline"
                 href="https://stellar.expert/explorer/testnet/account/GD7BBVPP74ONCPYXCDZFII4TGVSE7K34ZBK5FNAYH3R447RYXQDJTP7E"
                 target="_blank"
                 rel="noreferrer"
@@ -181,14 +181,12 @@ export default function Landing() {
           <div>
         <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
           {ASSETS.map((a) => (
-            <div key={a.code} className="bg-night p-6 transition-colors duration-300 hover:bg-surface">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xl font-light text-white">{a.code}</span>
-                <span className="text-xs text-mist">{a.code === "XLM" ? "native" : "Circle, testnet"}</span>
-              </div>
+            <div key={a.code} className="min-w-0 bg-night p-5 transition-colors duration-300 hover:bg-surface">
+              <span className="block text-xl font-light text-white">{a.code}</span>
+              <span className="block text-xs text-mist">{a.code === "XLM" ? "native" : "Circle, testnet"}</span>
               <p className="mt-3 text-sm text-mist">
                 Confidential token{" "}
-                <a className="font-mono text-fog hover:text-white" href={`https://stellar.expert/explorer/testnet/contract/${a.ctoken}`} target="_blank" rel="noreferrer">
+                <a className="whitespace-nowrap font-mono text-fog hover:text-white" href={`https://stellar.expert/explorer/testnet/contract/${a.ctoken}`} target="_blank" rel="noreferrer">
                   {short(a.ctoken)}
                 </a>
               </p>
@@ -243,7 +241,7 @@ export default function Landing() {
               ["The chain checks", "The confidential token's on-chain verifier accepts the proof and updates the sealed balances. Hushfold's sponsor pays the fee."],
             ].map(([t, d], i) => (
               <li key={t} className="lift flex gap-5 rounded-2xl border border-line p-5">
-                <span className="num font-mono text-sm text-signal">0{i + 1}</span>
+                <span className="num whitespace-nowrap font-mono text-sm text-signal">0{i + 1}</span>
                 <span>
                   <span className="block font-medium text-white">{t}</span>
                   <span className="mt-1 block text-sm text-fog">{d}</span>
@@ -269,7 +267,7 @@ export default function Landing() {
                 <TxLink tx={sendTx} />
               </div>
               <p className="mt-2">
-                <span className="font-mono">{acc ? short(acc.payer) : "payer"}</span> sent <span className="num font-mono font-medium">1.2345678 XLM</span> to{" "}
+                <span className="font-mono">{acc ? short(acc.payer) : "payer"}</span> sent <span className="num whitespace-nowrap font-mono font-medium">1.2345678 XLM</span> to{" "}
                 <span className="font-mono">{acc ? short(acc.business) : "business"}</span>.
               </p>
               <div className="mt-4 grid grid-cols-6 gap-1.5" aria-label="The account's other payments stay hidden">
@@ -289,8 +287,8 @@ export default function Landing() {
             </p>
             {bench && (
               <dl className="mt-6">
-                <Fact k="Payments readable with the business's auditor key" v={<span className="num font-mono text-signal">{bench.auditorKeyDecrypts} of {bench.payments}</span>} />
-                <Fact k="Readable with any other key" v={<span className="num font-mono">{bench.randomKeyDecrypts} of {bench.payments}</span>} />
+                <Fact k="Payments readable with the business's auditor key" v={<span className="num whitespace-nowrap font-mono text-signal">{bench.auditorKeyDecrypts} of {bench.payments}</span>} />
+                <Fact k="Readable with any other key" v={<span className="num whitespace-nowrap font-mono">{bench.randomKeyDecrypts} of {bench.payments}</span>} />
               </dl>
             )}
           </div>
@@ -310,9 +308,9 @@ export default function Landing() {
           <div className="lift rounded-3xl border border-line p-7">
             <h3 className="text-xl font-light text-white">Measured on the live site</h3>
             <dl className="mt-4">
-              <Fact k="Private sends with the sender's address in them" v={<span className="num font-mono text-signal">0 of 20</span>} />
-              <Fact k="With the recipient's address" v={<span className="num font-mono text-signal">0 of 20</span>} />
-              <Fact k="With the amount" v={<span className="num font-mono text-signal">0 of 20</span>} />
+              <Fact k="Private sends with the sender's address in them" v={<span className="num whitespace-nowrap font-mono text-signal">0 of 20</span>} />
+              <Fact k="With the recipient's address" v={<span className="num whitespace-nowrap font-mono text-signal">0 of 20</span>} />
+              <Fact k="With the amount" v={<span className="num whitespace-nowrap font-mono text-signal">0 of 20</span>} />
             </dl>
           </div>
         </div>
@@ -338,7 +336,7 @@ export default function Landing() {
                     <ol className="mt-6 divide-y divide-line border-y border-line">
                       {proof.steps.map((x, i) => (
                         <li key={x.step} className="grid gap-1 py-3 sm:grid-cols-[2.5rem_1fr_auto] sm:items-baseline sm:gap-4">
-                          <span className="num font-mono text-sm text-mist">{String(i + 1).padStart(2, "0")}</span>
+                          <span className="num whitespace-nowrap font-mono text-sm text-mist">{String(i + 1).padStart(2, "0")}</span>
                           <span>
                             <span className="block text-white">{x.step}</span>
                             <span className="block text-sm text-mist">{x.result.replace(/\s*\((held by )?tx [0-9a-f]{64}\)/g, "")}</span>
@@ -369,7 +367,7 @@ export default function Landing() {
                         [`${(bench.medianFeeStroops / 1e7).toFixed(4)} XLM`, "middle network fee per payment"],
                       ].map(([v, l]) => (
                         <div key={l}>
-                          <dd className="num font-mono text-4xl font-light text-white">{v}</dd>
+                          <dd className="num whitespace-nowrap font-mono text-4xl font-light text-white">{v}</dd>
                           <dt className="mt-2 text-sm text-mist">{l}</dt>
                         </div>
                       ))}

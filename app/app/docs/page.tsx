@@ -123,9 +123,9 @@ export default function DocsPage() {
 
         <Section id="four-steps" title="Hold, Receive, Send, Prove">
           <p>The wallet follows your money in four steps. The same four buttons sit under your balance in the app.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-left text-sm">
-              <thead className="text-mist">
+          <div>
+            <table className="w-full text-left text-sm">
+              <thead className="hidden text-mist sm:table-header-group">
                 <tr className="border-b border-line">
                   <th className="py-2 pr-4 font-normal"> </th>
                   <th className="py-2 pr-4 font-normal">What you do</th>
@@ -139,10 +139,13 @@ export default function DocsPage() {
                   ["Send", "Send privately, pay an invoice, withdraw. Hushfold pays the network fee.", "Who sent to whom, never the amount"],
                   ["Prove", "Give one person a receipt for one payment, or give someone you choose a view key that reads your balance and payments but can never spend.", "Nothing more"],
                 ].map(([a, b, c]) => (
-                  <tr key={a}>
-                    <td className="py-3 pr-4 align-top font-medium text-white">{a}</td>
-                    <td className="py-3 pr-4 align-top">{b}</td>
-                    <td className="py-3 align-top">{c}</td>
+                  <tr key={a} className="block py-3 sm:table-row sm:py-0">
+                    <td className="block font-medium text-white sm:table-cell sm:py-3 sm:pr-4 sm:align-top">{a}</td>
+                    <td className="block pt-1 sm:table-cell sm:py-3 sm:pr-4 sm:align-top">{b}</td>
+                    <td className="block pt-1 sm:table-cell sm:py-3 sm:align-top">
+                      <span className="text-mist sm:hidden">On chain: </span>
+                      {c}
+                    </td>
                   </tr>
                 ))}
               </tbody>
