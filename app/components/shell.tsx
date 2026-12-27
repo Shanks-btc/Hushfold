@@ -48,7 +48,7 @@ export function Shell({ children }: { children: ReactNode }) {
   if (path === "/" || path === "/docs") {
     return (
       <div className="grain min-h-screen">
-        <header className="sticky top-0 z-20 border-b border-white/5 bg-night/80 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-line bg-night">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-5">
             <Logo />
             <nav className="hidden items-center gap-7 text-sm text-mist lg:flex" aria-label="Main">
@@ -313,7 +313,7 @@ function MenuButton() {
       </button>
       {open &&
         createPortal(
-        // Rendered on <body>: the header's backdrop blur would otherwise make it the panel's containing block.
+        // Rendered on <body>, so it covers the page below the header.
         <>
           <div className="fixed inset-0 top-[65px] z-30 bg-black/70 lg:hidden" onClick={() => setOpen(false)} aria-hidden />
           <nav id="site-menu" aria-label="Main" className="fixed inset-x-0 top-[65px] z-40 max-h-[calc(100dvh-65px)] overflow-y-auto border-b border-line bg-night px-5 pb-6 pt-2 lg:hidden">
