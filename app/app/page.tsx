@@ -51,7 +51,7 @@ export default function Landing() {
       {/* 1. Hero */}
       <section className="grid items-center gap-14 pb-24 pt-16 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
         <div>
-          <h1 className="anim-rise text-[2.5rem] font-light leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
+          <h1 className="anim-rise text-[2.1rem] font-light min-[340px]:text-[2.5rem] leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
             The confidential wallet for Stellar.
           </h1>
           <p className="mt-7 max-w-xl text-lg text-fog">
