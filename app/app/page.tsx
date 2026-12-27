@@ -65,7 +65,7 @@ export default function Landing() {
               Judges start here
             </a>
           </div>
-          <ol className="mt-10 grid max-w-xl grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-5">
+          <ol className="mt-10 grid max-w-xl grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-5 sm:gap-x-5">
             {[
               ["Hold", "sealed balances", "#hold"],
               ["Receive", "straight into them", "#receive"],
@@ -448,7 +448,7 @@ export default function Landing() {
             </div>
           ))}
         </div>
-        <pre className="mt-6 overflow-x-auto rounded-2xl border border-line bg-surface p-5 font-mono text-sm text-white">
+        <pre className="mt-6 whitespace-pre-wrap break-all rounded-2xl border border-line bg-surface p-4 font-mono text-xs leading-relaxed text-white sm:p-5 sm:text-sm">
           git clone {REPO}
           {"\n"}cd Hushfold/operator &amp;&amp; npm install &amp;&amp; npm run verify
         </pre>

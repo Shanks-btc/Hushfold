@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProofReceipt } from "@/components/proof-receipt";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { DEPLOYMENT } from "@/lib/config";
 import { short } from "@/lib/format";
 import { Button, Note } from "./ui";
@@ -50,30 +51,34 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-20 border-b border-white/5 bg-night/80 backdrop-blur">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4">
             <Logo />
-            <nav className="hidden items-center gap-7 text-sm text-mist md:flex">
+            <nav className="hidden items-center gap-7 text-sm text-mist lg:flex" aria-label="Main">
               {LANDING_NAV.map((n) => (
                 <a key={n.href} href={n.href} className="link-u pb-0.5 hover:text-white">
                   {n.label}
                 </a>
               ))}
             </nav>
-            <Link href="/app" className="press whitespace-nowrap rounded-full border border-signal/60 px-4 py-1.5 text-sm font-medium text-white hover:bg-signal hover:text-night">
-              Open Hushfold
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link href="/app" className="press whitespace-nowrap rounded-full border border-signal/60 px-4 py-1.5 text-sm font-medium text-white hover:bg-signal hover:text-night">
+                Open Hushfold
+              </Link>
+              <MenuButton />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-5">{children}</main>
-        <footer className="mx-auto mt-16 flex max-w-7xl flex-col gap-3 border-t border-line px-5 py-8 text-sm text-mist sm:flex-row sm:justify-between">
-          <span>Hushfold, the confidential wallet for Stellar. Live on testnet.</span>
-          <span>
-            <a className="link-u mr-4 text-fog hover:text-white" href="/docs">
-              Docs
-            </a>
-            Built for Stellar Hacks: Full Orbit.{" "}
-            <a className="link-u text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">
-              Source on GitHub
-            </a>
-          </span>
+        <footer className="mx-auto mt-16 max-w-7xl border-t border-line px-5 py-8 text-sm text-mist">
+          <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+            <div className="space-y-1">
+              <p className="text-fog">Hushfold, the confidential wallet for Stellar.</p>
+              <p>Live on testnet. Built for Stellar Hacks: Full Orbit.</p>
+            </div>
+            <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
+              <Link className="link-u text-fog hover:text-white" href="/app">Open the wallet</Link>
+              <a className="link-u text-fog hover:text-white" href="/docs">Docs</a>
+              <a className="link-u text-fog hover:text-white" href="https://github.com/Shanks-btc/Hushfold" target="_blank" rel="noreferrer">Source on GitHub</a>
+            </nav>
+          </div>
         </footer>
       </div>
     );
@@ -273,4 +278,65 @@ function WalletIcon({ src, name, dim }: { src: string; name: string; dim: boolea
     return <span aria-hidden className={`grid h-7 w-7 place-items-center rounded-lg bg-white/10 text-sm font-medium ${dim ? "text-mist" : "text-white"}`}>{name[0]}</span>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt="" onError={() => setFailed(true)} className={`h-7 w-7 rounded-lg ${dim ? "grayscale" : ""}`} />;
+}
+
+/** The landing and docs menu below 1024px: a button that opens the same links as a panel under the header. */
+function MenuButton() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const close = () => setOpen(false);
+    window.addEventListener("keydown", esc);
+    window.addEventListener("hashchange", close);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("keydown", esc);
+      window.removeEventListener("hashchange", close);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="site-menu"
+        onClick={() => setOpen((o) => !o)}
+        className="press grid h-9 w-9 place-items-center rounded-full border border-line text-white hover:border-fog"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+          {open ? (
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          ) : (
+            <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          )}
+        </svg>
+      </button>
+      {open &&
+        createPortal(
+        // Rendered on <body>: the header's backdrop blur would otherwise make it the panel's containing block.
+        <>
+          <div className="fixed inset-0 top-[65px] z-30 bg-black/70 lg:hidden" onClick={() => setOpen(false)} aria-hidden />
+          <nav id="site-menu" aria-label="Main" className="fixed inset-x-0 top-[65px] z-40 max-h-[calc(100dvh-65px)] overflow-y-auto border-b border-line bg-night px-5 pb-6 pt-2 lg:hidden">
+            <ul className="mx-auto max-w-7xl divide-y divide-line">
+              {LANDING_NAV.map((n) => (
+                <li key={n.href}>
+                  <a href={n.href} onClick={() => setOpen(false)} className="flex items-center justify-between py-3.5 text-base text-fog hover:text-white">
+                    {n.label}
+                    <span aria-hidden className="text-mist">›</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Link href="/app" onClick={() => setOpen(false)} className="press mt-5 block rounded-full bg-signal py-3 text-center font-medium text-night">
+              Open Hushfold
+            </Link>
+          </nav>
+        </>,
+          document.body,
+        )}
+    </div>
+  );
 }
