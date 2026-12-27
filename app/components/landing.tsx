@@ -66,7 +66,7 @@ export function HeroWallet() {
             <span className="font-mono text-sm text-mist">a commitment</span>
           </div>
         ) : (
-          <div key="you" className="anim-unseal num font-mono text-5xl font-light tracking-tight text-signal">1.4925</div>
+          <div key="you" className="anim-unseal num font-mono text-4xl font-light tracking-tight text-signal min-[340px]:text-5xl">1.4925</div>
         )}
       </div>
       <p className="mt-2 text-xs text-mist">{chain ? "What anyone reading the ledger gets for this balance." : "Decrypted in the owner's browser on hushfold.vercel.app."}</p>

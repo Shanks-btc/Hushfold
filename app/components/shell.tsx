@@ -59,14 +59,14 @@ export function Shell({ children }: { children: ReactNode }) {
               ))}
             </nav>
             <div className="flex items-center gap-2">
-              <Link href="/app" className="press whitespace-nowrap rounded-full border border-signal/60 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-signal hover:text-night sm:px-4 sm:text-sm">
+              <Link href="/app" className="press hidden whitespace-nowrap rounded-full border border-signal/60 px-3 py-1.5 text-[13px] min-[340px]:inline-block font-medium text-white hover:bg-signal hover:text-night sm:px-4 sm:text-sm">
                 Open Hushfold
               </Link>
               <MenuButton />
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-5">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 sm:px-5">{children}</main>
         <footer className="mx-auto mt-16 max-w-7xl border-t border-line px-5 py-8 text-sm text-mist">
           <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
             <p className="text-fog">Hushfold, the confidential wallet for Stellar.</p>
