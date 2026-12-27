@@ -69,10 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className="mx-auto max-w-7xl px-5">{children}</main>
         <footer className="mx-auto mt-16 max-w-7xl border-t border-line px-5 py-8 text-sm text-mist">
           <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-            <div className="space-y-1">
-              <p className="text-fog">Hushfold, the confidential wallet for Stellar.</p>
-              <p>Live on testnet. Built for Stellar Hacks: Full Orbit.</p>
-            </div>
+            <p className="text-fog">Hushfold, the confidential wallet for Stellar.</p>
             <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
               <Link className="link-u text-fog hover:text-white" href="/app">Open the wallet</Link>
               <a className="link-u text-fog hover:text-white" href="/docs">Docs</a>
