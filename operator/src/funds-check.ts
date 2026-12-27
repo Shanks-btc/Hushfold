@@ -53,7 +53,7 @@ async function request(K: Page, min: string): Promise<string> {
 async function prove(P: Page, req: string) {
   await P.getByLabel("Their proof-of-funds request").fill(req);
   await P.getByRole("button", { name: "Prove it" }).click();
-  await P.locator("main").getByText(/Proved at least|refused|can't cover|Couldn't|failed/).first().waitFor({ timeout: LONG });
+  await P.locator("main").getByText(/Proved at least|Not recorded|refused|can't cover|couldn't|failed/).first().waitFor({ timeout: LONG });
   return P.locator("main").innerText();
 }
 
@@ -101,7 +101,7 @@ try {
   // The same request can't be proved twice.
   await openPool(P);
   out = await prove(P, req);
-  check("refused: proving the same request again (the contract records each request once)", !/Proved at least/.test(out.split("Proving funds")[0] ?? out) && /refused|Error|failed/i.test(out), out.match(/[^.\n]*(refused|failed)[^.\n]*/i)?.[0]?.slice(0, 120) ?? "");
+  check("refused by the contract: proving the same request again (each request is recorded once)", /already been proved/.test(out), out.match(/Not recorded:[^\n]*/)?.[0]?.slice(0, 120) ?? "");
 
   // Asking for more than P holds: the browser can't make the proof.
   const big = await request(K, "8");

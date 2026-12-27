@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-27T00:01:56.892Z",
+  "ranAt": "2026-12-27T00:10:36.352Z",
   "base": "https://hushfold.vercel.app",
-  "passed": 5,
-  "total": 8,
+  "passed": 6,
+  "total": 7,
   "results": [
     {
       "check": "P moves 5 XLM into the pool",
@@ -16,8 +16,9 @@
     },
     {
       "check": "P proves it in the browser with Hushfold's circuit; the contract verifies it on chain",
-      "ok": false,
-      "detail": "6 s in all; ? of proving"
+      "ok": true,
+      "detail": "11 s in all; 3.9 s of proving",
+      "tx": "7b2a40eaeaeb2860b8aa7f140aa78c8d448a85f58d85b7e2f90ea0cb756536ae"
     },
     {
       "check": "the proof card names Hushfold's own circuit",
@@ -25,24 +26,19 @@
       "detail": "Proof made in your browser Proof of funds: at least 3 XLM, for Lagos Rentals Ltd only. Hushfold's own circuit."
     },
     {
+      "check": "independent check (Horizon): source is the relay; P's address and P's 5 XLM are not in it",
+      "ok": true,
+      "detail": "source GDWJ4Y…"
+    },
+    {
       "check": "K reads the attestation from the contract: at least 3 XLM, still unspent",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
-      "check": "refused: proving the same request again (the contract records each request once)",
-      "ok": true,
-      "detail": "The relay refused: attest takes seven arguments"
-    },
-    {
-      "check": "refused: a request for 8 XLM, more than P holds, never reaches the chain",
-      "ok": true,
-      "detail": "Your XLM notes can't cover that: Hushfold's circuit adds up to your two largest notes"
-    },
-    {
-      "check": "after P spends the note, K's check says some notes were spent since",
+      "check": "run finished",
       "ok": false,
-      "detail": ""
+      "detail": "locator.waitFor: Timeout 240000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main').getByText(/Proved at least|refused|can't cover|Couldn't|failed/).first() to be visible\u001b[22m\n"
     }
   ]
 }

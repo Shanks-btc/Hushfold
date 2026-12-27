@@ -721,7 +721,20 @@ export async function proveFunds(s: PoolSession, req: FundsRequest, log: (m: str
   );
   const source = await server.getAccount(s.relay);
   let tx = new TransactionBuilder(source, { fee: "1000000", networkPassphrase: POOLS.networkPassphrase }).addOperation(op).setTimeout(120).build();
-  tx = await server.prepareTransaction(tx);
+  try {
+    tx = await server.prepareTransaction(tx);
+  } catch (e) {
+    const code = String((e as Error).message).match(/Error\(Contract, #(\d+)\)/)?.[1];
+    const why: Record<string, string> = {
+      "1": "the contract doesn't accept proofs for this pool",
+      "2": "the pool moved on since the proof was made: try again",
+      "3": "one of the notes has been spent",
+      "4": "the contract refused the proof",
+      "5": "this request has already been proved: ask them for a new one",
+      "6": "the proof's inputs are malformed",
+    };
+    throw new Error(code && why[code] ? `Not recorded: ${why[code]}` : `The proof couldn't be submitted: ${(e as Error).message}`);
+  }
   const r = await fetch(`${POOL_SERVICE_URL}/pool/relay`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ xdr: tx.toXDR() }) });
   const j = (await r.json()) as { xdr?: string; error?: string };
   if (!r.ok || !j.xdr) throw new Error(`The relay refused: ${j.error ?? r.status}`);
