@@ -73,8 +73,8 @@ try {
   check("V, with no wallet, makes a request code", req.startsWith("hf-poolreq:"), req.slice(0, 30) + "…");
 
   await openPool(A);
-  await A.getByRole("button", { name: "Prove" }).first().waitFor({ timeout: LONG });
-  await A.getByRole("button", { name: "Prove" }).first().click();
+  await A.getByRole("button", { name: "Prove", exact: true }).first().waitFor({ timeout: LONG });
+  await A.getByRole("button", { name: "Prove", exact: true }).first().click();
   await A.getByLabel("Their request code").fill(req);
   const t0 = Date.now();
   await A.getByRole("button", { name: "Make receipt" }).click();

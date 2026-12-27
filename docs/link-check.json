@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T21:32:00.256Z",
+  "ranAt": "2026-12-27T00:17:55.890Z",
   "base": "https://hushfold.vercel.app",
   "passed": 18,
   "total": 18,
@@ -13,13 +13,13 @@
       "check": "A moves 5 XLM into the pool",
       "ok": true,
       "detail": "",
-      "tx": "d3f9a14b3c77b8ef811b32a7d0b8078dfdc8b628cf94586c809355661d10685d"
+      "tx": "33b9bb8b188dd72ce9db6440c579776b5f8304a8dd9eec5b8cce296ca9398e0c"
     },
     {
       "check": "A sends 2 XLM privately into a claim link",
       "ok": true,
       "detail": "https://hushfold.vercel.app/claim#hf-claim:eyJ2I…",
-      "tx": "bd0d43867723e56f0a352012436448b28d66c06d50eb87e9a7e6be7f06836d6a"
+      "tx": "c3e3c36f4d82e72e6cee3ff32b91bfe3a0e07e5cc9496800c73f4635d8981d05"
     },
     {
       "check": "the app checks the chain: source is the relay; A's address, the link's address and the amount are not in it",
@@ -50,7 +50,7 @@
       "check": "C claims it to a public address D through the relay",
       "ok": true,
       "detail": "source GDWJ4Y… (relay)",
-      "tx": "64341bbb6c5601c7d67eacf1c0c47b549a067f1d6ce11e7b10475d20bbb07bab"
+      "tx": "a50d5b21cd4044e5cedf278edeeff4513e802372092fb8d783f24062a54869d6"
     },
     {
       "check": "D's balance grew by exactly what the page said (2 XLM less the pool fee)",
@@ -71,13 +71,13 @@
       "check": "A sends 1 XLM into a second link",
       "ok": true,
       "detail": "",
-      "tx": "818719450cfe5196e8c94ea62a1f2b5009431bd4645e46687f4e994bc66d9810"
+      "tx": "d4417f72308f87d4c5e5ed8be711d56cb1dece63de73990dcaa22e51293e304b"
     },
     {
       "check": "A takes the unclaimed link back into its own pool, privately",
       "ok": true,
       "detail": "pool 1.98 -> 2.97 XLM",
-      "tx": "99e06828f0eabd7ffc442703516bf60b226772c71f1848b8bf209dc8a90a540d"
+      "tx": "0b03e545e89c7f8cc15044a0bb37b12fc34a5516f41eaeebba56d376c12fe5d0"
     },
     {
       "check": "the taken-back link can no longer be claimed",
@@ -88,18 +88,18 @@
       "check": "A sends 1 XLM into a third link",
       "ok": true,
       "detail": "",
-      "tx": "2916fc5306cafa9d424cd08d9599bff21385236bc991ab3d35617f78eca19bfc"
+      "tx": "06d901f817bf7361bab2ebcaac4f5e327934236d55e69e88d1ee647f1be602a1"
     },
     {
       "check": "B claims it into B's own private pool (a private send through the relay)",
       "ok": true,
       "detail": "B's pool 0.99 XLM",
-      "tx": "247c31e72640191b9b6e5adb3885cc8bf7d5acdb737b7d8015ea536758a55fce"
+      "tx": "915560a6a59ebebb7efedf36c66f3b342c0b2bd67d4cff30704d35590bcde4ee"
     },
     {
       "check": "the wallet picker lists the wallets that can sign SEP-53 messages (Stellar Wallets Kit)",
       "ok": true,
-      "detail": "Freighter (Varial), xBull, LOBSTR, Hana Wallet"
+      "detail": "F, x, L, H"
     }
   ]
 }

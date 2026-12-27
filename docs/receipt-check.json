@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T22:14:24.208Z",
+  "ranAt": "2026-12-27T00:27:38.361Z",
   "base": "https://hushfold.vercel.app",
   "passed": 10,
   "total": 10,
@@ -17,7 +17,7 @@
     {
       "check": "A makes a receipt for its 3 XLM note, answering V's request (proof made in the browser)",
       "ok": true,
-      "detail": "2.5 s, 1597 characters"
+      "detail": "3.5 s, 1597 characters"
     },
     {
       "check": "the proof card shows the disclosure proof",
@@ -37,7 +37,7 @@
     {
       "check": "refused: one character of the proof changed",
       "ok": true,
-      "detail": "✕"
+      "detail": "g3ZjcwMGEzNThmNGU3MTUxMzQxODFhZjYxNWUzNzY0YjNlNWYyMGI3YmZhMCIsInB1cnBvc2UiOiJwcm9vZiBvZiBhIHBvb2wgcGF5bWVudCJ9 Copy 2. Paste the receipt they send back Check it"
     },
     {
       "check": "refused: the receipt checked against V's newer request code (made for another request)",
