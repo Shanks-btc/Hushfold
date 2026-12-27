@@ -267,6 +267,11 @@ export default function DocsPage() {
             can claim it once, so send it privately; until it&apos;s claimed, you can take it back.
           </p>
           <p>
+            <span className="text-white">Prove funds, with Hushfold&apos;s own circuit.</span> Someone asks on /funds for proof that you hold at least an
+            amount. Your browser proves it with Hushfold&apos;s own zero-knowledge circuit, and Hushfold&apos;s contract verifies it on chain and asks the
+            pool that your notes are real and unspent. They learn &quot;at least that much&quot;, not your balance, your notes or your address.
+          </p>
+          <p>
             <span className="text-white">Prove one pool note.</span> The person checking makes a request code at /verify, with no wallet. You
             answer from a note on the Pool page with a receipt: a zero-knowledge proof that you own that note and its amount, made for their
             request. They see that note, and when it&apos;s spent; nothing else you hold.

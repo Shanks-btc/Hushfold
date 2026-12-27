@@ -18,7 +18,7 @@ lets you decide who sees what. It works in four steps, plus a private pool:
 | **2. Receive** | Get paid to your address, from another chain (Circle CCTP), before you have signed up, or by an invoice that does not name you | The payment going in; nothing after it |
 | **3. Send** | Send privately, pay an invoice, withdraw. Proofs are made and checked in your browser, with a receipt showing each one, and Hushfold pays the network fee, so you need no XLM | Who sent to whom, never the amount |
 | **4. Prove** | Show one payment to one person with a receipt. Give someone you choose a **view key**: it reads your balance and every payment, and can never spend | Nothing more |
-| **+ Pool** | Move XLM or USDC into Hushfold's **private pool** and pay anyone by their Stellar address, or by a **claim link** that needs no account. Prove one note you hold to one person with a **pool receipt**. Groth16 zero-knowledge proofs, made in your browser and verified on chain; Hushfold's relay sends the payment | Only that Hushfold's relay sent a pool transaction: not you, not them, not the amount |
+| **+ Pool** | Move XLM or USDC into Hushfold's **private pool** and pay anyone by their Stellar address, or by a **claim link** that needs no account, or through a **donation page**. Prove one note with a **pool receipt**, or **prove funds** ("at least 300 XLM") with **Hushfold's own zero-knowledge circuit and on-chain verifier**. Groth16 zero-knowledge proofs, made in your browser and verified on chain; Hushfold's relay sends the payment | Only that Hushfold's relay sent a pool transaction: not you, not them, not the amount |
 
 **Live:** [hushfold.vercel.app](https://hushfold.vercel.app) · **Demo:** [2-minute video](https://www.youtube.com/watch?v=ZJg7Tup8cKA) (recorded before the pool and view keys) · **Docs:** [hushfold.vercel.app/docs](https://hushfold.vercel.app/docs) · **Repository:** [Shanks-btc/Hushfold](https://github.com/Shanks-btc/Hushfold)
 
@@ -47,6 +47,7 @@ re-checked by `npm run verify`).
 | [A private payment on the explorer](https://stellar.expert/explorer/testnet/tx/c27adefd6352bb13686adcdffcec3e371ccf4a79fe5d35cbb25d3ddad7fd0db0): 1.2345678 XLM sent; the page shows who, when and the fee, and the amount is not there | 1 minute | Nothing |
 | [**Private pool**](https://hushfold.vercel.app/pool): in the app, **Pool** → register your pool keys, *Move in* 5 XLM, *Send privately* to a second browser's address, then *Withdraw* there | 4 minutes | Nothing. After the send, the app reads the transaction back from the chain: the source is Hushfold's relay, and neither address nor the amount is in it. The proof card says Groth16 |
 | [**Claim a payment by link**](https://hushfold.vercel.app/pool): Pool → *Send privately* → *As a link*, then open the link in a browser with no wallet and claim it to any address | 3 minutes | Nothing. Or run `npm run links` in `operator/`: link made, claimed by a browser with no wallet, claimed twice, damaged, taken back, claimed into another pool ([last run](docs/link-check.json): 18 of 18) |
+| [**Prove funds**](https://hushfold.vercel.app/funds): ask for proof of at least 3 XLM on `/funds` (no wallet), prove it from **Pool → Prove funds** in another browser, then press Check | 3 minutes | Nothing. Proved in the browser with Hushfold's own circuit, verified on chain by Hushfold's contract. Or `npm run funds` in `operator/` ([last run](docs/funds-check.json): 9 of 9) |
 | `cd operator && npm install && npm run pool` | 8 minutes | Node 22 and Chrome. Three browsers on the live site: both pools (XLM and USDC), relayed sends checked on Horizon, a withdrawal, and the same wallet opened on another device ([last run](docs/pool-check.json): 17 of 17) |
 | [**Open a view key**](https://hushfold.vercel.app/view): in the app, Prove → *Share a view key*, then open it on `/view` in another browser with no wallet | 2 minutes | Nothing. You see the balance and every payment; change one character, or use it for another account, and it is refused |
 | [We attacked it](#we-attacked-it-first): 36 attacks on the contracts, the invoice service, the fee sponsor, view keys, the event archive, the private pools and their relay, with the refused transactions | 2 minutes | Nothing |
@@ -60,9 +61,9 @@ re-checked by `npm run verify`).
 | Judged on | Where to see it |
 |---|---|
 | **Working product** (30) | [Proof](#proof-every-flow-on-the-deployed-contracts): 12 flows run against the live site (its invoice service and fee sponsor) and the deployed inboxes, each with its transaction, re-checked by `npm run verify`. 36 attacks, all refused, including spending pool notes twice, redirecting a withdrawal and a forged Groth16 proof. The private pool on the live site: 17 of 17 checks ([docs/pool-check.json](docs/pool-check.json)); claim links, 18 of 18 ([docs/link-check.json](docs/link-check.json)); pool receipts, 10 of 10 ([docs/receipt-check.json](docs/receipt-check.json)). A three-browser run on the live site: view key shared and opened, statements that add up, proof receipts, a receipt checked, 16 of 16 checks ([docs/browser-check.json](docs/browser-check.json)). On the live site: register, pay, private send and withdraw with proofs made in the browser ([22 Dec run](docs/testnet-evidence.md#live-site-hushfoldvercelapp-2026-12-22)), hiding money with Hushfold paying the fee ([24 Dec run](docs/testnet-evidence.md#fee-sponsor-on-the-live-site-2026-12-24)), and every step between two computers ([25 Dec run](docs/testnet-evidence.md#two-computers-on-the-live-site-2026-12-25)) |
-| **Innovation** (25) | Real Groth16 zero-knowledge proofs (BN254) made in the browser and verified on chain by Hushfold's own private pools, with a relay so a private payment names neither side, and claim links that pay someone with no account at all; Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else; a view key that reads one account without being able to spend, checked against the chain before it opens; balances and history that outlive the RPC's 7-day window. [What it uses from Stellar](#what-it-uses-from-stellar) |
+| **Innovation** (25) | **Our own cryptography:** a Circom circuit, trusted setup and Soroban Groth16 verifier contract for proof of funds, which proves you hold at least an amount in a private pool without revealing it, checked on chain against the pool's roots and nullifiers ([`circuits/`](circuits/hushfoldFunds.circom), [`contracts/hushfold-funds`](contracts/hushfold-funds/src/lib.rs)). Real Groth16 zero-knowledge proofs (BN254) made in the browser and verified on chain by Hushfold's own private pools, with a relay so a private payment names neither side, and claim links that pay someone with no account at all; Circle's cross-chain USDC minted straight into a confidential balance in one Stellar transaction; payments to people who have not signed up; a wallet you can use with 0 XLM, because Hushfold pays the network fee; invoice payments that do not name the business; a receipt that proves one payment and nothing else; a view key that reads one account without being able to spend, checked against the chain before it opens; balances and history that outlive the RPC's 7-day window. [What it uses from Stellar](#what-it-uses-from-stellar) |
 | **Market fit** (25) | [Who it is for](#who-it-is-for): measured on mainnet, most USDC payments on Stellar go to accounts paid by several payers, each able to see the others. Each business can register its own auditor key, so only the holder of that key can read its books, or share a view key and a CSV statement with whoever needs them. The private pool also hides who pays whom |
-| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes; 30 contract tests, 20 of which check that something is refused; 0 clippy warnings; [36 attacks](#we-attacked-it-first); one command re-checks every claim on this page |
+| **Code quality** (20) | [CI on every push](https://github.com/Shanks-btc/Hushfold/actions/workflows/test.yml), which rebuilds the contract and checks it is byte-for-byte the code deployed on all three inboxes and the proof-of-funds verifier; 40 contract tests (30 for the inbox, 20 of which check that something is refused, and 10 for the proof-of-funds verifier with real proofs); 0 clippy warnings; [36 attacks](#we-attacked-it-first); one command re-checks every claim on this page |
 
 ## Proof: every flow on the deployed contracts
 
@@ -268,6 +269,24 @@ inside the same wallet.
 - **Pay by Stellar address.** Registering your pool keys once (a proof of key
   ownership) puts them in the pool's public key registry, so others can send to
   your G-address.
+- **Prove funds, with Hushfold's own circuit.** "Prove you hold at least 300 XLM",
+  without showing how much, which notes, or your address. The checker makes a
+  request at [`/funds`](https://hushfold.vercel.app/funds) (their name, the
+  minimum, a fresh nonce). Your browser builds the witness from your notes and
+  proves it with [`circuits/hushfoldFunds.circom`](circuits/hushfoldFunds.circom)
+  (Groth16 on BN254, about 22,000 constraints, Hushfold's own trusted setup:
+  [`circuits/build`](circuits/build)); Hushfold's relay submits it to
+  [`contracts/hushfold-funds`](contracts/hushfold-funds/src/lib.rs), which
+  verifies the proof with Soroban's BN254 host functions, asks the pool that the
+  root is real and the notes unspent, and records an attestation the checker reads
+  from the chain. Contract `CCFFRLID35P2ZPD7LVHSDLJW27XAE3SX5MG5MHGH27ZQWO2HIHCBZSZ4`,
+  10 tests with real proofs. Live: proved in 3.8 s in the browser, verified on
+  chain, prover's address and balance not in the transaction; a second proof of
+  the same request and an over-claim refused; a later spend shows up
+  ([`npm run funds`](operator/src/funds-check.ts), [result](docs/funds-check.json): 9 of 9).
+- **Donation pages.** A creator makes a link and QR on the Pool page; donors give
+  through the pool, so the chain doesn't show who they gave to
+  ([`npm run donate`](operator/src/donate-check.ts), [result](docs/donate-check.json): 7 of 7).
 - **Prove one pool note, and nothing else.** The person checking makes a request
   code at [`/verify`](https://hushfold.vercel.app/verify), with no wallet. You
   answer from a note on the Pool page: a Groth16 selective-disclosure proof that
@@ -447,7 +466,7 @@ costs tens of testnet XLM; later payments cost about 0.01 XLM.
 Who can see what, and what each part of Hushfold is trusted to do:
 [`docs/security.md`](docs/security.md).
 
-The contract's 30 tests (`cargo test`) attack it too: paying from another
+The inbox contract's 30 tests (`cargo test`) attack it too: paying from another
 account, redirecting a held payment, forged and replayed cross-chain messages,
 attestations with too few or repeated signers, a cross-chain message for
 another inbox or chain, oversized amounts, fees over the cap, and an admin
@@ -503,7 +522,7 @@ Rust 1.97.0 (pinned in `rust-toolchain.toml`) with the `wasm32v1-none` target, t
 [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30, Node 22.
 
 ```sh
-cargo test                                   # 30 contract tests
+cargo test                                   # 40 contract tests (inbox 30, proof of funds 10)
 stellar contract build --package hushfold-inbox
 
 cd operator && npm install
@@ -540,6 +559,8 @@ The fee treasury needs a trustline to each issued asset.
 
 | Path | What is there |
 |---|---|
+| `contracts/hushfold-funds/`, `circuits/` | Hushfold's own proof-of-funds circuit (Circom), its trusted-setup key and verifying key, and the Soroban contract that verifies it on chain; `src/test.rs` its 10 tests, with real proofs |
+| `vendor/spp-fork/` | the Stellar Private Payments SDK with one Hushfold addition, `noteWitness` (patch included) |
 | `contracts/hushfold-inbox/` | the inbox contract (Rust, Soroban): pay, pay an invoice, hold, claim, the cross-chain relay with its message and attestation checks; `src/test.rs` and `src/test_cctp.rs` its 30 tests |
 | `app/app/` | the website: the landing page, `/docs`, and the wallet screens (`/app`, `/hide`, `/receive`, `/pay`, `/prove`, `/auditor`, `/view`, `/pool`, `/claim`, `/verify`, `/device`) |
 | `app/app/api/` | the invoice service, fee sponsor, pool relay, bootnode and event archive routes, run as Vercel functions |

@@ -169,6 +169,26 @@ console.log("\n5. Private pools: deployed, and recorded private sends show neith
   }
 }
 
+// ------------------------------------------------------ 4c. proof of funds ---
+console.log("\n6. Proof of funds: Hushfold's own verifier is this repository's build, and its live attestation is on chain\n");
+{
+  const f = JSON.parse(fs.readFileSync(path.join(root, "deployments", "funds-testnet.json"), "utf8")) as { contract: string; wasmSha256: string };
+  const wasm = await server.getContractWasmByContractId(f.contract).catch(() => null);
+  const onChain = wasm ? crypto.createHash("sha256").update(wasm).digest("hex") : null;
+  ok(onChain === f.wasmSha256, `proof-of-funds contract ${f.contract.slice(0, 8)}…: on-chain Wasm ${onChain?.slice(0, 16) ?? "missing"}… ${onChain === f.wasmSha256 ? "= recorded fingerprint" : `!= ${f.wasmSha256.slice(0, 16)}…`}`);
+  const vk = JSON.parse(fs.readFileSync(path.join(root, "circuits", "build", "verification_key.json"), "utf8")) as { IC: unknown[] };
+  ok(vk.IC.length === 6, `verifying key for 5 public inputs (root, two nullifiers, threshold, context), from Hushfold's own trusted setup`);
+  const runFile = path.join(root, "docs", "funds-check.json");
+  if (fs.existsSync(runFile)) {
+    const run = JSON.parse(fs.readFileSync(runFile, "utf8")) as { results: { check: string; ok: boolean; tx?: string }[] };
+    for (const r of run.results.filter((x) => x.tx && /verifies it on chain/.test(x.check))) {
+      const t = await fetch(`${d.horizonUrl}/transactions/${r.tx}`);
+      const j = t.ok ? ((await t.json()) as { successful: boolean }) : null;
+      ok(!!j?.successful, `live proof-of-funds attestation ${r.tx!.slice(0, 8)}… succeeded on chain`);
+    }
+  }
+}
+
 // ------------------------------------------------------------- 4. live ---
 if (process.argv.includes("--live")) {
   console.log("\n5. Live: 5 fresh confidential payments\n");
