@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T23:57:01.365Z",
+  "ranAt": "2026-12-27T00:01:56.892Z",
   "base": "https://hushfold.vercel.app",
   "passed": 5,
   "total": 8,
@@ -32,7 +32,7 @@
     {
       "check": "refused: proving the same request again (the contract records each request once)",
       "ok": true,
-      "detail": "The relay refused: fee 30583073 is over the relay's limit of 20000000 stroops"
+      "detail": "The relay refused: attest takes seven arguments"
     },
     {
       "check": "refused: a request for 8 XLM, more than P holds, never reaches the chain",

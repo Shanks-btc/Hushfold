@@ -63,7 +63,7 @@ export function checkRelayed(tx: Transaction, relay: string): { pool: string; ex
   if (Number(tx.fee) > feeCap) throw new HttpError(400, `fee ${tx.fee} is over the relay's limit of ${feeCap} stroops`);
   if (pool === FUNDS_ID) {
     if (call.functionName().toString() !== "attest") throw new HttpError(400, "only attest is relayed on the proof-of-funds contract");
-    if (call.args().length !== 7) throw new HttpError(400, "attest takes seven arguments");
+    if (call.args().length !== 6) throw new HttpError(400, "attest takes six arguments");
     const target = Address.fromScVal(call.args()[0]!).toString();
     if (!POOL_IDS.has(target)) throw new HttpError(400, `contract ${target} is not a Hushfold private pool`);
     noAddressAuth();
