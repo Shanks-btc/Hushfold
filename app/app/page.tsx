@@ -67,18 +67,16 @@ export default function Landing() {
           </div>
           <ol className="mt-10 hidden max-w-xl grid-cols-5 gap-x-5 lg:grid">
             {[
-              ["Hold", "sealed balances", "#hold"],
-              ["Receive", "straight into them", "#receive"],
-              ["Send", "amount hidden", "#send"],
-              ["Prove", "one payment", "#prove"],
-              ["Pool", "who, hidden", "#pool"],
-            ].map(([verb, what, href], i) => (
-              <li key={verb}>
-                <a href={href} className="group block border-t border-line pt-3 transition-colors duration-200 hover:border-signal">
-                  <span className="font-mono text-xs text-signal">0{i + 1}</span>
-                  <span className="mt-1 block font-medium text-white">{verb}</span>
-                  <span className="block text-sm text-mist group-hover:text-fog">{what}</span>
-                </a>
+              ["Hold", "sealed balances"],
+              ["Receive", "straight into them"],
+              ["Send", "amount hidden"],
+              ["Prove", "one payment"],
+              ["Pool", "who, hidden"],
+            ].map(([verb, what], i) => (
+              <li key={verb} className="border-t border-line pt-3">
+                <span className="font-mono text-xs text-signal">0{i + 1}</span>
+                <span className="mt-1 block font-medium text-white">{verb}</span>
+                <span className="block text-sm text-mist">{what}</span>
               </li>
             ))}
           </ol>
